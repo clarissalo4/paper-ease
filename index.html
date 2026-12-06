@@ -197,12 +197,6 @@ a{color:inherit}
 .note-jump-btn{font-size:12.5px;font-weight:600;color:var(--text);border:1px solid var(--border2);background:var(--bg);padding:4px 10px;min-height:30px;display:inline-flex;align-items:center;gap:5px}
 .note-jump-btn:hover{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
 .note-page-tag{font-size:11.5px;color:var(--text2);background:var(--chip);padding:2px 7px}
-@keyframes noteFlashAnim{0%,100%{background:var(--mark)}50%{background:var(--mark-active)}}
-.reader-body mark.note-flash{background:var(--mark-active);animation:noteFlashAnim .7s ease 3;padding:0 1px}
-.textLayer mark.note-flash{background:var(--mark-pdf-active)}
-.note-flash-overlay{position:absolute;z-index:4;pointer-events:none;background:rgba(255,212,59,.45);outline:2px solid rgba(240,140,0,.85);animation:noteFlashAnim .7s ease 3}
-@keyframes pageFlashAnim{0%,100%{box-shadow:0 1px 7px rgba(0,0,0,.28)}50%{box-shadow:0 0 0 4px rgba(240,140,0,.9),0 1px 7px rgba(0,0,0,.28)}}
-.pdf-page.flash-page{animation:pageFlashAnim .7s ease 3}
 .findbar{display:flex;align-items:center;gap:8px;border:1px solid var(--border2);padding:0 6px 0 12px;background:var(--bg)}
 .findbar input{border:none;outline:none;background:none;height:36px;width:170px;font-size:14px}
 .findbar .cnt{font-size:12.5px;color:var(--text2);white-space:nowrap}
@@ -366,7 +360,7 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
     <div class="sb-foot">
       <button class="nav-item" id="btnAiSettings"><span class="ic">譯</span>AI 翻譯設定<span class="cnt ai-status" id="aiStatus">未設定</span></button>
       <button class="nav-item" id="btnExportSel"><span class="ic">⤴</span>匯出至 NotebookLM</button>
-      <button class="nav-item" id="btnFootnotes"><span class="ic">¶</span>匯出註腳（Chicago）</button>
+      <button class="nav-item" id="btnFootnotes"><span class="ic">¶</span>匯出註腳／APA 引用</button>
       <button class="nav-item" id="btnBackup"><span class="ic">⭳</span>匯出備份（JSON）</button>
       <button class="nav-item" id="btnImport"><span class="ic">⭱</span>匯入備份</button>
       <button class="nav-item" id="btnReadme"><span class="ic">?</span>使用說明 / README</button>
@@ -515,12 +509,14 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
     <div class="modal-head"><h2>引用格式</h2><button data-close="citeOverlay">✕</button></div>
     <div class="modal-body">
       <div class="field"><label>Chicago（書目）</label><div class="cite-box" id="citeChicago"></div></div>
+      <div class="field"><label>APA 7th（參考文獻表）</label><div class="cite-box" id="citeApa"></div></div>
       <div class="field"><label>Chicago 註腳（首次引用）</label><div class="cite-box" id="citeFnFull"></div></div>
       <div class="field"><label>Chicago 註腳（後續引用・簡式）</label><div class="cite-box" id="citeFnShort"></div></div>
       <div class="field"><label>BibTeX</label><div class="cite-box" id="citeBibtex" style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px"></div></div>
     </div>
     <div class="modal-foot">
       <button class="btn" id="btnCopyChicago">複製 Chicago</button>
+      <button class="btn" id="btnCopyApaCite">複製 APA</button>
       <button class="btn" id="btnCopyFnFull">複製註腳（首次）</button>
       <button class="btn" id="btnCopyFnShort">複製註腳（後續）</button>
       <button class="btn" id="btnCopyBibtex">複製 BibTeX</button>
@@ -532,16 +528,19 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
 <!-- ============ FOOTNOTE EXPORT MODAL ============ -->
 <div class="overlay" id="footnoteOverlay">
   <div class="modal wide">
-    <div class="modal-head"><h2>匯出註腳（Chicago）</h2><button data-close="footnoteOverlay">✕</button></div>
+    <div class="modal-head"><h2>匯出引用（Chicago 註腳／APA 參考文獻表）</h2><button data-close="footnoteOverlay">✕</button></div>
     <div class="modal-body">
-      <p style="margin:0 0 10px;font-size:14px;color:var(--text2)">勾選要匯出的文獻。每篇列出首次引用的完整註腳與後續引用的簡式註腳，複製後可直接貼入論文，再補上頁碼。</p>
+      <p style="margin:0 0 10px;font-size:14px;color:var(--text2)">勾選要匯出的文獻。Chicago 部分每篇列出首次引用的完整註腳與後續引用的簡式註腳，複製後可直接貼入論文，再補上頁碼；APA 部分按 APA 7th 格式列出參考文獻表（按作者姓氏字母順序排列），可一併複製或下載。</p>
       <div id="fnList" style="max-height:230px;overflow-y:auto"></div>
-      <div class="field" style="margin-top:14px"><label>註腳預覽</label><div class="cite-box" id="fnPreview" style="max-height:260px;overflow-y:auto"></div></div>
+      <div class="field" style="margin-top:14px"><label>註腳預覽（Chicago）</label><div class="cite-box" id="fnPreview" style="max-height:260px;overflow-y:auto"></div></div>
+      <div class="field" style="margin-top:14px"><label>參考文獻表預覽（APA 7th）</label><div class="cite-box" id="apaPreview" style="max-height:260px;overflow-y:auto"></div></div>
       <div class="status-line" id="fnStatus"></div>
     </div>
     <div class="modal-foot">
-      <button class="btn" id="btnDlFn">下載 .txt</button>
-      <button class="btn primary" id="btnCopyFn">複製註腳</button>
+      <button class="btn" id="btnDlFn">下載註腳 .txt</button>
+      <button class="btn" id="btnCopyFn">複製註腳</button>
+      <button class="btn" id="btnDlApa">下載 APA .txt</button>
+      <button class="btn primary" id="btnCopyApa">複製 APA 參考文獻表</button>
     </div>
   </div>
 </div>
@@ -555,12 +554,12 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
       <p><strong>新增</strong>：在「智能識別」貼上連結、DOI 或 ISBN，系統會自動擷取書目資料（一般網頁讀取 citation／Open Graph 標籤；國立國會圖書館數位典藏經 NDL Search；DOI 經 Crossref，連不到時自動改用 OpenAlex／Semantic Scholar 後備來源，再連不到會經後備通道重試；ISBN 經 Google Books／Open Library），填入後請核對修正再儲存；亦可手動填寫，或以表格頂部及閱讀器的「上載 PDF」擷取 PDF 文字層。上載 PDF 時會自動辨識：讀取 PDF metadata 與頭幾頁文字尋找 DOI／ISBN，有 DOI 會自動查 Crossref／OpenAlex 填入書目資料，冇 DOI 則以 PDF 題名 metadata 與第一頁文字建議題名／作者，辨識結果會顯示訊息並以底色標示欄位，請核對修正後再儲存。書籍、檔案、報紙與網頁等沒有 DOI 的來源（例如國立國會圖書館數位典藏的館藏），直接貼上連結 URL，再填題名、作者／編者、出版社、年份與存取日期即可，DOI 留空無妨。<br>
       <strong>整理</strong>：左欄「資料夾」可按主題建立資料夾（例如日佔時期、教育、婦女），點資料夾即篩選該主題嘅文獻；每篇文獻卡片下方有資料夾下拉可即時搬移，編輯文獻時亦可揀資料夾，新建文獻會自動預選正檢視嘅資料夾。另有標籤、置頂、星標、閱讀進度。<br>
       <strong>搜尋</strong>：頂部搜尋欄涵蓋題名、作者、標籤與筆記；閱讀器內可搜尋全文並跳至結果。<br>
-      <strong>閱讀</strong>：閱讀器全版面全高顯示，閱讀欄佔主要寬度，右側筆記欄可拖拉分隔線調整寬度，左欄亦可按 ☰ 收起。有上載 PDF 原稿的文獻，閱讀器會以 pdf.js 直接顯示原稿（原始版面、字體、圖片與分頁），附頁碼跳轉、縮放與原稿內關鍵字搜尋；pdf.js 載入失敗時會改用瀏覽器內置 PDF 檢視器顯示原稿。在原稿或文字版選取文字即可新增標記筆記：選取文字與輸入框會直接出現在右側筆記欄，輸入後按「儲存筆記」即可，毋須彈窗。新增時會一併記低選取位置（PDF 記頁碼與範圍，文字版記位置），之後在筆記按「↗ 跳至原文」或直接撳筆記上嘅引文，即可跳返去原文嗰段並以黃色閃爍標示；舊筆記未存位置嘅，會以引文文字自動搜尋返原文位置。未上載原稿的文獻以擷取文字版顯示。標註：PDF 工具列有「✏️ 筆」（喺原稿上自由繪畫）同「底線」（開啟後選取文字自動加底線）工具，顏色可自選；文字版選取文字後，浮動列亦有底線顏色掣。加完底線後，右欄會即刻顯示筆記輸入框（連同嗰段引文），可直接為嗰段文字寫筆記再按「儲存筆記」；之後想補寫，喺右欄「標註」清單每項按「＋ 筆記」亦可隨時加。所有標註會存入文獻，喺清單可改色、跳去該頁或刪除。加錯咗唔使逐個刪：按工具列「↩ 復原」掣或 Ctrl/⌘+Z，可逐步撤銷最近新增嘅標註或筆記（每次只撤銷一步）。<br>
+      <strong>閱讀</strong>：閱讀器全版面全高顯示，閱讀欄佔主要寬度，右側筆記欄可拖拉分隔線調整寬度，左欄亦可按 ☰ 收起。有上載 PDF 原稿的文獻，閱讀器會以 pdf.js 直接顯示原稿（原始版面、字體、圖片與分頁），附頁碼跳轉、縮放與原稿內關鍵字搜尋；pdf.js 載入失敗時會改用瀏覽器內置 PDF 檢視器顯示原稿。在原稿或文字版選取文字即可新增標記筆記：選取文字與輸入框會直接出現在右側筆記欄，輸入後按「儲存筆記」即可，毋須彈窗。新增時會一併記低選取位置（PDF 記頁碼與範圍，文字版記位置），之後在筆記按「↗ 跳至原文」或直接撳筆記上嘅引文，即可跳返去原文嗰段（只跳轉捲動，唔會加 highlight 標示）；舊筆記未存位置嘅，會以引文文字自動搜尋返原文位置。未上載原稿的文獻以擷取文字版顯示。標註：PDF 工具列有「✏️ 筆」（喺原稿上自由繪畫）同「底線」（開啟後選取文字自動加底線）工具，顏色可自選；文字版選取文字後，浮動列亦有底線顏色掣。加完底線後，右欄會即刻顯示筆記輸入框（連同嗰段引文），可直接為嗰段文字寫筆記再按「儲存筆記」；之後想補寫，喺右欄同一張標記卡按「＋ 筆記」亦可隨時加。標記與筆記合併喺右欄同一個清單顯示：同一段引文只出一張卡，卡入面齊晒引文、標註種類與顏色、筆記內容同跳至原文掣。所有標註會存入文獻，喺卡上可改色、跳去該頁或刪除。加錯咗唔使逐個刪：按工具列「↩ 復原」掣或 Ctrl/⌘+Z，可逐步撤銷最近新增嘅標註或筆記（每次只撤銷一步）。<br>
       <strong>核查</strong>：有 DOI 的文獻可向 Crossref 檢查撤稿狀態與被引用次數。<br>
       <strong>AI 翻譯</strong>：左欄「AI 翻譯設定」貼上你自己的 API 金鑰（Gemini、OpenAI，或者免費的 OpenRouter、Groq；只存本機瀏覽器，不入備份），之後在閱讀器選取文字可即時翻譯，或按「翻譯全文」整篇翻譯，原文與譯文並排顯示；選取翻譯完成後，譯文會自動存入右側筆記欄（連同原文同選取位置，之後可按筆記上嘅「↗ 跳至原文」跳返去），全文翻譯則可在翻譯視窗按「存為筆記」儲存。<br>
       <strong>AI 摘要</strong>：閱讀器按「AI 摘要」可用同一金鑰摘要全文，或選取文字後摘要選取部分；摘要以繁體中文列出重點與一段短摘要，顯示於右欄，可複製或存為筆記。未設定金鑰時會先提示設定。<br>
       <strong>生成摘要（新增／編輯表單）</strong>：摘要欄下方按「生成摘要」，有 DOI 時會先向 OpenAlex／Semantic Scholar 查公開摘要（Crossref 多數無摘要），填入欄位；查不到才用同一 AI 金鑰根據全文／PDF 文字生成一段短摘要（原文語言或繁體中文），同樣填入欄位讓你核對修改後才儲存。未有 DOI 又未有全文時，需先上載 PDF 或貼上全文。<br>
-      <strong>匯出</strong>：Chicago 書目／BibTeX 引用、Chicago 註腳（首次完整式與後續簡式；閱讀器工具列可一按複製，亦可經左欄「匯出註腳」多篇或全庫匯出）、JSON 備份、合併文字檔至 NotebookLM。<br>
+      <strong>匯出</strong>：Chicago 書目／BibTeX 引用、Chicago 註腳（首次完整式與後續簡式；閱讀器工具列可一按複製，亦可經左欄「匯出註腳／APA 引用」多篇或全庫匯出）、APA 7th 參考文獻表（作者、年份、題名、期刊／出版社、DOI／URL；引用視窗同閱讀器工具列可一按複製，文獻庫匯出會按作者姓氏排序成表）、JSON 備份、合併文字檔至 NotebookLM。<br>
       <strong>連結</strong>：左欄「常用資料庫」可自訂檢索平台連結，一按跳轉。</p>
       <p><strong>限制</strong>：靜態版資料只存於本瀏覽器，清除瀏覽器資料或換裝置會遺失，請定期匯出備份。PDF 原稿存於本瀏覽器的 IndexedDB（容量遠大於 localStorage），並會包括在 JSON 備份內（匯出時自動嵌入，匯入時自動還原）；舊版以 base64 存於 localStorage 的原稿會在開啟時自動搬入 IndexedDB。撤稿檢查依賴 Crossref 資料，結果僅供參考。</p>
     </div>
@@ -698,9 +697,9 @@ function renderSidebar(){
   var nNone = state.items.filter(function(i){return !i.collection;}).length;
   cl.innerHTML = (state.collections.map(function(c){
     var n = state.items.filter(function(i){return i.collection===c;}).length;
-    return '<button class="nav-item col-item'+(ui.collection===c?" active":"")+'" data-col="'+esc(c)+'"><span class="ic">📁</span>'+esc(c)+'<span class="cnt">'+n+'</span><span class="del" data-delcol="'+esc(c)+'" title="刪除資料夾（入面文獻會移至未分類）">✕</span></button>';
+    return '<button class="nav-item col-item'+(ui.collection===c?" active":"")+'" data-col="'+esc(c)+'"><span class="ic">📁</span>'+esc(c)+'<span class="cnt">'+n+'</span><span class="del" data-delcol="'+esc(c)+'" title="刪除資料夾（入面文獻會移至全部）">✕</span></button>';
   }).join("") || '<div style="padding:4px 12px;font-size:12.5px;color:var(--text3)">尚未建立資料夾。按「＋ 新增資料夾」按主題整理文獻，例如：日佔時期、教育、婦女。</div>')
-  + '<button class="nav-item col-item'+(ui.collection===NONE_COL?" active":"")+'" data-col="'+NONE_COL+'"><span class="ic">🗂</span>未分類<span class="cnt">'+nNone+'</span></button>';
+  + '<button class="nav-item col-item'+(ui.collection===NONE_COL?" active":"")+'" data-col="'+NONE_COL+'"><span class="ic">🗂</span>全部<span class="cnt">'+nNone+'</span></button>';
   cl.querySelectorAll("[data-col]").forEach(function(b){
     b.addEventListener("click", function(e){
       var del = e.target.closest("[data-delcol]");
@@ -717,7 +716,7 @@ function deleteCollection(name){
   state.items.forEach(function(i){ if(i.collection===name) i.collection=""; });
   state.collections = state.collections.filter(function(c){ return c!==name; });
   if(ui.collection===name){ ui.collection=null; ui.view="all"; }
-  save(); render(); toast("已刪除資料夾「"+name+"」，入面文獻已移至未分類。");
+  save(); render(); toast("已刪除資料夾「"+name+"」，入面文獻已移至全部。");
 }
 
 /* ================= Filtering ================= */
@@ -754,7 +753,7 @@ function allTags(){
 }
 function viewTitle(){
   if(ui.view==="links") return "常用資料庫連結";
-  if(ui.collection===NONE_COL) return "未分類";
+  if(ui.collection===NONE_COL) return "全部";
   if(ui.collection) return "📁 "+ui.collection;
   return {all:"全部文獻",pinned:"置頂",starred:"星標",recent:"最近閱讀",reading:"閱讀中"}[ui.view] || "全部文獻";
 }
@@ -802,7 +801,7 @@ function renderLibrary(){
       +   '<div class="card-meta">'+esc(it.authors||"")+(it.year?' · '+esc(it.year):"")+(it.container?' · '+esc(it.container):"")+'</div>'
       +   (it.abstract?'<div class="card-abs">'+esc(it.abstract)+'</div>':"")
       +   '<div class="card-tags"><span class="type-tag">'+esc(it.type||"其他")+'</span>'
-      +     (it.collection?'<span class="mini-tag">📁 '+esc(it.collection)+'</span>':'<span class="mini-tag">🗂 未分類</span>')
+      +     (it.collection?'<span class="mini-tag">📁 '+esc(it.collection)+'</span>':'<span class="mini-tag">🗂 全部</span>')
       +     (it.tags||[]).map(function(t){return '<span class="mini-tag"># '+esc(t)+'</span>';}).join("")
       +   '</div>'
       + '</div>'
@@ -815,7 +814,7 @@ function renderLibrary(){
       +   '<span>'+(notes?("筆記 "+notes+" 則"):"無筆記")+'</span>'
       +   (hasPdfSource(it)?'<span>有 PDF 原稿</span>':"")+(it.fullText?'<span>有全文</span>':"")
       +   (it.accessed?'<span>存取日期 '+esc(it.accessed)+'</span>':"")
-      +   (state.collections.length ? '<span class="move-wrap" title="將此文獻移至資料夾"><span aria-hidden="true">📁</span><select data-move="'+it.id+'" aria-label="移動至資料夾"><option value="">未分類</option>'+state.collections.map(function(c){ return '<option value="'+esc(c)+'"'+(it.collection===c?" selected":"")+'>'+esc(c)+'</option>'; }).join("")+'</select></span>' : "")
+      +   (state.collections.length ? '<span class="move-wrap" title="將此文獻移至資料夾"><span aria-hidden="true">📁</span><select data-move="'+it.id+'" aria-label="移動至資料夾"><option value="">全部</option>'+state.collections.map(function(c){ return '<option value="'+esc(c)+'"'+(it.collection===c?" selected":"")+'>'+esc(c)+'</option>'; }).join("")+'</select></span>' : "")
       +   '<span class="spacer"></span>'
       +   (it.url?'<a class="mini-btn" href="'+esc(it.url)+'" target="_blank" rel="noopener" style="text-decoration:none">原文連結 ↗</a>':"")
       +   '<button class="mini-btn" data-read="'+it.id+'">閱讀</button>'
@@ -853,7 +852,7 @@ function bindLibrary(root){
   root.querySelectorAll("[data-move]").forEach(function(sel){ sel.addEventListener("change", function(){
     var it=itemById(sel.getAttribute("data-move")); if(!it) return;
     it.collection=sel.value; it.updatedAt=Date.now(); save(); render();
-    toast(sel.value? "已將文獻移至資料夾「"+sel.value+"」。" : "已將文獻移至未分類。");
+    toast(sel.value? "已將文獻移至資料夾「"+sel.value+"」。" : "已將文獻移至全部。");
   }); });
   var sa=document.getElementById("btnSelAll"); if(sa) sa.addEventListener("click", function(){ filteredItems().forEach(function(i){ ui.selected[i.id]=1; }); render(); });
   var se=document.getElementById("btnSelExport"); if(se) se.addEventListener("click", openExport);
@@ -925,31 +924,72 @@ function notesPanelHtml(it){
   } else {
     composer='<div style="padding:10px 12px;border-top:1px solid var(--border)"><button class="btn small" id="btnPlainNote" style="width:100%;justify-content:center">＋ 新增一般筆記</button></div>';
   }
+  /* 標記與筆記合併為單一清單：加底線時會同時產生一個標註同（寫咗嘅話）
+     一則筆記，兩者引文同頁碼相同，舊版分開兩個 box 會令同一段引文重覆
+     出現兩次。而家按引文（去空白後首 120 字，一方為另一方前綴亦算，
+     皆因標註引文截 400 字、筆記可達 4000 字）加頁碼配對，合併做一張卡：
+     卡入面齊晒引文、標註種類／顏色、筆記內容同跳至原文掣。底層資料
+     （notes／annotations 兩個陣列）維持不變，備份格式唔受影響。 */
   var annos=(it.annotations||[]).slice().sort(function(a,b){ return (a.page||0)-(b.page||0) || (a.createdAt||0)-(b.createdAt||0); });
-  var annoHtml='<h3>標註（'+annos.length+'）</h3><div class="anno-list">'
-    + (annos.length ? annos.map(function(a){
-        return '<div class="note-item"><button class="ndel" data-annodel="'+a.id+'">刪除</button>'
-        + '<span class="anno-swatch" style="background:'+esc(a.color||"#e03131")+'"></span><strong>'+(a.type==="pen"?"✏️ 筆跡":"底線")+'</strong>'
-        + '<span style="color:var(--text3);font-size:12px"> '+(a.page? ("· 第 "+a.page+" 頁") : "· 文字版")+'</span>'
-        + (a.quote? '<blockquote>'+esc(a.quote)+'</blockquote>' : "")
-        + '<div class="anno-edit"><label>顏色 <select data-annocolor="'+a.id+'">'+ANNO_COLORS.map(function(c){ return '<option value="'+c.v+'"'+(a.color===c.v?" selected":"")+'>'+c.n+'</option>'; }).join("")+'</select></label>'
-        + '<button class="mini-btn" data-annonote="'+a.id+'" title="為呢個標註寫筆記">＋ 筆記</button>'
-        + (a.page? '<button class="mini-btn" data-annojump="'+a.id+'">前往該頁</button>' : "")
-        + '<span style="color:var(--text3);font-size:11.5px;margin-left:auto">'+new Date(a.createdAt).toLocaleDateString("zh-HK")+'</span></div></div>';
-      }).join("") : '<p style="color:var(--text3);font-size:13px;padding:4px">尚無標註。PDF 原稿可用工具列嘅「✏️ 筆」繪畫，或開「底線」後選取文字加底線；文字版選取文字後，浮動列亦有底線顏色掣。</p>')
-    + '</div>';
-  return sumHtml+'<h3>標記與筆記（'+notes.length+'）</h3><div class="notes-list" id="notesList">'
-    + (notes.length ? notes.map(function(n){
-        var canJump = !!(n.quote || n.page);
-        return '<div class="note-item"><button class="ndel" data-delnote="'+n.id+'">刪除</button>'
-        + (n.quote?'<blockquote'+(canJump?' class="jumpable" data-notejump="'+n.id+'" title="撳一下跳返去原文呢段"':'')+'>'+esc(n.quote)+'</blockquote>':"")
-        + '<div class="ntext">'+esc(n.text)+'</div>'
-        + '<div class="note-actions">'
-        + (canJump? '<button class="note-jump-btn" data-notejump="'+n.id+'" title="跳返去原文選取位置">↗ 跳至原文</button>' : "")
-        + (n.page? '<span class="note-page-tag">第 '+n.page+' 頁</span>' : "")
-        + '<span style="color:var(--text3);font-size:11.5px;margin-left:auto">'+new Date(n.createdAt).toLocaleDateString("zh-HK")+'</span></div></div>';
-      }).join("") : '<p style="color:var(--text3);font-size:13px;padding:4px">在左側選取文字，再按「＋ 標記筆記」，即可喺呢度直接輸入筆記；儲存後按筆記上嘅「↗ 跳至原文」即可跳返去原文位置。亦可按下方按鈕新增一般筆記。</p>')
-    + '</div>'+annoHtml+composer;
+  function quoteKey(q){ return String(q||"").replace(/\s+/g, "").slice(0, 120); }
+  var usedNoteIds={};
+  var entries=[];
+  annos.forEach(function(a){
+    var matched=null;
+    if(a.quote){
+      var ak=quoteKey(a.quote);
+      for(var i=0;i<notes.length;i++){
+        var n=notes[i];
+        if(usedNoteIds[n.id] || !n.quote) continue;
+        var nk=quoteKey(n.quote);
+        if(!ak || !nk) continue;
+        var quoteMatch = (ak===nk) || (Math.min(ak.length, nk.length)>=20 && (ak.indexOf(nk)===0 || nk.indexOf(ak)===0));
+        var pageMatch = !a.page || !n.page || a.page===n.page;
+        if(quoteMatch && pageMatch){ matched=n; break; }
+      }
+    }
+    if(matched) usedNoteIds[matched.id]=true;
+    entries.push({anno:a, note:matched});
+  });
+  notes.forEach(function(n){ if(!usedNoteIds[n.id]) entries.push({anno:null, note:n}); });
+  entries.sort(function(x,y){
+    var px=(x.note&&x.note.page)||(x.anno&&x.anno.page)||0;
+    var py=(y.note&&y.note.page)||(y.anno&&y.anno.page)||0;
+    var cx=Math.max(x.note?x.note.createdAt||0:0, x.anno?x.anno.createdAt||0:0);
+    var cy=Math.max(y.note?y.note.createdAt||0:0, y.anno?y.anno.createdAt||0:0);
+    return px-py || cx-cy;
+  });
+  function entryHtml(e){
+    var a=e.anno, n=e.note;
+    var page=(n&&n.page)||(a&&a.page)||0;
+    var quote=(n&&n.quote)||(a&&a.quote)||"";
+    var canNoteJump=!!(n && (n.quote || n.page));
+    var when=Math.max(n?n.createdAt||0:0, a?a.createdAt||0:0);
+    var delHtml='<div style="float:right;display:flex;gap:2px">'
+      + (n&&a ? '<button class="ndel" style="float:none" data-delnote="'+n.id+'" title="只刪除筆記">刪筆記</button><button class="ndel" style="float:none" data-annodel="'+a.id+'" title="只刪除標註">刪標註</button>'
+        : n ? '<button class="ndel" style="float:none" data-delnote="'+n.id+'">刪除</button>'
+        : '<button class="ndel" style="float:none" data-annodel="'+a.id+'">刪除</button>')
+      + '</div>';
+    var headHtml = a
+      ? '<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><span class="anno-swatch" style="background:'+esc(a.color||"#e03131")+'"></span><strong>'+(a.type==="pen"?"✏️ 筆跡":"底線")+'</strong><span style="color:var(--text3);font-size:12px">'+(a.page?("· 第 "+a.page+" 頁"):"· 文字版")+'</span></div>'
+      : "";
+    var quoteHtml = quote
+      ? '<blockquote'+(canNoteJump?' class="jumpable" data-notejump="'+n.id+'" title="撳一下跳返去原文呢段"':(a&&a.page?' class="jumpable" data-annojump="'+a.id+'" title="撳一下前往該頁"':''))+'>'+esc(quote)+'</blockquote>'
+      : "";
+    var actionsHtml='<div class="note-actions">'
+      + (canNoteJump ? '<button class="note-jump-btn" data-notejump="'+n.id+'" title="跳返去原文選取位置">↗ 跳至原文</button>'
+        : (a&&a.page ? '<button class="note-jump-btn" data-annojump="'+a.id+'" title="前往標註所在頁">前往該頁</button>' : ""))
+      + (a ? '<span class="anno-edit" style="margin-top:0"><label>顏色 <select data-annocolor="'+a.id+'">'+ANNO_COLORS.map(function(c){ return '<option value="'+c.v+'"'+(a.color===c.v?" selected":"")+'>'+c.n+'</option>'; }).join("")+'</select></label></span>' : "")
+      + (a&&!n ? '<button class="mini-btn" data-annonote="'+a.id+'" title="為呢個標註寫筆記">＋ 筆記</button>' : "")
+      + (!a&&page ? '<span class="note-page-tag">第 '+page+' 頁</span>' : "")
+      + '<span style="color:var(--text3);font-size:11.5px;margin-left:auto">'+new Date(when).toLocaleDateString("zh-HK")+'</span></div>';
+    return '<div class="note-item">'+delHtml+headHtml+quoteHtml
+      + (n&&n.text ? '<div class="ntext">'+esc(n.text)+'</div>' : "")
+      + actionsHtml+'</div>';
+  }
+  return sumHtml+'<h3>標記與筆記（'+entries.length+'）</h3><div class="notes-list" id="notesList">'
+    + (entries.length ? entries.map(entryHtml).join("") : '<p style="color:var(--text3);font-size:13px;padding:4px">尚無標記與筆記。在左側選取文字，再按「＋ 標記筆記」，即可喺呢度直接輸入筆記；PDF 原稿可用工具列嘅「✏️ 筆」繪畫，或開「底線」後選取文字加底線，標註會同筆記合併喺同一張卡顯示。儲存後按卡上嘅「↗ 跳至原文」即可跳返去原文位置。亦可按下方按鈕新增一般筆記。</p>')
+    + '</div>'+composer;
 }
 function bindNotesPanel(it){
   var panel=document.getElementById("notesPanel"); if(!panel) return;
@@ -957,7 +997,7 @@ function bindNotesPanel(it){
   panel.querySelectorAll("[data-notejump]").forEach(function(b){ b.addEventListener("click", function(){ var n=(it.notes||[]).filter(function(x){return x.id===b.getAttribute("data-notejump");})[0]; if(n) jumpToNote(it, n); }); });
   panel.querySelectorAll("[data-annodel]").forEach(function(b){ b.addEventListener("click", function(){ it.annotations=(it.annotations||[]).filter(function(a){return a.id!==b.getAttribute("data-annodel");}); it.updatedAt=Date.now(); save(); refreshNotesPanel(it); redrawAnnotations(it); toast("已刪除標註。"); }); });
   panel.querySelectorAll("[data-annocolor]").forEach(function(sel){ sel.addEventListener("change", function(){ var a=(it.annotations||[]).filter(function(x){return x.id===sel.getAttribute("data-annocolor");})[0]; if(a){ a.color=sel.value; it.updatedAt=Date.now(); save(); refreshNotesPanel(it); redrawAnnotations(it); } }); });
-  panel.querySelectorAll("[data-annojump]").forEach(function(b){ b.addEventListener("click", function(){ var a=(it.annotations||[]).filter(function(x){return x.id===b.getAttribute("data-annojump");})[0]; if(a && a.page && pdfView && pdfView.itemId===it.id){ scrollPdfToPage(pdfView, a.page); renderPdfPage(pdfView, a.page); } }); });
+  panel.querySelectorAll("[data-annojump]").forEach(function(b){ b.addEventListener("click", function(){ var a=(it.annotations||[]).filter(function(x){return x.id===b.getAttribute("data-annojump");})[0]; if(a && a.page && pdfView && pdfView.itemId===it.id){ pdfView.currentPage=a.page; updatePdfToolbar(pdfView); renderPdfPage(pdfView, a.page).then(function(){ scrollPdfToNoteRect(a.page, a.rects); }); } }); });
   panel.querySelectorAll("[data-annonote]").forEach(function(b){ b.addEventListener("click", function(){ var a=(it.annotations||[]).filter(function(x){return x.id===b.getAttribute("data-annonote");})[0]; if(a) openNoteComposer(a.quote||"", { page:a.page||0, rects:a.rects||null }); }); });
   var bc=document.getElementById("btnCopySummary"); if(bc) bc.addEventListener("click", function(){ copyText(summaryState.text, "摘要已複製。"); });
   var bs=document.getElementById("btnSaveSummary"); if(bs) bs.addEventListener("click", function(){
@@ -1013,7 +1053,7 @@ function openNoteComposer(quote, loc){
 /* ================= 筆記跳至原文 =================
    新增標記筆記時會一併記低位置：PDF 存頁碼＋選取範圍 rects（正規化
    座標），文字版存字元 offset。筆記上按「↗ 跳至原文」（或撳引文）
-   即跳返該位置並閃爍標示。舊筆記冇存位置時，改用引文文字搜尋：
+   即跳返該位置（只捲動，唔加任何 highlight 標示）。舊筆記冇存位置時，改用引文文字搜尋：
    文字版喺全文搵，PDF 逐頁以去空白比對搵出頁碼再跳頁。 */
 function normWs(s){ return String(s||"").replace(/\s+/g, " ").trim(); }
 function findQuoteIndex(raw, quote, hintOffset){
@@ -1030,43 +1070,23 @@ function findQuoteIndex(raw, quote, hintOffset){
   if(si<0) return -1;
   return map[si];
 }
-function highlightNoteInTextBody(it, note){
+function scrollToNoteInTextBody(it, note){
   var raw=ui.readerRawText||"";
   var idx=findQuoteIndex(raw, note.quote||"", note.offset);
   if(idx<0) return false;
   var body=document.getElementById("readerBody"); if(!body) return false;
-  var len=Math.min((note.quote||"").length, raw.length-idx);
-  /* 引文經過去空白比對時長度可能對唔正：以原文實際跨度為準 */
-  var endIdx=idx+len;
-  if(normWs(raw.slice(idx, endIdx))!==normWs(note.quote||"")){
-    var qStrip=(note.quote||"").replace(/\s+/g, "");
-    var cnt=0, j=idx;
-    while(j<raw.length && cnt<qStrip.length){ if(!/\s/.test(raw.charAt(j))) cnt++; j++; }
-    if(cnt>=qStrip.length) endIdx=j;
-  }
-  body.innerHTML=esc(raw.slice(0, idx))+'<mark class="note-flash" id="noteFlashMark">'+esc(raw.slice(idx, endIdx))+'</mark>'+esc(raw.slice(endIdx));
-  var mark=document.getElementById("noteFlashMark");
-  if(mark){
-    mark.scrollIntoView({block:"center"});
-    setTimeout(function(){ if(ui.readerId===it.id) rebuildTextBody(); }, 3400);
+  /* 只捲動去引文位置，唔加任何 highlight／閃爍標示（按使用者要求刪除）：
+     暫時插入一個無樣式嘅定位錨點捲過去，隨即重建內文還原底線標註，
+     並還原捲動位置，畫面唔會出現任何標記效果。 */
+  body.innerHTML=esc(raw.slice(0, idx))+'<span id="noteJumpAnchor"></span>'+esc(raw.slice(idx));
+  var anchor=document.getElementById("noteJumpAnchor");
+  if(anchor){
+    anchor.scrollIntoView({block:"center"});
+    var st=body.scrollTop;
+    rebuildTextBody();
+    body.scrollTop=st;
   }
   return true;
-}
-function flashPdfNoteRects(pageNo, rects){
-  var shell=pdfPageEl(pageNo); if(!shell) return;
-  shell.querySelectorAll(".note-flash-overlay").forEach(function(o){ o.remove(); });
-  (rects||[]).forEach(function(r){
-    var o=document.createElement("div");
-    o.className="note-flash-overlay";
-    o.style.left=(r.x*100)+"%"; o.style.top=(r.y*100)+"%";
-    o.style.width=(r.w*100)+"%"; o.style.height=(r.h*100)+"%";
-    shell.appendChild(o);
-    setTimeout(function(){ o.remove(); }, 3400);
-  });
-  if(!rects || !rects.length){
-    shell.classList.remove("flash-page"); void shell.offsetWidth; shell.classList.add("flash-page");
-    setTimeout(function(){ shell.classList.remove("flash-page"); }, 3400);
-  }
 }
 function scrollPdfToNoteRect(pageNo, rects){
   var shell=pdfPageEl(pageNo);
@@ -1102,17 +1122,8 @@ function jumpToNote(it, note){
       if(!pageNo){ toast("喺原稿搵唔到呢段文字，可能原稿已更換。"); return; }
       view.currentPage=pageNo; updatePdfToolbar(view);
       renderPdfPage(view, pageNo).then(function(){
+        /* 只跳頁並捲動去嗰段位置，唔再加任何 highlight／閃爍效果 */
         scrollPdfToNoteRect(pageNo, note.rects);
-        flashPdfNoteRects(pageNo, note.rects);
-        if(!note.rects || !note.rects.length){
-          /* 冇 rects 嘅舊筆記：用引文首個較長詞語喺文字層 highlight 埋 */
-          var words=normWs(note.quote||"").split(" ").filter(function(w){ return w.length>=4; });
-          if(words.length && document.getElementById("findInput")){
-            var fi=document.getElementById("findInput");
-            fi.value=words.sort(function(a,b){ return b.length-a.length; })[0];
-            view.query=fi.value; runPdfFind(view, true);
-          }
-        }
       });
     };
     if(note.page) goPage(note.page);
@@ -1120,7 +1131,7 @@ function jumpToNote(it, note){
     return;
   }
   if(document.getElementById("readerBody")){
-    if(highlightNoteInTextBody(it, note)) return;
+    if(scrollToNoteInTextBody(it, note)) return;
     toast("喺全文搵唔到呢段引文，可能全文已修改或呢篇係 PDF 原稿。");
     return;
   }
@@ -1145,6 +1156,7 @@ function renderReader(){
    +   '<button class="btn small" id="btnCite2">引用</button>'
    +   '<button class="btn small" id="btnFnFull">複製首次註腳</button>'
    +   '<button class="btn small" id="btnFnShort">複製後續註腳</button>'
+   +   '<button class="btn small" id="btnApa">複製 APA</button>'
    +   '<button class="btn small" id="btnCheck2">查撤稿</button>'
    +   '<button class="btn small" id="btnTransFull">譯 翻譯全文</button>'
    +   '<button class="btn small" id="btnSummary">摘 AI 摘要</button>'
@@ -1198,6 +1210,7 @@ function renderReader(){
   document.getElementById("btnCite2").addEventListener("click", function(){ openCite(it.id); });
   document.getElementById("btnFnFull").addEventListener("click", function(){ copyText(chicagoFootnote(it).full, "首次註腳已複製，可直接貼入論文再補頁碼。"); });
   document.getElementById("btnFnShort").addEventListener("click", function(){ copyText(chicagoFootnote(it).short, "後續註腳（簡式）已複製。"); });
+  document.getElementById("btnApa").addEventListener("click", function(){ copyText(apaReference(it), "APA 7th 參考文獻已複製。"); });
   document.getElementById("btnCheck2").addEventListener("click", function(){ checkRetraction(it.id, true); });
   document.getElementById("btnTransFull").addEventListener("click", function(){
     var t = it.fullText || it.abstract || "";
@@ -1729,15 +1742,49 @@ function redrawAnnotations(it){
     Object.keys(pdfView.rendered||{}).forEach(function(n){ drawPageAnnotations(pdfView, parseInt(n,10)); });
   } else rebuildTextBody();
 }
+/* 底線粗幼不一嘅根源：一次選取喺 PDF 文字層會產生多個 rect（每行由
+   多個 span／詞語片段組成），各片段嘅 y+h 有小數差異，逐個 rect 直畫
+   會令同一行出現高低不齊、重疊加深，小數 px 粗度亦會被瀏覽器分別
+   捨入成唔同粗幼。修正：先按「行」合併 rects（同一視覺行只畫一條），
+   粗度固定為整數 px（成頁劃一），位置同闊度亦對齊整數 px 像素格。 */
+function mergeUnderlineRects(rects){
+  if(!rects || !rects.length) return [];
+  var sorted=rects.slice().sort(function(a,b){ return (a.y-b.y) || (a.x-b.x); });
+  var lines=[];
+  sorted.forEach(function(r){
+    if(!(r.w>0) || !(r.h>0)) return;
+    var cy=r.y+r.h/2, found=null;
+    for(var i=0;i<lines.length;i++){
+      var l=lines[i], lcy=l.y+(l.y2-l.y)/2;
+      var thr=Math.max(0.006, Math.min(r.h, l.y2-l.y)*0.6);
+      if(Math.abs(cy-lcy)<=thr){ found=l; break; }
+    }
+    if(!found) lines.push({x:r.x, y:r.y, x2:r.x+r.w, y2:r.y+r.h});
+    else{
+      found.x=Math.min(found.x, r.x);
+      found.x2=Math.max(found.x2, r.x+r.w);
+      found.y=Math.min(found.y, r.y);
+      found.y2=Math.max(found.y2, r.y+r.h);
+    }
+  });
+  return lines.map(function(l){ return {x:l.x, y:l.y, w:l.x2-l.x, h:l.y2-l.y}; });
+}
 function drawPageAnnotations(view, n, draft){
   var shell=pdfPageEl(n); if(!shell) return;
   var it=itemById(view.itemId); if(!it) return;
   var annos=(it.annotations||[]).filter(function(a){ return a.page===n; });
   var ul=shell.querySelector(".anno-under");
   if(!ul){ ul=document.createElement("div"); ul.className="anno-under"; shell.appendChild(ul); }
-  var ulThick=Math.max(1, 2*(view.scale||1));
+  var W0=shell.clientWidth, H0=shell.clientHeight;
+  var ulThick=Math.max(2, Math.round(2*(view.scale||1)));
   ul.innerHTML=annos.filter(function(a){ return a.type==="underline"; }).map(function(a){
-    return (a.rects||[]).map(function(r){ return '<i style="left:'+(r.x*100)+'%;top:'+((r.y+r.h)*100)+'%;width:'+(r.w*100)+'%;height:'+ulThick+'px;transform:translateY(-100%);background:'+a.color+'"></i>'; }).join("");
+    return mergeUnderlineRects(a.rects||[]).map(function(r){
+      if(!W0 || !H0) return '<i style="left:'+(r.x*100)+'%;top:'+((r.y+r.h)*100)+'%;width:'+(r.w*100)+'%;height:'+ulThick+'px;transform:translateY(-100%);background:'+a.color+'"></i>';
+      var leftPx=Math.round(r.x*W0);
+      var widthPx=Math.max(1, Math.round((r.x+r.w)*W0)-leftPx);
+      var bottomPx=Math.round((r.y+r.h)*H0);
+      return '<i style="left:'+leftPx+'px;top:'+bottomPx+'px;width:'+widthPx+'px;height:'+ulThick+'px;transform:translateY(-100%);background:'+a.color+'"></i>';
+    }).join("");
   }).join("");
   var cv=shell.querySelector(".anno-pen");
   if(!cv){ cv=document.createElement("canvas"); cv.className="anno-pen"; shell.appendChild(cv); bindPenCanvas(cv, view, n); }
@@ -2000,6 +2047,7 @@ function bindPdfSelection(view){
             var itA=itemById(view.itemId);
             if(itA){
               itA.annotations=itA.annotations||[];
+              rects=mergeUnderlineRects(rects);
               var ulAnno={id:uid(), type:"underline", page:pageNo, color:ui.annoColor||"#e03131", rects:rects, quote:txt.slice(0,400), createdAt:Date.now()};
               itA.annotations.push(ulAnno);
               pushUndo("anno", itA.id, ulAnno.id, "底線標註");
@@ -2856,6 +2904,58 @@ function footnotesText(items){
     return (i+1)+". "+fn.full+"\n    後續引用："+fn.short;
   }).join("\n\n");
 }
+/* APA 7th 參考文獻表格式：Author, A. A. (Year). Title. Journal／Publisher. DOI/URL
+   作者欄位以「姓, 名」儲存，正好轉做「姓, 名字首字母.」；「○○ 編」會標示為 (Ed.)。
+   題名保留原有大小寫（APA 雖用 sentence case，但自動改細楷會破壞專有名詞，
+   例如 Hong Kong，只確保首字母大寫），DOI／URL 之後唔加句號（APA 規定）。 */
+function apaInitials(given){
+  return String(given||"").split(/\s+/).filter(Boolean).map(function(part){
+    return part.split("-").filter(Boolean).map(function(w){ return w.charAt(0).toUpperCase()+"."; }).join("-");
+  }).join(" ");
+}
+function apaAuthors(it){
+  var list=authorListOf(it);
+  if(!list.length) return "";
+  var eds=false;
+  var fmt=list.map(function(a){
+    if(/\s*編\s*$/.test(a)){ eds=true; a=a.replace(/\s*編\s*$/, ""); }
+    var p=a.split(",");
+    if(p.length>=2){
+      var last=p[0].trim(), ini=apaInitials(p.slice(1).join(",").trim());
+      return ini? last+", "+ini : last;
+    }
+    return a;
+  });
+  var s = fmt.length===1 ? fmt[0] : fmt.slice(0,-1).join(", ")+", & "+fmt[fmt.length-1];
+  if(eds) s+=" "+(fmt.length>1? "(Eds.)." : "(Ed.).");
+  return s;
+}
+function apaReference(it){
+  var auth=apaAuthors(it);
+  var head=(auth? auth+" " : "")+(it.year? "("+it.year+")." : "(n.d.).");
+  var t=String(it.title||"").trim();
+  if(t) t=t.charAt(0).toUpperCase()+t.slice(1);
+  var body=t? t+"." : "";
+  if(it.type==="期刊論文"){
+    if(it.container) body+=(body?" ":"")+it.container+".";
+  } else if(it.type==="書籍"){
+    if(it.publisher) body+=(body?" ":"")+it.publisher+".";
+  } else if(it.type==="書籍章節"){
+    if(it.container) body+=(body?" ":"")+"In "+it.container+".";
+    if(it.publisher) body+=" "+it.publisher+".";
+  } else {
+    if(it.container) body+=(body?" ":"")+it.container+".";
+    if(it.publisher) body+=(body?" ":"")+it.publisher+".";
+  }
+  var link= it.doi? "https://doi.org/"+it.doi : (it.url||"");
+  return (head+(body?" "+body:"")+(link?" "+link:"")).trim();
+}
+function apaReferenceList(items){
+  return items.slice().sort(function(a,b){
+    var ka=apaAuthors(a)||a.title||"", kb=apaAuthors(b)||b.title||"";
+    return ka<kb? -1 : ka>kb? 1 : 0;
+  }).map(apaReference).join("\n\n");
+}
 function bibtex(it){
   var typeMap={"期刊論文":"article","書籍":"book","書籍章節":"incollection","學位論文":"phdthesis","報告":"techreport","網頁":"online"};
   var key=((it.authors||"anon").split(";")[0].split(",")[0].trim().replace(/\s+/g,"")||"anon")+(it.year||"");
@@ -2871,12 +2971,13 @@ function bibtex(it){
   lines.push("}");
   return lines.join("\n");
 }
-var citeText={ch:"",bib:"",fnFull:"",fnShort:""};
+var citeText={ch:"",bib:"",fnFull:"",fnShort:"",apa:""};
 function openCite(id){
   var it=itemById(id); if(!it) return; ui.citeId=id;
-  citeText.ch=chicago(it); citeText.bib=bibtex(it);
+  citeText.ch=chicago(it); citeText.bib=bibtex(it); citeText.apa=apaReference(it);
   var fn=chicagoFootnote(it); citeText.fnFull=fn.full; citeText.fnShort=fn.short;
   document.getElementById("citeChicago").textContent=citeText.ch;
+  document.getElementById("citeApa").textContent=citeText.apa;
   document.getElementById("citeBibtex").textContent=citeText.bib;
   document.getElementById("citeFnFull").textContent=citeText.fnFull;
   document.getElementById("citeFnShort").textContent=citeText.fnShort;
@@ -2904,6 +3005,8 @@ function fnChosen(){
 function updateFnPreview(){
   var items=fnChosen();
   document.getElementById("fnPreview").textContent= items.length? footnotesText(items) : "（未勾選任何文獻）";
+  var apaEl=document.getElementById("apaPreview");
+  if(apaEl) apaEl.textContent= items.length? apaReferenceList(items) : "（未勾選任何文獻）";
 }
 function copyText(txt, msg){
   function done(){ toast(msg||"已複製。"); }
@@ -2951,7 +3054,7 @@ function exportText(items){
 /* ================= Edit form ================= */
 function fillCollectionSelect(sel){
   var cur=sel.value;
-  sel.innerHTML='<option value="">未分類（不放入資料夾）</option>'+state.collections.map(function(c){ return '<option'+(c===cur?" selected":"")+'>'+esc(c)+'</option>'; }).join("");
+  sel.innerHTML='<option value="">全部（不放入資料夾）</option>'+state.collections.map(function(c){ return '<option'+(c===cur?" selected":"")+'>'+esc(c)+'</option>'; }).join("");
   if(cur) sel.value=cur;
 }
 function openEdit(id){
@@ -3336,6 +3439,7 @@ document.getElementById("btnDlExport").addEventListener("click", function(){
   download("notebooklm-export.txt", exportText(items)); toast("已下載合併文字檔。");
 });
 document.getElementById("btnCopyChicago").addEventListener("click", function(){ copyText(citeText.ch, "Chicago 引用已複製。"); });
+document.getElementById("btnCopyApaCite").addEventListener("click", function(){ copyText(citeText.apa, "APA 7th 參考文獻已複製。"); });
 document.getElementById("btnCopyBibtex").addEventListener("click", function(){ copyText(citeText.bib, "BibTeX 已複製。"); });
 document.getElementById("btnDlBib").addEventListener("click", function(){ download("citation.bib", citeText.bib); });
 document.getElementById("btnCopyFnFull").addEventListener("click", function(){ copyText(citeText.fnFull, "首次註腳已複製，可直接貼入論文再補頁碼。"); });
@@ -3348,6 +3452,14 @@ document.getElementById("btnCopyFn").addEventListener("click", function(){
 document.getElementById("btnDlFn").addEventListener("click", function(){
   var items=fnChosen(); if(!items.length){ toast("請先勾選至少一篇文獻。"); return; }
   download("footnotes.txt", footnotesText(items));
+});
+document.getElementById("btnCopyApa").addEventListener("click", function(){
+  var items=fnChosen(); if(!items.length){ toast("請先勾選至少一篇文獻。"); return; }
+  copyText(apaReferenceList(items), "APA 7th 參考文獻表已複製。");
+});
+document.getElementById("btnDlApa").addEventListener("click", function(){
+  var items=fnChosen(); if(!items.length){ toast("請先勾選至少一篇文獻。"); return; }
+  download("references-apa.txt", apaReferenceList(items));
 });
 document.getElementById("btnBackup").addEventListener("click", function(){
   /* 原稿存喺 IndexedDB：匯出時即場讀出並編成 base64 放入備份檔，
@@ -3476,7 +3588,7 @@ document.getElementById("btnSaveTransNote").addEventListener("click", function()
 });
 document.getElementById("btnReadme").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnDlReadme").addEventListener("click", function(){
-  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具：結合書目管理（Zotero 式）與筆記整理（Notion 式），純前端運行，可部署於 GitHub Pages。\n\n## 功能\n\n- 智能識別：貼上連結、DOI 或 ISBN 自動擷取書目資料。一般網頁讀取 citation／Open Graph 標籤；國立國會圖書館數位典藏（dl.ndl.go.jp）經 NDL Search API；DOI 經 Crossref（貼 DOI 本身或完整 doi.org 連結均可）；ISBN 經 Google Books／Open Library。自動填入的欄位會標示，核對修正後才儲存\n- DOI 匯入：經 Crossref API 自動擷取書目資料（貼 DOI 本身或完整 doi.org 連結均可）；Crossref 連不到時自動改用 OpenAlex、Semantic Scholar 後備來源，再連不到會經後備通道（allorigins 中轉）重試 Crossref／OpenAlex\n- 無 DOI 來源：書籍、檔案、報紙、網頁可直接以 URL 入庫，含作者／編者、出版社、年份與存取日期，卡片與閱讀器均顯示可點擊的原文連結\n- 撤稿檢查：經 Crossref 檢查 update-to／撤稿記錄與被引用次數\n- 分類、標籤、置頂、星標、閱讀進度\n- 全域關鍵字搜尋（題名／作者／標籤／筆記）\n- 閱讀器：全版面全高，閱讀欄佔主要寬度，筆記欄可拖拉分隔線調整，左欄可收起；有 PDF 原稿時以 pdf.js 直接顯示原稿版面（保留字體、圖片與分頁），附頁碼跳轉、縮放與原稿內關鍵字搜尋，pdf.js 失敗時改用瀏覽器內置 PDF 檢視器顯示原稿；選取文字後在右側筆記欄直接輸入筆記（不彈窗）、進度追蹤；無原稿時以擷取文字版顯示\n- PDF 原稿保存與文字層擷取（pdf.js）：原稿存入瀏覽器 IndexedDB 供直接閱讀（舊版 localStorage base64 原稿會自動遷移），文字層供搜尋、標記、翻譯與摘要\n- PDF 自動辨識：上載 PDF 時讀取 metadata 與頭幾頁文字尋找 DOI／ISBN／題名／作者；有 DOI 自動查 Crossref／OpenAlex 等來源填表，冇 DOI 則以 metadata 題名與第一頁文字建議題名／作者，辨識結果會顯示訊息，核對修正後才儲存\n- 引用匯出：Chicago 書目、BibTeX 與 Chicago 註腳（首次完整式與後續簡式，閱讀器可一按複製，亦可多篇或全庫匯出）\n- NotebookLM 匯出：合併文字檔／連結清單（NotebookLM 無公開匯入 API）\n- 常用資料庫連結：自訂檢索平台，一按跳轉\n- AI 翻譯（BYOK）：在「AI 翻譯設定」貼上自己的 API 金鑰（Gemini／OpenAI／OpenRouter／Groq；OpenRouter 同 Groq 有免費金鑰同免費模型，唔使信用卡，只存本機瀏覽器獨立儲存區，不入備份、不經任何中轉伺服器），閱讀器可翻譯選取文字或全文，原文譯文並排顯示；選取翻譯完成後譯文自動存入筆記欄（連原文同選取位置，可按「跳至原文」跳返原文），全文翻譯可按「存為筆記」儲存\n- 生成摘要（新增／編輯表單）：摘要欄按「生成摘要」，有 DOI 先向 OpenAlex／Semantic Scholar 查公開摘要（Crossref 多數無摘要），查不到才用 BYOK AI 根據全文／PDF 文字生成短摘要（原文語言或繁體中文），填入欄位供核對修改後才儲存；標籤以逗號分隔，例如 日佔時期, 教育, 婦女\n- JSON 備份匯出／匯入（不含 API 金鑰）\n\n## 使用\n\n直接以瀏覽器開啟 index.html，或部署至 GitHub Pages。資料存於瀏覽器 localStorage，換裝置前請先匯出備份。\n\n## 限制\n\n- 無伺服器與帳戶系統，每位使用者在本機瀏覽器各自保存資料\n- PDF 原稿存於瀏覽器 IndexedDB 並包括在 JSON 備份（匯出自動嵌入、匯入自動還原）；掃描 PDF 無文字層時可直接閱讀原稿，但無法搜尋、選取或擷取文字\n- 撤稿與引用數據來自 Crossref，僅供參考\n";
+  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具：結合書目管理（Zotero 式）與筆記整理（Notion 式），純前端運行，可部署於 GitHub Pages。\n\n## 功能\n\n- 智能識別：貼上連結、DOI 或 ISBN 自動擷取書目資料。一般網頁讀取 citation／Open Graph 標籤；國立國會圖書館數位典藏（dl.ndl.go.jp）經 NDL Search API；DOI 經 Crossref（貼 DOI 本身或完整 doi.org 連結均可）；ISBN 經 Google Books／Open Library。自動填入的欄位會標示，核對修正後才儲存\n- DOI 匯入：經 Crossref API 自動擷取書目資料（貼 DOI 本身或完整 doi.org 連結均可）；Crossref 連不到時自動改用 OpenAlex、Semantic Scholar 後備來源，再連不到會經後備通道（allorigins 中轉）重試 Crossref／OpenAlex\n- 無 DOI 來源：書籍、檔案、報紙、網頁可直接以 URL 入庫，含作者／編者、出版社、年份與存取日期，卡片與閱讀器均顯示可點擊的原文連結\n- 撤稿檢查：經 Crossref 檢查 update-to／撤稿記錄與被引用次數\n- 分類、標籤、置頂、星標、閱讀進度\n- 全域關鍵字搜尋（題名／作者／標籤／筆記）\n- 閱讀器：全版面全高，閱讀欄佔主要寬度，筆記欄可拖拉分隔線調整，左欄可收起；有 PDF 原稿時以 pdf.js 直接顯示原稿版面（保留字體、圖片與分頁），附頁碼跳轉、縮放與原稿內關鍵字搜尋，pdf.js 失敗時改用瀏覽器內置 PDF 檢視器顯示原稿；選取文字後在右側筆記欄直接輸入筆記（不彈窗）、進度追蹤；無原稿時以擷取文字版顯示\n- PDF 原稿保存與文字層擷取（pdf.js）：原稿存入瀏覽器 IndexedDB 供直接閱讀（舊版 localStorage base64 原稿會自動遷移），文字層供搜尋、標記、翻譯與摘要\n- PDF 自動辨識：上載 PDF 時讀取 metadata 與頭幾頁文字尋找 DOI／ISBN／題名／作者；有 DOI 自動查 Crossref／OpenAlex 等來源填表，冇 DOI 則以 metadata 題名與第一頁文字建議題名／作者，辨識結果會顯示訊息，核對修正後才儲存\n- 引用匯出：Chicago 書目、BibTeX、Chicago 註腳（首次完整式與後續簡式）與 APA 7th 參考文獻表（作者、年份、題名、期刊／出版社、DOI／URL），閱讀器可一按複製，亦可多篇或全庫匯出\n- NotebookLM 匯出：合併文字檔／連結清單（NotebookLM 無公開匯入 API）\n- 常用資料庫連結：自訂檢索平台，一按跳轉\n- AI 翻譯（BYOK）：在「AI 翻譯設定」貼上自己的 API 金鑰（Gemini／OpenAI／OpenRouter／Groq；OpenRouter 同 Groq 有免費金鑰同免費模型，唔使信用卡，只存本機瀏覽器獨立儲存區，不入備份、不經任何中轉伺服器），閱讀器可翻譯選取文字或全文，原文譯文並排顯示；選取翻譯完成後譯文自動存入筆記欄（連原文同選取位置，可按「跳至原文」跳返原文），全文翻譯可按「存為筆記」儲存\n- 生成摘要（新增／編輯表單）：摘要欄按「生成摘要」，有 DOI 先向 OpenAlex／Semantic Scholar 查公開摘要（Crossref 多數無摘要），查不到才用 BYOK AI 根據全文／PDF 文字生成短摘要（原文語言或繁體中文），填入欄位供核對修改後才儲存；標籤以逗號分隔，例如 日佔時期, 教育, 婦女\n- JSON 備份匯出／匯入（不含 API 金鑰）\n\n## 使用\n\n直接以瀏覽器開啟 index.html，或部署至 GitHub Pages。資料存於瀏覽器 localStorage，換裝置前請先匯出備份。\n\n## 限制\n\n- 無伺服器與帳戶系統，每位使用者在本機瀏覽器各自保存資料\n- PDF 原稿存於瀏覽器 IndexedDB 並包括在 JSON 備份（匯出自動嵌入、匯入自動還原）；掃描 PDF 無文字層時可直接閱讀原稿，但無法搜尋、選取或擷取文字\n- 撤稿與引用數據來自 Crossref，僅供參考\n";
   download("README.md", md);
 });
 document.addEventListener("keydown", function(e){ if(e.key==="Escape"){ document.querySelectorAll(".overlay.open").forEach(function(o){ o.classList.remove("open"); }); closeSidebarMobile(); } });
