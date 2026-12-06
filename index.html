@@ -557,7 +557,7 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
       <strong>搜尋</strong>：頂部搜尋欄涵蓋題名、作者、標籤與筆記；閱讀器內可搜尋全文並跳至結果。<br>
       <strong>閱讀</strong>：閱讀器全版面全高顯示，閱讀欄佔主要寬度，右側筆記欄可拖拉分隔線調整寬度，左欄亦可按 ☰ 收起。有上載 PDF 原稿的文獻，閱讀器會以 pdf.js 直接顯示原稿（原始版面、字體、圖片與分頁），附頁碼跳轉、縮放與原稿內關鍵字搜尋；pdf.js 載入失敗時會改用瀏覽器內置 PDF 檢視器顯示原稿。在原稿或文字版選取文字即可新增標記筆記：選取文字與輸入框會直接出現在右側筆記欄，輸入後按「儲存筆記」即可，毋須彈窗。新增時會一併記低選取位置（PDF 記頁碼與範圍，文字版記位置），之後在筆記按「↗ 跳至原文」或直接撳筆記上嘅引文，即可跳返去原文嗰段並以黃色閃爍標示；舊筆記未存位置嘅，會以引文文字自動搜尋返原文位置。未上載原稿的文獻以擷取文字版顯示。標註：PDF 工具列有「✏️ 筆」（喺原稿上自由繪畫）同「底線」（開啟後選取文字自動加底線）工具，顏色可自選；文字版選取文字後，浮動列亦有底線顏色掣。加完底線後，右欄會即刻顯示筆記輸入框（連同嗰段引文），可直接為嗰段文字寫筆記再按「儲存筆記」；之後想補寫，喺右欄「標註」清單每項按「＋ 筆記」亦可隨時加。所有標註會存入文獻，喺清單可改色、跳去該頁或刪除。加錯咗唔使逐個刪：按工具列「↩ 復原」掣或 Ctrl/⌘+Z，可逐步撤銷最近新增嘅標註或筆記（每次只撤銷一步）。<br>
       <strong>核查</strong>：有 DOI 的文獻可向 Crossref 檢查撤稿狀態與被引用次數。<br>
-      <strong>AI 翻譯</strong>：左欄「AI 翻譯設定」貼上你自己的 API 金鑰（Gemini、OpenAI，或者免費的 OpenRouter、Groq；只存本機瀏覽器，不入備份），之後在閱讀器選取文字可即時翻譯，或按「翻譯全文」整篇翻譯，原文與譯文並排顯示，可存為筆記。<br>
+      <strong>AI 翻譯</strong>：左欄「AI 翻譯設定」貼上你自己的 API 金鑰（Gemini、OpenAI，或者免費的 OpenRouter、Groq；只存本機瀏覽器，不入備份），之後在閱讀器選取文字可即時翻譯，或按「翻譯全文」整篇翻譯，原文與譯文並排顯示；選取翻譯完成後，譯文會自動存入右側筆記欄（連同原文同選取位置，之後可按筆記上嘅「↗ 跳至原文」跳返去），全文翻譯則可在翻譯視窗按「存為筆記」儲存。<br>
       <strong>AI 摘要</strong>：閱讀器按「AI 摘要」可用同一金鑰摘要全文，或選取文字後摘要選取部分；摘要以繁體中文列出重點與一段短摘要，顯示於右欄，可複製或存為筆記。未設定金鑰時會先提示設定。<br>
       <strong>生成摘要（新增／編輯表單）</strong>：摘要欄下方按「生成摘要」，有 DOI 時會先向 OpenAlex／Semantic Scholar 查公開摘要（Crossref 多數無摘要），填入欄位；查不到才用同一 AI 金鑰根據全文／PDF 文字生成一段短摘要（原文語言或繁體中文），同樣填入欄位讓你核對修改後才儲存。未有 DOI 又未有全文時，需先上載 PDF 或貼上全文。<br>
       <strong>匯出</strong>：Chicago 書目／BibTeX 引用、Chicago 註腳（首次完整式與後續簡式；閱讀器工具列可一按複製，亦可經左欄「匯出註腳」多篇或全庫匯出）、JSON 備份、合併文字檔至 NotebookLM。<br>
@@ -2222,12 +2222,14 @@ function chunkText(text, maxLen){
   return chunks;
 }
 function hideSelBar(){ var b=document.getElementById("selBar"); if(b) b.classList.remove("show"); }
-function startTranslate(text, label){
+function startTranslate(text, label, loc){
   hideSelBar();
   if(!aiReady()) return;
   text = String(text||"").trim();
   if(!text){ toast("沒有可翻譯的文字。"); return; }
-  transState = { pairs:[], itemId: ui.readerId };
+  transState = { pairs:[], itemId: ui.readerId, loc: loc||null, saved:false };
+  var svBtn=document.getElementById("btnSaveTransNote");
+  if(svBtn){ svBtn.disabled=false; svBtn.textContent="存為筆記"; }
   document.getElementById("transTitle").textContent = "AI 翻譯 · " + (label||"") + " → " + (ai.lang||"繁體中文");
   document.getElementById("transStatus").textContent = "";
   document.getElementById("transStatus").className = "status-line";
@@ -2247,7 +2249,10 @@ function startTranslate(text, label){
       return '<div class="trans-pair"><div class="trans-col orig"><div class="trans-col-head">原文</div>'+esc(p.orig)+'</div><div class="trans-col"><div class="trans-col-head">譯文（'+esc(ai.lang||"繁體中文")+'）</div>'+esc(p.trans)+'</div></div>';
     }).join("") + '</div>';
     var st=document.getElementById("transStatus");
-    st.textContent = "完成，共 "+transState.pairs.length+" 段。譯文由你自己的 "+aiProviderName()+" 帳戶生成，引用前請對照原文核實。";
+    var autoSaved = transState.loc ? saveTransToNotes() : false;
+    st.textContent = autoSaved
+      ? "完成，共 "+transState.pairs.length+" 段。譯文已自動儲存到右側筆記欄（連同原文位置），之後可喺筆記按「↗ 跳至原文」跳返去。"
+      : "完成，共 "+transState.pairs.length+" 段。譯文由你自己的 "+aiProviderName()+" 帳戶生成，引用前請對照原文核實。";
     st.className="status-line good";
   }).catch(function(err){
     body.innerHTML = "";
@@ -2255,6 +2260,28 @@ function startTranslate(text, label){
     st.textContent = "翻譯失敗："+(err && err.message ? err.message : "網絡或金鑰問題")+"。請在「AI 翻譯設定」檢查金鑰與模型名稱。";
     st.className="status-line err";
   });
+}
+/* Save the finished translation as a note in the item's notes panel.
+   When the translation came from a text selection, the note also keeps the
+   selection location (PDF page + rects, or text offset) so the note's
+   「跳至原文」 button can jump back to the translated passage. */
+function saveTransToNotes(){
+  var it=itemById(transState.itemId);
+  if(!it || !transState.pairs.length || transState.saved) return false;
+  it.notes=it.notes||[];
+  var trNote={ id:uid(), quote:transState.pairs.map(function(p){ return p.orig; }).join("\n\n").slice(0,600), text:"【AI 譯文 → "+(ai.lang||"繁體中文")+"】\n"+transState.pairs.map(function(p){ return p.trans; }).join("\n\n"), createdAt:Date.now() };
+  if(transState.loc){
+    if(transState.loc.page) trNote.page=transState.loc.page;
+    if(transState.loc.rects && transState.loc.rects.length) trNote.rects=transState.loc.rects;
+    if(typeof transState.loc.offset==="number" && transState.loc.offset>=0) trNote.offset=transState.loc.offset;
+  }
+  it.notes.unshift(trNote); pushUndo("note", it.id, trNote.id, "譯文筆記");
+  it.updatedAt=Date.now(); save();
+  transState.saved=true;
+  var svBtn=document.getElementById("btnSaveTransNote");
+  if(svBtn){ svBtn.disabled=true; svBtn.textContent="已儲存到筆記欄"; }
+  if(ui.readerId===it.id) refreshNotesPanel(it);
+  return true;
 }
 function openAiSettings(){
   document.getElementById("aiProvider").value = ai.provider || "gemini";
@@ -3413,8 +3440,10 @@ document.getElementById("selNote").addEventListener("click", function(){
   openNoteComposer(ui.pendingQuote.slice(0,4000), { page:ui.pendingPage||0, rects:ui.pendingRects, offset:ui.pendingOffset });
 });
 document.getElementById("selTrans").addEventListener("click", function(){
-  var q=ui.pendingQuote; hideSelBar();
-  if(q) startTranslate(q, "選取文字");
+  var q=ui.pendingQuote;
+  var loc={ page:ui.pendingPage||0, rects:ui.pendingRects, offset:ui.pendingOffset };
+  hideSelBar();
+  if(q) startTranslate(q, "選取文字", loc);
 });
 document.getElementById("selSummary").addEventListener("click", function(){
   var q=ui.pendingQuote; hideSelBar();
@@ -3442,16 +3471,12 @@ document.getElementById("btnSaveTransNote").addEventListener("click", function()
   var it=itemById(transState.itemId);
   if(!it){ toast("請先開啟一篇文獻再儲存譯文。"); return; }
   if(!transState.pairs.length){ toast("尚無譯文可儲存。"); return; }
-  it.notes=it.notes||[];
-  var trNote={ id:uid(), quote:transState.pairs[0].orig.slice(0,600), text:"【AI 譯文 → "+(ai.lang||"繁體中文")+"】\n"+transState.pairs.map(function(p){ return p.trans; }).join("\n\n"), createdAt:Date.now() };
-  it.notes.unshift(trNote); pushUndo("note", it.id, trNote.id, "譯文筆記");
-  it.updatedAt=Date.now(); save(); closeOverlay("transOverlay");
-  if(ui.readerId===it.id) renderReader();
-  toast("譯文已存為筆記。");
+  if(transState.saved){ toast("譯文已經儲存到筆記欄。"); return; }
+  if(saveTransToNotes()){ closeOverlay("transOverlay"); toast("譯文已存為筆記。"); }
 });
 document.getElementById("btnReadme").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnDlReadme").addEventListener("click", function(){
-  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具：結合書目管理（Zotero 式）與筆記整理（Notion 式），純前端運行，可部署於 GitHub Pages。\n\n## 功能\n\n- 智能識別：貼上連結、DOI 或 ISBN 自動擷取書目資料。一般網頁讀取 citation／Open Graph 標籤；國立國會圖書館數位典藏（dl.ndl.go.jp）經 NDL Search API；DOI 經 Crossref（貼 DOI 本身或完整 doi.org 連結均可）；ISBN 經 Google Books／Open Library。自動填入的欄位會標示，核對修正後才儲存\n- DOI 匯入：經 Crossref API 自動擷取書目資料（貼 DOI 本身或完整 doi.org 連結均可）；Crossref 連不到時自動改用 OpenAlex、Semantic Scholar 後備來源，再連不到會經後備通道（allorigins 中轉）重試 Crossref／OpenAlex\n- 無 DOI 來源：書籍、檔案、報紙、網頁可直接以 URL 入庫，含作者／編者、出版社、年份與存取日期，卡片與閱讀器均顯示可點擊的原文連結\n- 撤稿檢查：經 Crossref 檢查 update-to／撤稿記錄與被引用次數\n- 分類、標籤、置頂、星標、閱讀進度\n- 全域關鍵字搜尋（題名／作者／標籤／筆記）\n- 閱讀器：全版面全高，閱讀欄佔主要寬度，筆記欄可拖拉分隔線調整，左欄可收起；有 PDF 原稿時以 pdf.js 直接顯示原稿版面（保留字體、圖片與分頁），附頁碼跳轉、縮放與原稿內關鍵字搜尋，pdf.js 失敗時改用瀏覽器內置 PDF 檢視器顯示原稿；選取文字後在右側筆記欄直接輸入筆記（不彈窗）、進度追蹤；無原稿時以擷取文字版顯示\n- PDF 原稿保存與文字層擷取（pdf.js）：原稿存入瀏覽器 IndexedDB 供直接閱讀（舊版 localStorage base64 原稿會自動遷移），文字層供搜尋、標記、翻譯與摘要\n- PDF 自動辨識：上載 PDF 時讀取 metadata 與頭幾頁文字尋找 DOI／ISBN／題名／作者；有 DOI 自動查 Crossref／OpenAlex 等來源填表，冇 DOI 則以 metadata 題名與第一頁文字建議題名／作者，辨識結果會顯示訊息，核對修正後才儲存\n- 引用匯出：Chicago 書目、BibTeX 與 Chicago 註腳（首次完整式與後續簡式，閱讀器可一按複製，亦可多篇或全庫匯出）\n- NotebookLM 匯出：合併文字檔／連結清單（NotebookLM 無公開匯入 API）\n- 常用資料庫連結：自訂檢索平台，一按跳轉\n- AI 翻譯（BYOK）：在「AI 翻譯設定」貼上自己的 API 金鑰（Gemini／OpenAI／OpenRouter／Groq；OpenRouter 同 Groq 有免費金鑰同免費模型，唔使信用卡，只存本機瀏覽器獨立儲存區，不入備份、不經任何中轉伺服器），閱讀器可翻譯選取文字或全文，原文譯文並排顯示，譯文可存為筆記\n- 生成摘要（新增／編輯表單）：摘要欄按「生成摘要」，有 DOI 先向 OpenAlex／Semantic Scholar 查公開摘要（Crossref 多數無摘要），查不到才用 BYOK AI 根據全文／PDF 文字生成短摘要（原文語言或繁體中文），填入欄位供核對修改後才儲存；標籤以逗號分隔，例如 日佔時期, 教育, 婦女\n- JSON 備份匯出／匯入（不含 API 金鑰）\n\n## 使用\n\n直接以瀏覽器開啟 index.html，或部署至 GitHub Pages。資料存於瀏覽器 localStorage，換裝置前請先匯出備份。\n\n## 限制\n\n- 無伺服器與帳戶系統，每位使用者在本機瀏覽器各自保存資料\n- PDF 原稿存於瀏覽器 IndexedDB 並包括在 JSON 備份（匯出自動嵌入、匯入自動還原）；掃描 PDF 無文字層時可直接閱讀原稿，但無法搜尋、選取或擷取文字\n- 撤稿與引用數據來自 Crossref，僅供參考\n";
+  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具：結合書目管理（Zotero 式）與筆記整理（Notion 式），純前端運行，可部署於 GitHub Pages。\n\n## 功能\n\n- 智能識別：貼上連結、DOI 或 ISBN 自動擷取書目資料。一般網頁讀取 citation／Open Graph 標籤；國立國會圖書館數位典藏（dl.ndl.go.jp）經 NDL Search API；DOI 經 Crossref（貼 DOI 本身或完整 doi.org 連結均可）；ISBN 經 Google Books／Open Library。自動填入的欄位會標示，核對修正後才儲存\n- DOI 匯入：經 Crossref API 自動擷取書目資料（貼 DOI 本身或完整 doi.org 連結均可）；Crossref 連不到時自動改用 OpenAlex、Semantic Scholar 後備來源，再連不到會經後備通道（allorigins 中轉）重試 Crossref／OpenAlex\n- 無 DOI 來源：書籍、檔案、報紙、網頁可直接以 URL 入庫，含作者／編者、出版社、年份與存取日期，卡片與閱讀器均顯示可點擊的原文連結\n- 撤稿檢查：經 Crossref 檢查 update-to／撤稿記錄與被引用次數\n- 分類、標籤、置頂、星標、閱讀進度\n- 全域關鍵字搜尋（題名／作者／標籤／筆記）\n- 閱讀器：全版面全高，閱讀欄佔主要寬度，筆記欄可拖拉分隔線調整，左欄可收起；有 PDF 原稿時以 pdf.js 直接顯示原稿版面（保留字體、圖片與分頁），附頁碼跳轉、縮放與原稿內關鍵字搜尋，pdf.js 失敗時改用瀏覽器內置 PDF 檢視器顯示原稿；選取文字後在右側筆記欄直接輸入筆記（不彈窗）、進度追蹤；無原稿時以擷取文字版顯示\n- PDF 原稿保存與文字層擷取（pdf.js）：原稿存入瀏覽器 IndexedDB 供直接閱讀（舊版 localStorage base64 原稿會自動遷移），文字層供搜尋、標記、翻譯與摘要\n- PDF 自動辨識：上載 PDF 時讀取 metadata 與頭幾頁文字尋找 DOI／ISBN／題名／作者；有 DOI 自動查 Crossref／OpenAlex 等來源填表，冇 DOI 則以 metadata 題名與第一頁文字建議題名／作者，辨識結果會顯示訊息，核對修正後才儲存\n- 引用匯出：Chicago 書目、BibTeX 與 Chicago 註腳（首次完整式與後續簡式，閱讀器可一按複製，亦可多篇或全庫匯出）\n- NotebookLM 匯出：合併文字檔／連結清單（NotebookLM 無公開匯入 API）\n- 常用資料庫連結：自訂檢索平台，一按跳轉\n- AI 翻譯（BYOK）：在「AI 翻譯設定」貼上自己的 API 金鑰（Gemini／OpenAI／OpenRouter／Groq；OpenRouter 同 Groq 有免費金鑰同免費模型，唔使信用卡，只存本機瀏覽器獨立儲存區，不入備份、不經任何中轉伺服器），閱讀器可翻譯選取文字或全文，原文譯文並排顯示；選取翻譯完成後譯文自動存入筆記欄（連原文同選取位置，可按「跳至原文」跳返原文），全文翻譯可按「存為筆記」儲存\n- 生成摘要（新增／編輯表單）：摘要欄按「生成摘要」，有 DOI 先向 OpenAlex／Semantic Scholar 查公開摘要（Crossref 多數無摘要），查不到才用 BYOK AI 根據全文／PDF 文字生成短摘要（原文語言或繁體中文），填入欄位供核對修改後才儲存；標籤以逗號分隔，例如 日佔時期, 教育, 婦女\n- JSON 備份匯出／匯入（不含 API 金鑰）\n\n## 使用\n\n直接以瀏覽器開啟 index.html，或部署至 GitHub Pages。資料存於瀏覽器 localStorage，換裝置前請先匯出備份。\n\n## 限制\n\n- 無伺服器與帳戶系統，每位使用者在本機瀏覽器各自保存資料\n- PDF 原稿存於瀏覽器 IndexedDB 並包括在 JSON 備份（匯出自動嵌入、匯入自動還原）；掃描 PDF 無文字層時可直接閱讀原稿，但無法搜尋、選取或擷取文字\n- 撤稿與引用數據來自 Crossref，僅供參考\n";
   download("README.md", md);
 });
 document.addEventListener("keydown", function(e){ if(e.key==="Escape"){ document.querySelectorAll(".overlay.open").forEach(function(o){ o.classList.remove("open"); }); closeSidebarMobile(); } });
