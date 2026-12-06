@@ -1725,7 +1725,7 @@ function renderReader(){
    + '<aside class="notes-panel" id="notesPanel">'+notesPanelHtml(it)+'</aside></div></div>';
   root.innerHTML=html;
   document.querySelector(".app").classList.toggle("topbar-hidden", !!ui.readerTopHidden);
-  document.getElementById("btnBack").addEventListener("click", function(){ ui.readerId=null; render(); });
+  document.getElementById("btnBack").addEventListener("click", function(){ if(syncPdfProgress._t){ clearTimeout(syncPdfProgress._t); syncPdfProgress._t=null; save(); } ui.readerId=null; render(); });
   function setReaderTopHidden(hide){
     ui.readerTopHidden=hide;
     var shell=document.querySelector(".reader-shell");
@@ -2547,6 +2547,36 @@ function setPdfScale(view, scale){
     scrollPdfToPage(view, view.currentPage);
   });
 }
+/* 捲動 PDF 時同步閱讀進度：以「碌到最遠嘅位置」計（目前頁／總頁數
+   同捲動比例取較大者，碌到底即 100%），只升不跌，碌返上唔會倒退。
+   寫入 item.progress 並 debounce 儲存，同時即時更新閱讀器頂部滑桿。 */
+function syncPdfProgress(view){
+  if(!view.numPages) return;
+  var it=itemById(view.itemId); if(!it) return;
+  var pct=Math.round(view.currentPage/view.numPages*100);
+  var scrollEl=document.getElementById("pdfScroll");
+  if(scrollEl){
+    var max=scrollEl.scrollHeight-scrollEl.clientHeight;
+    if(max>0){
+      var sp=Math.round(100*(scrollEl.scrollTop+scrollEl.clientHeight)/scrollEl.scrollHeight);
+      if(sp>pct) pct=sp;
+      if(scrollEl.scrollTop>=max-2) pct=100;
+    }
+  }
+  pct=Math.max(0, Math.min(100, pct));
+  if(pct<=(it.progress||0)) return;
+  it.progress=pct; it.updatedAt=Date.now();
+  clearTimeout(syncPdfProgress._t);
+  syncPdfProgress._t=setTimeout(save, 400);
+  var range=document.getElementById("progRange");
+  if(range){
+    range.value=pct;
+    var pv=document.getElementById("progVal"); if(pv) pv.textContent=pct+"%";
+    var pe=range.closest(".progress-edit");
+    var st=pe? pe.querySelector("span:last-child") : null;
+    if(st) st.textContent="· "+statusOf(it);
+  }
+}
 function bindPdfControls(view){
   var scrollEl=document.getElementById("pdfScroll");
   var findInputs=[document.getElementById("findInput"), document.getElementById("pdfFindInput")].filter(Boolean);
@@ -2605,6 +2635,7 @@ function bindPdfControls(view){
         else break;
       }
       if(cur!==view.currentPage){ view.currentPage=cur; updatePdfToolbar(view); }
+      syncPdfProgress(view);
     });
   });
 }
