@@ -14,6 +14,7 @@
   --border:#e3e3e3; --border2:#d4d4d4;
   --accent:#0d0d0d; --accent-text:#ffffff;
   --mark:#fff3a3; --mark-active:#ffd43b;
+  --mark-pdf:rgba(255,224,102,.42); --mark-pdf-active:rgba(255,153,0,.55);
   --danger:#b3261e; --danger-bg:#fdecea;
   --ok:#1e7d32; --ok-bg:#e6f4ea;
   --warn:#8a6d00; --warn-bg:#fef7d6;
@@ -29,6 +30,7 @@
     --border:#363636; --border2:#4a4a4a;
     --accent:#ececec; --accent-text:#0d0d0d;
     --mark:#6b5e12; --mark-active:#8a6d00;
+    --mark-pdf:rgba(255,224,102,.42); --mark-pdf-active:rgba(255,153,0,.55);
     --danger:#f2b8b5; --danger-bg:#3a2323;
     --ok:#a5d6a7; --ok-bg:#22392a;
     --warn:#ffe082; --warn-bg:#3a341f;
@@ -197,7 +199,7 @@ a{color:inherit}
 .note-page-tag{font-size:11.5px;color:var(--text2);background:var(--chip);padding:2px 7px}
 @keyframes noteFlashAnim{0%,100%{background:var(--mark)}50%{background:var(--mark-active)}}
 .reader-body mark.note-flash{background:var(--mark-active);animation:noteFlashAnim .7s ease 3;padding:0 1px}
-.textLayer mark.note-flash{background:var(--mark-active)}
+.textLayer mark.note-flash{background:var(--mark-pdf-active)}
 .note-flash-overlay{position:absolute;z-index:4;pointer-events:none;background:rgba(255,212,59,.45);outline:2px solid rgba(240,140,0,.85);animation:noteFlashAnim .7s ease 3}
 @keyframes pageFlashAnim{0%,100%{box-shadow:0 1px 7px rgba(0,0,0,.28)}50%{box-shadow:0 0 0 4px rgba(240,140,0,.9),0 1px 7px rgba(0,0,0,.28)}}
 .pdf-page.flash-page{animation:pageFlashAnim .7s ease 3}
@@ -231,8 +233,8 @@ a{color:inherit}
 .textLayer span,.textLayer br{color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}
 .textLayer ::selection{background:rgba(60,120,255,.35)}
 .textLayer .endOfContent{display:block;position:absolute;inset:100% 0 0;z-index:-1;cursor:default;user-select:none;-webkit-user-select:none}
-.textLayer mark{background:var(--mark);color:transparent;padding:0}
-.textLayer mark.cur{background:var(--mark-active)}
+.textLayer mark{background:var(--mark-pdf);color:transparent;padding:0}
+.textLayer mark.cur{background:var(--mark-pdf-active)}
 .anno-under{position:absolute;inset:0;z-index:1;pointer-events:none}
 .anno-under i{position:absolute;display:block}
 .anno-pen{position:absolute;inset:0;z-index:3;pointer-events:none}
