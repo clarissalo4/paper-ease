@@ -781,6 +781,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
           </select></span>
         </div>
       </div>
+      <div class="field"><label>英文題名（中文文獻用英文格式引用時使用）</label><input id="fTitleEn" placeholder="English title of this source"><div class="hint">中文文獻預設跟香港中文大學指引以中文題名引用；如果要用英文格式（Chicago／APA 英文版）引用同一篇中文文獻，題名會改用呢度填嘅英文題名，唔會中英夾雜，亦唔會自動翻譯。未有官方英文題名可留空，英文格式會提示先補填。英文文獻可留空。</div></div>
       <div class="field-row">
         <div class="field"><label>作者／編者</label><input id="fAuthors" placeholder="姓氏, 名字；編者可寫「○○ 編」；多位以分號分隔"></div>
         <div class="field"><label>資料夾</label><span class="select-wrap"><select id="fCollection"></select></span></div>
@@ -878,15 +879,20 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
   <div class="modal">
     <div class="modal-head"><h2>引用格式</h2><button data-close="citeOverlay">✕</button></div>
     <div class="modal-body">
-      <div class="field"><label>Chicago（書目）</label><div class="cite-box" id="citeChicago"></div></div>
-      <div class="field"><label>APA 7th（參考文獻表）</label><div class="cite-box" id="citeApa"></div></div>
-      <div class="field"><label>Chicago 註腳（首次引用）</label><div class="cite-box" id="citeFnFull"></div></div>
-      <div class="field"><label>Chicago 註腳（後續引用・簡式）</label><div class="cite-box" id="citeFnShort"></div></div>
+      <div class="ai-note" id="citeNote" style="display:none"></div>
+      <div class="field"><label id="citeChicagoLabel">Chicago（書目）</label><div class="cite-box" id="citeChicago"></div></div>
+      <div class="field"><label id="citeApaLabel">APA 7th（參考文獻表）</label><div class="cite-box" id="citeApa"></div></div>
+      <div class="field"><label id="citeFnFullLabel">Chicago 註腳（首次引用）</label><div class="cite-box" id="citeFnFull"></div></div>
+      <div class="field"><label id="citeFnShortLabel">Chicago 註腳（後續引用・簡式）</label><div class="cite-box" id="citeFnShort"></div></div>
+      <div class="field" id="citeEnRow" style="display:none"><label>Chicago（英文格式・英文題名）</label><div class="cite-box" id="citeChicagoEn"></div></div>
+      <div class="field" id="citeApaEnRow" style="display:none"><label>APA 7th（英文格式・英文題名）</label><div class="cite-box" id="citeApaEn"></div></div>
       <div class="field"><label>BibTeX</label><div class="cite-box" id="citeBibtex" style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px"></div></div>
     </div>
     <div class="modal-foot">
       <button class="btn" id="btnCopyChicago">複製 Chicago</button>
       <button class="btn" id="btnCopyApaCite">複製 APA</button>
+      <button class="btn" id="btnCopyChicagoEn" style="display:none">複製 Chicago（英文）</button>
+      <button class="btn" id="btnCopyApaEn" style="display:none">複製 APA（英文）</button>
       <button class="btn" id="btnCopyFnFull">複製註腳（首次）</button>
       <button class="btn" id="btnCopyFnShort">複製註腳（後續）</button>
       <button class="btn" id="btnCopyBibtex">複製 BibTeX</button>
@@ -898,11 +904,11 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
 <!-- ============ FOOTNOTE EXPORT MODAL ============ -->
 <div class="overlay" id="footnoteOverlay">
   <div class="modal wide">
-    <div class="modal-head"><h2>匯出引用（Chicago 註腳／APA 參考文獻表）</h2><button data-close="footnoteOverlay">✕</button></div>
+    <div class="modal-head"><h2>匯出引用（註腳／APA 參考文獻表）</h2><button data-close="footnoteOverlay">✕</button></div>
     <div class="modal-body">
-      <p style="margin:0 0 10px;font-size:14px;color:var(--text2)">勾選要匯出的文獻。Chicago 部分每篇列出首次引用的完整註腳與後續引用的簡式註腳，複製後可直接貼入論文，再補上頁碼；APA 部分按 APA 7th 格式列出參考文獻表（按作者姓氏字母順序排列），可一併複製或下載。</p>
+      <p style="margin:0 0 10px;font-size:14px;color:var(--text2)">勾選要匯出的文獻。註腳部分每篇列出首次引用的完整註腳與後續引用的簡式註腳，複製後可直接貼入論文，再補上頁碼；APA 部分按 APA 7th 格式列出參考文獻表（按作者姓氏字母順序排列），可一併複製或下載。中文文獻會自動跟香港中文大學指引（中大資訊處《大學刊物編輯指引》及中國文化研究所學報體例）以中文格式列出，唔會套用英文格式。</p>
       <div id="fnList" style="max-height:230px;overflow-y:auto"></div>
-      <div class="field" style="margin-top:14px"><label>註腳預覽（Chicago）</label><div class="cite-box" id="fnPreview" style="max-height:260px;overflow-y:auto"></div></div>
+      <div class="field" style="margin-top:14px"><label>註腳預覽（Chicago／中大指引）</label><div class="cite-box" id="fnPreview" style="max-height:260px;overflow-y:auto"></div></div>
       <div class="field" style="margin-top:14px"><label>參考文獻表預覽（APA 7th）</label><div class="cite-box" id="apaPreview" style="max-height:260px;overflow-y:auto"></div></div>
       <div class="status-line" id="fnStatus"></div>
     </div>
@@ -972,7 +978,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
       <details>
         <summary>匯出與備份</summary>
         <ul>
-          <li>引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。</li>
+          <li>引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。中文文獻（題名、作者或出處含中文）會自動改跟香港中文大學指引：書目、註腳與 APA 中文版用《》／〈〉、全形標點同「第 X 頁」寫法（依中大資訊處《大學刊物編輯指引》及中國文化研究所學報體例）；如果要用英文格式引用中文文獻，題名要用返英文，請喺「編輯文獻」填寫「英文題名」，引用視窗會另外列出用英文題名產生嘅 Chicago／APA 英文版，未填英文題名就唔會產生英文版，亦唔會自動翻譯。</li>
           <li>「匯出至 NotebookLM」可把所選文獻的文字或連結清單合併為文字檔。</li>
           <li>「匯出備份（JSON）」可備份全部資料（不含 API 金鑰）；更換裝置時以「匯入備份」還原。</li>
         </ul>
@@ -1367,9 +1373,12 @@ Object.assign(EN, {
 "複製清單":"Copy List","下載合併文字檔":"Download Merged Text File","開啟 NotebookLM ↗":"Open NotebookLM ↗",
 "Chicago（書目）":"Chicago (Bibliography)","APA 7th（參考文獻表）":"APA 7th (Reference List)","Chicago 註腳（首次引用）":"Chicago Footnote (First Citation)","Chicago 註腳（後續引用・簡式）":"Chicago Footnote (Subsequent · Short)","BibTeX":"BibTeX",
 "複製 Chicago":"Copy Chicago","複製 APA":"Copy APA","複製註腳（首次）":"Copy Footnote (First)","複製註腳（後續）":"Copy Footnote (Subsequent)","複製 BibTeX":"Copy BibTeX","下載 .bib":"Download .bib",
-"匯出引用（Chicago 註腳／APA 參考文獻表）":"Export Citations (Chicago Footnotes / APA Reference List)",
-"勾選要匯出的文獻。Chicago 部分每篇列出首次引用的完整註腳與後續引用的簡式註腳，複製後可直接貼入論文，再補上頁碼；APA 部分按 APA 7th 格式列出參考文獻表（按作者姓氏字母順序排列），可一併複製或下載。":"Tick the sources to export. The Chicago section lists, for each source, the full first-citation footnote and the short subsequent footnote — copy and paste into your paper, then add page numbers. The APA section lists an APA 7th reference list (sorted by author surname) to copy or download.",
-"註腳預覽（Chicago）":"Footnote Preview (Chicago)","參考文獻表預覽（APA 7th）":"Reference List Preview (APA 7th)","下載註腳 .txt":"Download Footnotes .txt","複製註腳":"Copy Footnotes","下載 APA .txt":"Download APA .txt","複製 APA 參考文獻表":"Copy APA Reference List",
+"英文題名（中文文獻用英文格式引用時使用）":"English Title (Used When a Chinese Source Is Cited in English Style)","中文文獻預設跟香港中文大學指引以中文題名引用；如果要用英文格式（Chicago／APA 英文版）引用同一篇中文文獻，題名會改用呢度填嘅英文題名，唔會中英夾雜，亦唔會自動翻譯。未有官方英文題名可留空，英文格式會提示先補填。英文文獻可留空。":"Chinese sources are cited in Chinese by default, following the CUHK guide. If you cite the same Chinese source in English style (Chicago / APA), its title is taken from this English title instead — no mixing, and never auto-translated. Leave blank if the source has no official English title; the English formats will then ask you to fill this in first. English sources can leave this blank.",
+"Chicago（英文格式・英文題名）":"Chicago (English Style · English Title)","APA 7th（英文格式・英文題名）":"APA 7th (English Style · English Title)","複製 Chicago（英文）":"Copy Chicago (English)","複製 APA（英文）":"Copy APA (English)",
+"匯出引用（註腳／APA 參考文獻表）":"Export Citations (Footnotes / APA Reference List)",
+"勾選要匯出的文獻。註腳部分每篇列出首次引用的完整註腳與後續引用的簡式註腳，複製後可直接貼入論文，再補上頁碼；APA 部分按 APA 7th 格式列出參考文獻表（按作者姓氏字母順序排列），可一併複製或下載。中文文獻會自動跟香港中文大學指引（中大資訊處《大學刊物編輯指引》及中國文化研究所學報體例）以中文格式列出，唔會套用英文格式。":"Tick the sources to export. The footnote section lists, for each source, the full first-citation footnote and the short subsequent footnote — copy and paste into your paper, then add page numbers. The APA section lists an APA 7th reference list (sorted by author surname) to copy or download. Chinese sources are listed automatically in the CUHK Chinese format (CUHK Information Services Office style guide and the Institute of Chinese Studies journal style) instead of the English formats.",
+"註腳預覽（Chicago／中大指引）":"Footnote Preview (Chicago / CUHK Guide)","參考文獻表預覽（APA 7th）":"Reference List Preview (APA 7th)","下載註腳 .txt":"Download Footnotes .txt","複製註腳":"Copy Footnotes","下載 APA .txt":"Download APA .txt","複製 APA 參考文獻表":"Copy APA Reference List",
+"引用已複製（中大指引書目格式），可直接貼入文件。":"Citation copied (CUHK bibliography format) — paste it straight into your document.","引用已複製。":"Citation copied.","APA 參考文獻已複製。":"APA reference copied.","Chicago（英文題名）引用已複製。":"Chicago citation (English title) copied.","APA（英文題名）參考文獻已複製。":"APA reference (English title) copied.",
 "AI 設定（連結自己的 AI）":"AI Settings (Connect Your Own AI)",
 "你的 API 金鑰只會存在這個瀏覽器":"Your API key stays in this browser",
 "AI 服務商":"AI Provider","API 金鑰":"API Key","貼上你的 API 金鑰":"Paste your API key","模型":"Model","翻譯目標語言":"Translation Target Language",
@@ -1426,7 +1435,7 @@ Object.assign(EN, {
 "原文有「關鍵詞」欄優先採用；否則有 AI 金鑰用 AI，冇金鑰用本機詞頻。":"The source's own keyword list is used first; otherwise your AI (with a key) or local word-frequency extraction.",
 "關鍵詞":"Keywords"
 });
-var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. All data is stored only in this browser.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. Back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, JSTOR stable links (looked up via Crossref / OpenAlex as a 10.2307 DOI; when JSTOR blocks automatic reading, the link and type are filled in so you can type the title, author, year, chapter, source and pages manually and still save), DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library). The form has a Pages field; a chapter / article page range is carried into Chicago bibliography, APA and BibTeX citations.\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- Read Google Drive directly: under Tools & Settings → Google Drive, authorise with your own Google OAuth Client ID (drive.readonly scope) to search and download PDFs, Google Docs and text files from your Drive into the library; the token stays in page memory and is never backed up.\n- The All Sources page has a details panel on the right; the Paper List page is a table (No., Note No., First Author, Year Published, Article Title, Article Link, Keywords, Article Type, Research Method) — Note No. and Research Method are filled in on the add/edit form.\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and only content / topic links count — sources sharing tags (keywords), or overlapping topic terms in their titles / abstracts, are linked; sharing a type, year, author, source or folder alone never counts as a link. Thicker lines mean more topical common ground, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are kept in this browser under Chat History (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export & Backup\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk.\n- Export to NotebookLM as a merged text file. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n\n## Limitations\n\n- No server or accounts: data lives only in this browser. Clearing browser data loses it — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
+var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. All data is stored only in this browser.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. Back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, JSTOR stable links (looked up via Crossref / OpenAlex as a 10.2307 DOI; when JSTOR blocks automatic reading, the link and type are filled in so you can type the title, author, year, chapter, source and pages manually and still save), DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library). The form has a Pages field; a chapter / article page range is carried into Chicago bibliography, APA and BibTeX citations.\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- Read Google Drive directly: under Tools & Settings → Google Drive, authorise with your own Google OAuth Client ID (drive.readonly scope) to search and download PDFs, Google Docs and text files from your Drive into the library; the token stays in page memory and is never backed up.\n- The All Sources page has a details panel on the right; the Paper List page is a table (No., Note No., First Author, Year Published, Article Title, Article Link, Keywords, Article Type, Research Method) — Note No. and Research Method are filled in on the add/edit form.\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and only content / topic links count — sources sharing tags (keywords), or overlapping topic terms in their titles / abstracts, are linked; sharing a type, year, author, source or folder alone never counts as a link. Thicker lines mean more topical common ground, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are kept in this browser under Chat History (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export & Backup\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk. Chinese sources automatically follow the CUHK guide instead (CUHK Information Services Office style guide and the Institute of Chinese Studies journal style): bibliography, footnotes and a Chinese APA format with 《》/〈〉, full-width punctuation and 第 X 頁 page style. To cite a Chinese source in English style, its title must be in English too: fill in the “English Title” field on the edit form and the citation dialog additionally lists Chicago / APA versions generated with that English title; without an English title no English version is produced and titles are never auto-translated.\n- Export to NotebookLM as a merged text file. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n\n## Limitations\n\n- No server or accounts: data lives only in this browser. Clearing browser data loses it — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
 function trNorm(s){ return String(s==null?"":s).replace(/\s+/g," ").trim(); }
 function trStr(s){
   if(uiLang!=="en" || s==null) return s;
@@ -1837,7 +1846,7 @@ function bindLibraryDetails(root, it){
     if(it.doi){ fetchPdfForItem(it, bp); return; }
     if(it.url){ window.open(it.url, "_blank", "noopener"); return; }
   });
-  var bc=q("#btnLibCopyCite"); if(bc) bc.addEventListener("click", function(){ copyText(chicago(it), "引用已複製（Chicago 書目格式），可直接貼入文件。"); });
+  var bc=q("#btnLibCopyCite"); if(bc) bc.addEventListener("click", function(){ copyText(chicago(it), isChineseSource(it)? "引用已複製（中大指引書目格式），可直接貼入文件。" : "引用已複製（Chicago 書目格式），可直接貼入文件。"); });
   var bx=q("#btnLibCiteBox"); if(bx) bx.addEventListener("click", function(){ openCite(it.id); });
   var be=q("#btnLibEdit"); if(be) be.addEventListener("click", function(){ openEdit(it.id); });
   var bk=q("#btnLibCheck"); if(bk) bk.addEventListener("click", function(){ checkRetraction(it.id, true); });
@@ -5442,7 +5451,184 @@ function fmtAccessed(iso){
   var months=["January","February","March","April","May","June","July","August","September","October","November","December"];
   return months[parseInt(m[2],10)-1]+" "+parseInt(m[3],10)+", "+m[1];
 }
+/* ---------- 中文文獻偵測 ----------
+   題名、作者或出處含中日韓漢字，即當中文文獻：引用預設跟香港中文大學
+   指引（中大資訊處《大學刊物編輯指引》「引用書目」一節，及中大中國
+   文化研究所學報《撰稿格式》注釋／引用書目體例），唔套英文 Chicago／
+   APA 嗰套英文標點同引號。如要用英文格式引用中文文獻，題名改用文獻
+   嘅「英文題名」（titleEn，喺編輯表單填寫）；未填就唔產生英文版，
+   唔會自動翻譯，亦唔會將中文題名夾入英文格式。 */
+function hasCJK(s){ return /[\u3400-\u9fff\uf900-\ufaff]/.test(String(s||"")); }
+function isChineseSource(it){
+  if(!it) return false;
+  return hasCJK(it.title) || hasCJK(it.authors) || hasCJK(it.container);
+}
+function withEnglishTitle(it){
+  var c={}; for(var k in it) c[k]=it[k];
+  if(it.titleEn) c.title=it.titleEn;
+  return c;
+}
+/* ---------- 中大指引：中文作者／頁數／日期 ---------- */
+function zhName(a){
+  a=String(a||"").trim();
+  if(hasCJK(a) && a.indexOf(",")>=0) a=a.split(",").map(function(s){return s.trim();}).join("");
+  return a;
+}
+function zhAuthors(it, sep){
+  var a=authorListOf(it).map(zhName).filter(Boolean);
+  return a.join(sep||"、");
+}
+function zhPages(it){ return it.pages? "第"+String(it.pages).trim()+"頁" : ""; }
+function zhYear(it){ return it.year? String(it.year).trim()+"年" : ""; }
+function fmtAccessedZh(iso){
+  var m=String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/); if(!m) return String(iso||"");
+  return m[1]+"年"+parseInt(m[2],10)+"月"+parseInt(m[3],10)+"日";
+}
+function zhShortTitle(t){
+  var s=String(t||"");
+  var seg=(s.split(/[:：]/)[0]||"").trim()||s;
+  if(seg.length>15) seg=seg.slice(0,15);
+  return seg;
+}
+/* ---------- 中大指引：書目（引用書目） ----------
+   書籍：作者：《書名》，出版地：出版社，年份。
+   期刊：作者：〈篇名〉，《期刊名》，年份，頁。
+   章節：作者：〈篇名〉，載《書名》，出版社，年份，頁。 */
+function cuhkBibliography(it){
+  var auth=zhAuthors(it), t=it.title||"", yr=zhYear(it), pg=zhPages(it);
+  var head=auth? auth+"：" : "";
+  var out="";
+  if(it.type==="書籍"){
+    out=head+"《"+t+"》";
+    var tail=[it.publisher||"", yr].filter(Boolean).join("，");
+    if(tail) out+="，"+tail;
+    out+="。";
+  } else if(it.type==="期刊論文"){
+    out=head+"〈"+t+"〉";
+    if(it.container) out+="，《"+it.container+"》";
+    if(yr) out+="，"+yr;
+    if(pg) out+="，"+pg;
+    out+="。";
+  } else if(it.type==="書籍章節"){
+    out=head+"〈"+t+"〉";
+    if(it.container) out+="，載《"+it.container+"》";
+    if(it.publisher) out+="，"+it.publisher;
+    if(yr) out+="，"+yr;
+    if(pg) out+="，"+pg;
+    out+="。";
+  } else if(it.type==="學位論文"){
+    out=head+"〈"+t+"〉";
+    var inside=[it.container||"", yr].filter(Boolean).join("，");
+    if(inside) out+="（"+inside+"）";
+    out+="。";
+  } else {
+    out=head+"〈"+t+"〉";
+    if(it.container) out+="，《"+it.container+"》";
+    if(it.publisher && !it.container) out+="，"+it.publisher;
+    if(yr) out+="，"+yr;
+    if(pg) out+="，"+pg;
+    out+="。";
+  }
+  var link= it.doi? "https://doi.org/"+it.doi : (it.url||"");
+  var tail="";
+  if(link && it.type!=="書籍" && it.type!=="期刊論文") tail+=" "+link;
+  if(link && (it.type==="書籍"||it.type==="期刊論文") && it.doi) tail+=" "+link;
+  if(it.accessed && !it.doi) tail+="（讀取日期："+fmtAccessedZh(it.accessed)+"）";
+  if(tail) out=out.replace(/。$/,"")+tail+"。";
+  return out;
+}
+/* ---------- 中大指引：註腳 ----------
+   首次：作者：《書名》（出版地：出版社，年份），頁。
+        作者：〈篇名〉，《期刊名》（年份），頁。
+        作者：〈篇名〉，載《書名》（出版社，年份），頁。
+   後續簡式：作者：〈短篇名〉，頁。／作者：《短書名》，頁。 */
+function cuhkFootnote(it){
+  var auth=zhAuthors(it), t=it.title||"", st=zhShortTitle(t), yr=zhYear(it), pg=zhPages(it);
+  var head=auth? auth+"：" : "";
+  var link= it.doi? "https://doi.org/"+it.doi : (it.url||"");
+  var full, short;
+  if(it.type==="書籍"){
+    full=head+"《"+t+"》";
+    var inside=[it.publisher||"", yr].filter(Boolean).join("，");
+    if(inside) full+="（"+inside+"）";
+    if(pg) full+="，"+pg;
+    full+="。";
+    short=head+"《"+st+"》"+(pg? "，"+pg : "")+"。";
+  } else if(it.type==="書籍章節"){
+    full=head+"〈"+t+"〉";
+    if(it.container) full+="，載《"+it.container+"》";
+    var ins2=[it.publisher||"", yr].filter(Boolean).join("，");
+    if(ins2) full+="（"+ins2+"）";
+    if(pg) full+="，"+pg;
+    full+="。";
+    short=head+"〈"+st+"〉"+(pg? "，"+pg : "")+"。";
+  } else if(it.type==="學位論文"){
+    full=head+"〈"+t+"〉";
+    var ins3=[it.container||"", yr].filter(Boolean).join("，");
+    if(ins3) full+="（"+ins3+"）";
+    if(pg) full+="，"+pg;
+    full+="。";
+    short=head+"〈"+st+"〉"+(pg? "，"+pg : "")+"。";
+  } else if(it.type==="期刊論文"){
+    full=head+"〈"+t+"〉";
+    if(it.container) full+="，《"+it.container+"》";
+    if(yr) full+="（"+yr+"）";
+    if(pg) full+="，"+pg;
+    if(it.doi) full+=" https://doi.org/"+it.doi;
+    full+="。";
+    short=head+"〈"+st+"〉"+(pg? "，"+pg : "")+"。";
+  } else {
+    full=head+"〈"+t+"〉";
+    if(it.container) full+="，《"+it.container+"》";
+    if(yr) full+="，"+yr;
+    if(pg) full+="，"+pg;
+    if(link) full+=" "+link;
+    if(it.accessed && !it.doi) full+="（讀取日期："+fmtAccessedZh(it.accessed)+"）";
+    full+="。";
+    short=head+"〈"+st+"〉"+(pg? "，"+pg : "")+"。";
+  }
+  return {full:full, short:short};
+}
+/* ---------- 中大指引：APA 中文版（中大圖書館 LibGuides 中文格式） ----------
+   書籍：作者（年份）。《書名》。出版地：出版者。
+   期刊：作者（年份）。〈文章名稱〉。《期刊名稱》，頁碼。 */
+function cuhkApa(it){
+  var auth=zhAuthors(it), t=it.title||"";
+  var head=(auth? auth : "")+(it.year? "（"+String(it.year).trim()+"）" : "")+"。";
+  var out=head;
+  if(it.type==="書籍"){
+    out+="《"+t+"》";
+    if(it.publisher) out+="。"+it.publisher;
+    out+="。";
+  } else if(it.type==="期刊論文"){
+    out+="〈"+t+"〉";
+    if(it.container) out+="。《"+it.container+"》";
+    if(it.pages) out+="，"+String(it.pages).trim();
+    out+="。";
+  } else if(it.type==="書籍章節"){
+    out+="〈"+t+"〉";
+    if(it.container) out+="。載《"+it.container+"》"+(it.pages? "（"+String(it.pages).trim()+"）":"");
+    if(it.publisher) out+="。"+it.publisher;
+    out+="。";
+  } else if(it.type==="學位論文"){
+    out+="〈"+t+"〉";
+    if(it.container) out+="。"+it.container;
+    out+="。";
+  } else {
+    out+="〈"+t+"〉";
+    if(it.container) out+="。《"+it.container+"》";
+    else if(it.publisher) out+="。"+it.publisher;
+    out+="。";
+  }
+  var link= it.doi? "https://doi.org/"+it.doi : (it.url||"");
+  if(link) out+=" "+link;
+  return out;
+}
 function chicago(it){
+  if(isChineseSource(it)) return cuhkBibliography(it);
+  return chicagoEn(it);
+}
+function chicagoEn(it){
   var a=(it.authors||"").split(";").map(function(s){return s.trim();}).filter(Boolean);
   var auth=a.length? a.join(", ").replace(/, ([^,]*)$/, ", and $1") : "";
   var t=it.title||"";
@@ -5478,6 +5664,10 @@ function shortTitleOf(t){
   return seg;
 }
 function chicagoFootnote(it){
+  if(isChineseSource(it)) return cuhkFootnote(it);
+  return chicagoFootnoteEn(it);
+}
+function chicagoFootnoteEn(it){
   var auth=footnoteAuthors(it), sa=shortAuthOf(it), t=it.title||"", st=shortTitleOf(t);
   var link= it.doi? "https://doi.org/"+it.doi : (it.url||"");
   var full, short;
@@ -5530,6 +5720,10 @@ function apaAuthors(it){
   return s;
 }
 function apaReference(it){
+  if(isChineseSource(it)) return cuhkApa(it);
+  return apaReferenceEn(it);
+}
+function apaReferenceEn(it){
   var auth=apaAuthors(it);
   var head=(auth? auth+" " : "")+(it.year? "("+it.year+")." : "(n.d.).");
   var t=String(it.title||"").trim();
@@ -5551,7 +5745,7 @@ function apaReference(it){
 }
 function apaReferenceList(items){
   return items.slice().sort(function(a,b){
-    var ka=apaAuthors(a)||a.title||"", kb=apaAuthors(b)||b.title||"";
+    var ka=(isChineseSource(a)? zhAuthors(a) : apaAuthors(a))||a.title||"", kb=(isChineseSource(b)? zhAuthors(b) : apaAuthors(b))||b.title||"";
     return ka<kb? -1 : ka>kb? 1 : 0;
   }).map(apaReference).join("\n\n");
 }
@@ -5560,7 +5754,9 @@ function bibtex(it){
   var key=((it.authors||"anon").split(";")[0].split(",")[0].trim().replace(/\s+/g,"")||"anon")+(it.year||"");
   var lines=["@"+(typeMap[it.type]||"misc")+"{"+key+","];
   if(it.authors) lines.push("  author = {"+it.authors.split(";").map(function(s){return s.trim();}).join(" and ")+"},");
-  if(it.title) lines.push("  title = {"+it.title+"},");
+  if(it.titleEn) lines.push("  title = {"+it.titleEn+"},");
+  else if(it.title) lines.push("  title = {"+it.title+"},");
+  if(it.titleEn && it.title && it.titleEn!==it.title) lines.push("  origtitle = {"+it.title+"},");
   if(it.container) lines.push("  journal = {"+it.container+"},");
   if(it.publisher) lines.push("  publisher = {"+it.publisher+"},");
   if(it.year) lines.push("  year = {"+it.year+"},");
@@ -5571,7 +5767,7 @@ function bibtex(it){
   lines.push("}");
   return lines.join("\n");
 }
-var citeText={ch:"",bib:"",fnFull:"",fnShort:"",apa:""};
+var citeText={ch:"",bib:"",fnFull:"",fnShort:"",apa:"",chEn:"",apaEn:""};
 function openCite(id){
   var it=itemById(id); if(!it) return; ui.citeId=id;
   citeText.ch=chicago(it); citeText.bib=bibtex(it); citeText.apa=apaReference(it);
@@ -5581,6 +5777,38 @@ function openCite(id){
   document.getElementById("citeBibtex").textContent=citeText.bib;
   document.getElementById("citeFnFull").textContent=citeText.fnFull;
   document.getElementById("citeFnShort").textContent=citeText.fnShort;
+  var zh=isChineseSource(it);
+  var L=function(z, e){ return uiLang==="en"? e : z; };
+  var note=document.getElementById("citeNote");
+  var enRow=document.getElementById("citeEnRow"), apaEnRow=document.getElementById("citeApaEnRow");
+  var btnChEn=document.getElementById("btnCopyChicagoEn"), btnApaEn=document.getElementById("btnCopyApaEn");
+  document.getElementById("citeChicagoLabel").textContent= zh? L("中大指引（書目）","CUHK Guide (Bibliography)") : L("Chicago（書目）","Chicago (Bibliography)");
+  document.getElementById("citeApaLabel").textContent= zh? L("APA（中大中文格式・參考文獻表）","APA (CUHK Chinese Format · Reference List)") : L("APA 7th（參考文獻表）","APA 7th (Reference List)");
+  document.getElementById("citeFnFullLabel").textContent= zh? L("中大指引 註腳（首次引用）","CUHK Guide Footnote (First Citation)") : L("Chicago 註腳（首次引用）","Chicago Footnote (First Citation)");
+  document.getElementById("citeFnShortLabel").textContent= zh? L("中大指引 註腳（後續引用・簡式）","CUHK Guide Footnote (Subsequent · Short)") : L("Chicago 註腳（後續引用・簡式）","Chicago Footnote (Subsequent · Short)");
+  document.getElementById("btnCopyChicago").textContent= zh? L("複製書目","Copy Bibliography") : L("複製 Chicago","Copy Chicago");
+  document.getElementById("btnCopyApaCite").textContent= zh? L("複製 APA（中文）","Copy APA (Chinese)") : L("複製 APA","Copy APA");
+  btnChEn.textContent=L("複製 Chicago（英文）","Copy Chicago (English)"); btnApaEn.textContent=L("複製 APA（英文）","Copy APA (English)");
+  enRow.querySelector("label").textContent=L("Chicago（英文格式・英文題名）","Chicago (English Style · English Title)");
+  apaEnRow.querySelector("label").textContent=L("APA 7th（英文格式・英文題名）","APA 7th (English Style · English Title)");
+  if(zh){
+    var hasEn=!!(it.titleEn && String(it.titleEn).trim());
+    note.style.display="block";
+    note.innerHTML=L("<strong>中文文獻跟香港中文大學指引</strong>：上方書目、註腳同 APA 係中大格式（書名／刊名用《》、篇名用〈〉、全形標點、頁數寫「第 X 頁」）。如果改用英文格式（Chicago／APA 英文版），題名要用返英文：下方英文版會用你喺「編輯文獻」填嘅<strong>英文題名</strong>產生。","<strong>Chinese sources follow the CUHK guide</strong>: the bibliography, footnotes and APA above use the CUHK Chinese format (《》 for books/journals, 〈〉 for articles, full-width punctuation). If you cite this Chinese source in English style (Chicago / APA) instead, its title must be in English too: the English versions below are generated from the <strong>English title</strong> you entered under Edit Source.")+(hasEn? "" : L("<br>呢篇<strong>未填英文題名</strong>，所以暫時唔產生英文版（唔會自動翻譯，亦唔會將中文題名夾入英文格式）；請先喺「編輯文獻」補填英文題名。","<br>This source has <strong>no English title yet</strong>, so no English version is generated (titles are never auto-translated, and the Chinese title is not mixed into an English citation). Add its English title under Edit Source first."));
+    enRow.style.display= hasEn? "block":"none"; apaEnRow.style.display= hasEn? "block":"none";
+    btnChEn.style.display= hasEn? "":"none"; btnApaEn.style.display= hasEn? "":"none";
+    if(hasEn){
+      var enIt=withEnglishTitle(it);
+      citeText.chEn=chicagoEn(enIt); citeText.apaEn=apaReferenceEn(enIt);
+      document.getElementById("citeChicagoEn").textContent=citeText.chEn;
+      document.getElementById("citeApaEn").textContent=citeText.apaEn;
+    } else { citeText.chEn=""; citeText.apaEn=""; }
+  } else {
+    note.style.display="none"; note.innerHTML="";
+    enRow.style.display="none"; apaEnRow.style.display="none";
+    btnChEn.style.display="none"; btnApaEn.style.display="none";
+    citeText.chEn=""; citeText.apaEn="";
+  }
   openOverlay("citeOverlay");
 }
 /* ================= Footnote export（多篇／全庫） ================= */
@@ -5677,6 +5905,7 @@ function openEdit(id){
   var kwBtn=document.getElementById("btnGenKeywords"); if(kwBtn){ kwBtn.disabled=false; kwBtn.textContent="✦ 自動生成關鍵詞"; }
   fillCollectionSelect(document.getElementById("fCollection"));
   document.getElementById("fTitle").value=it?it.title||"":"";
+  var fte=document.getElementById("fTitleEn"); if(fte) fte.value=it?it.titleEn||"":"";
   document.getElementById("fYear").value=it?it.year||"":"";
   document.getElementById("fType").value=it?it.type||"期刊論文":"期刊論文";
   document.getElementById("fAuthors").value=it?it.authors||"":"";
@@ -5705,6 +5934,7 @@ function saveItem(){
   var col=document.getElementById("fCollection").value;
   var data={
     title:title,
+    titleEn:(document.getElementById("fTitleEn")? document.getElementById("fTitleEn").value.trim() : ""),
     year:document.getElementById("fYear").value.trim(),
     type:document.getElementById("fType").value,
     authors:document.getElementById("fAuthors").value.trim(),
@@ -5823,7 +6053,7 @@ document.getElementById("fDoiLookup").addEventListener("paste", function(){
 document.getElementById("fDoiLookup").addEventListener("keydown", function(e){
   if(e.key==="Enter"){ e.preventDefault(); smartRecognize(); }
 });
-["fTitle","fAuthors","fYear","fType","fContainer","fPublisher","fDoi","fUrl","fAccessed","fAbstract","fTags"].forEach(function(id){
+["fTitle","fTitleEn","fAuthors","fYear","fType","fContainer","fPublisher","fDoi","fUrl","fAccessed","fAbstract","fTags"].forEach(function(id){
   var el=document.getElementById(id);
   el.addEventListener("input", function(){ el.classList.remove("smart-filled"); });
   el.addEventListener("change", function(){ el.classList.remove("smart-filled"); });
@@ -6065,8 +6295,10 @@ document.getElementById("btnDlExport").addEventListener("click", function(){
   var items=exportChosen(); if(!items.length){ toast("請至少選取一篇。"); return; }
   download("notebooklm-export.txt", exportText(items)); toast("已下載合併文字檔。");
 });
-document.getElementById("btnCopyChicago").addEventListener("click", function(){ copyText(citeText.ch, "Chicago 引用已複製。"); });
-document.getElementById("btnCopyApaCite").addEventListener("click", function(){ copyText(citeText.apa, "APA 7th 參考文獻已複製。"); });
+document.getElementById("btnCopyChicago").addEventListener("click", function(){ copyText(citeText.ch, "引用已複製。"); });
+document.getElementById("btnCopyApaCite").addEventListener("click", function(){ copyText(citeText.apa, "APA 參考文獻已複製。"); });
+document.getElementById("btnCopyChicagoEn").addEventListener("click", function(){ if(citeText.chEn) copyText(citeText.chEn, "Chicago（英文題名）引用已複製。"); });
+document.getElementById("btnCopyApaEn").addEventListener("click", function(){ if(citeText.apaEn) copyText(citeText.apaEn, "APA（英文題名）參考文獻已複製。"); });
 document.getElementById("btnCopyBibtex").addEventListener("click", function(){ copyText(citeText.bib, "BibTeX 已複製。"); });
 document.getElementById("btnDlBib").addEventListener("click", function(){ download("citation.bib", citeText.bib); });
 document.getElementById("btnCopyFnFull").addEventListener("click", function(){ copyText(citeText.fnFull, "首次註腳已複製，可直接貼入論文再補頁碼。"); });
@@ -6380,7 +6612,7 @@ document.getElementById("btnSaveTransNote").addEventListener("click", function()
 });
 document.getElementById("btnReadme").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnDlReadme").addEventListener("click", function(){
-  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、JSTOR 穩定連結（先以 10.2307 DOI 向 Crossref／OpenAlex 查詢；擷取唔到時自動填好連結同類型，手動補題名、作者、年份、章節、出處同頁數即可儲存）、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。表單設有「頁數」欄，書籍章節／期刊論文嘅頁數範圍會帶入 Chicago 書目、APA 同 BibTeX 引用。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 直接讀 Google Drive：左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID 授權（drive.readonly 唯讀），可搜尋並下載你 Drive 嘅 PDF、Google 文件同文字檔加入文獻庫；權杖只留喺頁面記憶體，唔入備份。\n- 「全部文獻」頁右邊設有「論文詳情」欄，按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（編號、筆記編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法），筆記編號與研究方法在新增／編輯表單填寫，按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 關鍵詞自動生成：喺表單「標籤／關鍵詞」欄下方或詳情欄按「✦ 自動生成關鍵詞」。原文有「Keywords／關鍵詞」欄優先照抄；否則有 AI 金鑰用 AI 根據題名、摘要、全文生成（用量計入 AI 使用額度，功能名「關鍵詞」），冇金鑰用本機詞頻抽取。生成嘅詞只加埋入現有標籤，唔覆蓋。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
+  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、JSTOR 穩定連結（先以 10.2307 DOI 向 Crossref／OpenAlex 查詢；擷取唔到時自動填好連結同類型，手動補題名、作者、年份、章節、出處同頁數即可儲存）、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。表單設有「頁數」欄，書籍章節／期刊論文嘅頁數範圍會帶入 Chicago 書目、APA 同 BibTeX 引用。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 直接讀 Google Drive：左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID 授權（drive.readonly 唯讀），可搜尋並下載你 Drive 嘅 PDF、Google 文件同文字檔加入文獻庫；權杖只留喺頁面記憶體，唔入備份。\n- 「全部文獻」頁右邊設有「論文詳情」欄，按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（編號、筆記編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法），筆記編號與研究方法在新增／編輯表單填寫，按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 關鍵詞自動生成：喺表單「標籤／關鍵詞」欄下方或詳情欄按「✦ 自動生成關鍵詞」。原文有「Keywords／關鍵詞」欄優先照抄；否則有 AI 金鑰用 AI 根據題名、摘要、全文生成（用量計入 AI 使用額度，功能名「關鍵詞」），冇金鑰用本機詞頻抽取。生成嘅詞只加埋入現有標籤，唔覆蓋。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。中文文獻自動改跟香港中文大學指引（中大資訊處《大學刊物編輯指引》及中國文化研究所學報體例）：書目、註腳與 APA 中文版用《》／〈〉、全形標點同「第 X 頁」。如要用英文格式引用中文文獻，題名要用返英文：喺編輯表單填「英文題名」後，引用視窗會另外列出用英文題名產生嘅 Chicago／APA 英文版；未填就唔產生英文版，亦唔會自動翻譯。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
   md += "\n## 介面語言\n\n- 右上角可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。\n\n## AI 對話與用量\n\n- 「AI 對話」可開新對話，舊對話保存於本瀏覽器（唔入備份），喺「對話紀錄」隨時開返。\n- 可揀「回答長度」（簡短／標準／詳細）控制 token 用量；翻譯不受影響。\n- 左欄「AI 使用額度」顯示本機統計（本月／總次數與 tokens），並連去服務商官方用量頁對數。\n";
   if(uiLang==="en") md = EN_README_MD;
   download("README.md", md);
