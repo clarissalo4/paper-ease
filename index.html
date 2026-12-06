@@ -82,7 +82,8 @@ a{color:inherit}
 
 /* ---------- Topbar ---------- */
 .topbar{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap}
-.menu-btn{display:none;width:40px;height:40px;font-size:19px}
+.menu-btn{display:block;width:40px;height:40px;font-size:19px;flex:0 0 auto}
+.app.sb-hidden .sidebar{display:none}
 .mobile-brand{display:none;font-weight:700;font-size:15.5px;white-space:nowrap}
 .searchbox{flex:1;min-width:200px;max-width:520px;display:flex;align-items:center;gap:8px;border:1px solid var(--border2);padding:0 12px;background:var(--bg)}
 .searchbox input{flex:1;border:none;outline:none;background:none;height:38px;font-size:14.5px;min-width:0}
@@ -152,17 +153,30 @@ a{color:inherit}
 .link-card .row{display:flex;gap:8px}
 
 /* ---------- Reader ---------- */
+.main-scroll.reader-scroll{overflow:hidden}
+.wrap.reader-mode{max-width:none;width:100%;height:100%;padding:0}
+.reader-shell{display:flex;flex-direction:column;height:100%;padding:12px 16px 0}
 .reader-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.reader-title{font-family:"Noto Serif TC",Georgia,serif;font-size:22px;line-height:1.4;margin:10px 0 2px}
+.reader-title{font-family:"Noto Serif TC",Georgia,serif;font-size:22px;line-height:1.4;margin:8px 0 2px}
 .reader-meta{color:var(--text2);font-size:13.5px}
-.reader-grid{display:grid;grid-template-columns:1fr 300px;gap:0;margin-top:18px;border:1px solid var(--border)}
-.reader-body{padding:26px 30px;font-family:"Noto Serif TC",Georgia,serif;font-size:16px;line-height:1.9;white-space:pre-wrap;word-break:break-word;max-height:62vh;overflow-y:auto}
+.reader-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 7px var(--notesw,300px);gap:0;margin-top:12px;border-top:1px solid var(--border)}
+.col-divider{cursor:col-resize;touch-action:none;position:relative;z-index:3;background:transparent}
+.col-divider::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:1px;background:var(--border)}
+.col-divider:hover::after,.col-divider.dragging::after{background:var(--text3);width:3px;left:2px}
+.reader-body{padding:26px 30px;font-family:"Noto Serif TC",Georgia,serif;font-size:16px;line-height:1.9;white-space:pre-wrap;word-break:break-word;overflow-y:auto;min-height:0}
 .reader-body mark{background:var(--mark);color:inherit;padding:0 1px}
 .reader-body mark.cur{background:var(--mark-active)}
 .reader-body mark.userhl{background:var(--mark);border-bottom:2px solid var(--text3)}
-.notes-panel{border-left:1px solid var(--border);display:flex;flex-direction:column;max-height:62vh}
+.notes-panel{border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0;min-width:0}
 .notes-panel h3{margin:0;padding:13px 16px;font-size:13px;border-bottom:1px solid var(--border);letter-spacing:.05em}
-.notes-list{flex:1;overflow-y:auto;padding:10px 12px}
+.notes-list{flex:1;overflow-y:auto;padding:10px 12px;min-height:0}
+.note-composer{border-top:1px solid var(--border);padding:11px 12px 12px;background:var(--sidebar)}
+.note-composer .nc-label{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--text2);margin-bottom:7px}
+.note-composer .nc-quote{margin:0 0 8px;padding:8px 10px;border-left:3px solid var(--border2);background:var(--bg);color:var(--text2);font-size:12.5px;line-height:1.6;max-height:110px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+.note-composer .nc-quote.empty{color:var(--text3)}
+.note-composer textarea{width:100%;border:1px solid var(--border2);padding:9px 11px;font-size:13.5px;line-height:1.6;resize:vertical;min-height:64px;background:var(--bg)}
+.note-composer textarea:focus{outline:2px solid var(--text3);outline-offset:-1px}
+.composer-row{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
 .note-item{border:1px solid var(--border);padding:10px 12px;margin-bottom:10px;font-size:13px;animation:fadeUp .2s ease both}
 .note-item blockquote{margin:0 0 6px;padding-left:9px;border-left:3px solid var(--border2);color:var(--text2);font-size:12.5px}
 .note-item .ntext{white-space:pre-wrap}
@@ -175,14 +189,17 @@ a{color:inherit}
 .progress-edit input[type=range]{flex:1;min-width:140px;accent-color:#0d0d0d}
 
 /* ---------- PDF 原稿閱讀（pdf.js） ---------- */
-.pdf-wrap{display:flex;flex-direction:column;min-width:0}
+.pdf-wrap{display:flex;flex-direction:column;min-width:0;min-height:0}
 .pdf-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--sidebar)}
 .pdf-pageno{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--text2)}
 .pdf-pageno input{width:54px;border:1px solid var(--border2);padding:5px 7px;font-size:13px;background:var(--bg);min-height:30px}
 .pdf-sep{width:1px;height:20px;background:var(--border2);margin:0 3px}
 .pdf-zoomval{font-size:13px;color:var(--text2);min-width:44px;text-align:center}
 .pdf-status{font-size:12.5px;color:var(--text3);margin-left:auto}
-.pdf-scroll{overflow:auto;max-height:62vh;background:var(--pdfbg);padding:16px 10px 22px}
+.pdf-scroll{overflow:auto;flex:1;min-height:0;background:var(--pdfbg);padding:16px 10px 22px}
+.pdf-scroll.native{padding:0;background:#525659}
+.pdf-scroll.native #pdfPages{height:100%}
+.pdf-native{display:block;width:100%;height:100%;border:none;background:#fff}
 .pdf-page{position:relative;margin:0 auto 14px;background:#fff;box-shadow:0 1px 7px rgba(0,0,0,.28);overflow:hidden}
 .pdf-page canvas{display:block}
 .pdf-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8a8a8a;font-size:13px}
@@ -250,9 +267,11 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
 .scrim{display:none}
 
 @media (max-width:860px){
-  .reader-grid{grid-template-columns:1fr}
-  .notes-panel{border-left:none;border-top:1px solid var(--border);max-height:none}
-  .reader-body,.pdf-scroll{max-height:52vh}
+  .reader-grid{display:flex;flex-direction:column}
+  .col-divider{display:none}
+  .pdf-wrap{flex:1 1 54%;min-height:0}
+  .reader-body{flex:1 1 54%;min-height:0}
+  .notes-panel{flex:1 1 46%;min-height:0;border-left:none;border-top:1px solid var(--border)}
 }
 @media (max-width:720px){
   .sidebar{position:fixed;inset:0 auto 0 0;z-index:50;display:none;box-shadow:var(--shadow)}
@@ -414,18 +433,6 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
   </div>
 </div>
 
-<!-- ============ DETAIL / READER MODAL (full view injected) ============ -->
-<div class="overlay" id="noteOverlay">
-  <div class="modal" style="max-width:480px">
-    <div class="modal-head"><h2>新增標記筆記</h2><button data-close="noteOverlay">✕</button></div>
-    <div class="modal-body">
-      <div class="field"><label>選取文字</label><div class="cite-box" id="noteQuote" style="max-height:130px;overflow-y:auto"></div></div>
-      <div class="field"><label>筆記</label><textarea id="noteText" rows="4" placeholder="寫下想法、頁碼或與其他文獻的關係"></textarea></div>
-    </div>
-    <div class="modal-foot"><button class="btn" data-close="noteOverlay">取消</button><button class="btn primary" id="btnSaveNote">儲存筆記</button></div>
-  </div>
-</div>
-
 <!-- ============ LINK MODAL ============ -->
 <div class="overlay" id="linkOverlay">
   <div class="modal" style="max-width:480px">
@@ -507,14 +514,14 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
       <p><strong>新增</strong>：在「智能識別」貼上連結、DOI 或 ISBN，系統會自動擷取書目資料（一般網頁讀取 citation／Open Graph 標籤；國立國會圖書館數位典藏經 NDL Search；DOI 經 Crossref，連不到時自動改用 OpenAlex／Semantic Scholar 後備來源，再連不到會經後備通道重試；ISBN 經 Google Books／Open Library），填入後請核對修正再儲存；亦可手動填寫，或以表格頂部及閱讀器的「上載 PDF」擷取 PDF 文字層。上載 PDF 時會自動辨識：讀取 PDF metadata 與頭幾頁文字尋找 DOI／ISBN，有 DOI 會自動查 Crossref／OpenAlex 填入書目資料，冇 DOI 則以 PDF 題名 metadata 與第一頁文字建議題名／作者，辨識結果會顯示訊息並以底色標示欄位，請核對修正後再儲存。書籍、檔案、報紙與網頁等沒有 DOI 的來源（例如國立國會圖書館數位典藏的館藏），直接貼上連結 URL，再填題名、作者／編者、出版社、年份與存取日期即可，DOI 留空無妨。<br>
       <strong>整理</strong>：分類、標籤、置頂、星標、閱讀進度。<br>
       <strong>搜尋</strong>：頂部搜尋欄涵蓋題名、作者、標籤與筆記；閱讀器內可搜尋全文並跳至結果。<br>
-      <strong>閱讀</strong>：有上載 PDF 原稿的文獻，閱讀器會以 pdf.js 直接顯示原稿（原始版面、字體、圖片與分頁），附頁碼跳轉、縮放與原稿內關鍵字搜尋；在原稿或文字版選取文字即可新增標記筆記，筆記集中顯示於右欄。未上載原稿的文獻以擷取文字版顯示。<br>
+      <strong>閱讀</strong>：閱讀器全版面全高顯示，閱讀欄佔主要寬度，右側筆記欄可拖拉分隔線調整寬度，左欄亦可按 ☰ 收起。有上載 PDF 原稿的文獻，閱讀器會以 pdf.js 直接顯示原稿（原始版面、字體、圖片與分頁），附頁碼跳轉、縮放與原稿內關鍵字搜尋；pdf.js 載入失敗時會改用瀏覽器內置 PDF 檢視器顯示原稿。在原稿或文字版選取文字即可新增標記筆記：選取文字與輸入框會直接出現在右側筆記欄，輸入後按「儲存筆記」即可，毋須彈窗。未上載原稿的文獻以擷取文字版顯示。<br>
       <strong>核查</strong>：有 DOI 的文獻可向 Crossref 檢查撤稿狀態與被引用次數。<br>
       <strong>AI 翻譯</strong>：左欄「AI 翻譯設定」貼上你自己的 Gemini 或 OpenAI API 金鑰（只存本機瀏覽器，不入備份），之後在閱讀器選取文字可即時翻譯，或按「翻譯全文」整篇翻譯，原文與譯文並排顯示，可存為筆記。<br>
       <strong>AI 摘要</strong>：閱讀器按「AI 摘要」可用同一金鑰摘要全文，或選取文字後摘要選取部分；摘要以繁體中文列出重點與一段短摘要，顯示於右欄，可複製或存為筆記。未設定金鑰時會先提示設定。<br>
       <strong>生成摘要（新增／編輯表單）</strong>：摘要欄下方按「生成摘要」，有 DOI 時會先向 OpenAlex／Semantic Scholar 查公開摘要（Crossref 多數無摘要），填入欄位；查不到才用同一 AI 金鑰根據全文／PDF 文字生成一段短摘要（原文語言或繁體中文），同樣填入欄位讓你核對修改後才儲存。未有 DOI 又未有全文時，需先上載 PDF 或貼上全文。<br>
       <strong>匯出</strong>：Chicago 書目／BibTeX 引用、Chicago 註腳（首次完整式與後續簡式；閱讀器工具列可一按複製，亦可經左欄「匯出註腳」多篇或全庫匯出）、JSON 備份、合併文字檔至 NotebookLM。<br>
       <strong>連結</strong>：左欄「常用資料庫」可自訂檢索平台連結，一按跳轉。</p>
-      <p><strong>限制</strong>：靜態版資料只存於本瀏覽器（localStorage），清除瀏覽器資料或換裝置會遺失，請定期匯出備份。PDF 原稿以 base64 存於本瀏覽器並包括在 JSON 備份內；檔案太大超出瀏覽器儲存上限時，原稿只保留至工作階段結束，屆時閱讀器會標示提醒，擷取文字不受影響。撤稿檢查依賴 Crossref 資料，結果僅供參考。</p>
+      <p><strong>限制</strong>：靜態版資料只存於本瀏覽器，清除瀏覽器資料或換裝置會遺失，請定期匯出備份。PDF 原稿存於本瀏覽器的 IndexedDB（容量遠大於 localStorage），並會包括在 JSON 備份內（匯出時自動嵌入，匯入時自動還原）；舊版以 base64 存於 localStorage 的原稿會在開啟時自動搬入 IndexedDB。撤稿檢查依賴 Crossref 資料，結果僅供參考。</p>
     </div>
     <div class="modal-foot"><button class="btn" id="btnDlReadme">下載 README.md</button><button class="btn primary" data-close="readmeOverlay">關閉</button></div>
   </div>
@@ -602,7 +609,7 @@ var DEFAULT_LINKS = [
   {id:"dl5", name:"NotebookLM", url:"https://notebooklm.google.com/", note:""}
 ];
 var state = load();
-var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, sort:"recent", selectMode:false, selected:{}, readerId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pdfFailedFor:null };
+var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, sort:"recent", selectMode:false, selected:{}, readerId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pdfFailedFor:null, notesW:300, noteDraft:null };
 
 function load(){
   try{
@@ -699,6 +706,8 @@ function retrBadge(it){
 }
 function renderLibrary(){
   var root = document.getElementById("viewRoot");
+  root.classList.remove("reader-mode");
+  document.getElementById("mainScroll").classList.remove("reader-scroll");
   var list = filteredItems();
   var types = ["全部類型","期刊論文","書籍","書籍章節","檔案","報紙","報告","學位論文","網頁","其他"];
   var tags = allTags();
@@ -742,7 +751,7 @@ function renderLibrary(){
       + '<div class="progress-row"><div class="progress-track"><div class="progress-fill" style="width:'+(it.progress||0)+'%"></div></div><span class="progress-txt">已讀 '+(it.progress||0)+'% · '+statusOf(it)+'</span></div>'
       + '<div class="card-foot">'+retrBadge(it)+cited
       +   '<span>'+(notes?("筆記 "+notes+" 則"):"無筆記")+'</span>'
-      +   (it.pdfData?'<span>有 PDF 原稿</span>':"")+(it.fullText?'<span>有全文</span>':"")
+      +   (hasPdfSource(it)?'<span>有 PDF 原稿</span>':"")+(it.fullText?'<span>有全文</span>':"")
       +   (it.accessed?'<span>存取日期 '+esc(it.accessed)+'</span>':"")
       +   '<span class="spacer"></span>'
       +   (it.url?'<a class="mini-btn" href="'+esc(it.url)+'" target="_blank" rel="noopener" style="text-decoration:none">原文連結 ↗</a>':"")
@@ -774,7 +783,7 @@ function bindLibrary(root){
   root.querySelectorAll("[data-check]").forEach(function(b){ b.addEventListener("click", function(){ checkRetraction(b.getAttribute("data-check"), true); }); });
   root.querySelectorAll("[data-del]").forEach(function(b){ b.addEventListener("click", function(){
     var it=itemById(b.getAttribute("data-del")); if(!it) return;
-    if(b.getAttribute("data-confirm")==="1"){ state.items = state.items.filter(function(x){return x.id!==it.id;}); delete pdfCache[it.id]; if(pdfView && pdfView.itemId===it.id) pdfView=null; save(); render(); toast("已刪除文獻。"); }
+    if(b.getAttribute("data-confirm")==="1"){ state.items = state.items.filter(function(x){return x.id!==it.id;}); delete pdfCache[it.id]; idbDelPdf(it.id); if(pdfView && pdfView.itemId===it.id) pdfView=null; save(); render(); toast("已刪除文獻。"); }
     else { b.setAttribute("data-confirm","1"); b.textContent="再按一次確認刪除"; setTimeout(function(){ b.removeAttribute("data-confirm"); b.textContent="刪除"; },2600); }
   }); });
   root.querySelectorAll("[data-sel]").forEach(function(c){ c.addEventListener("change", function(){ if(c.checked) ui.selected[c.getAttribute("data-sel")]=1; else delete ui.selected[c.getAttribute("data-sel")]; renderLibrary(); renderSidebar(); }); });
@@ -786,6 +795,8 @@ function bindLibrary(root){
 /* ================= Links view ================= */
 function renderLinks(){
   var root=document.getElementById("viewRoot");
+  root.classList.remove("reader-mode");
+  document.getElementById("mainScroll").classList.remove("reader-scroll");
   var html='<div class="page-head"><h1>常用資料庫連結</h1><span class="sub">'+state.links.length+' 個連結</span></div>'
     + '<p style="color:var(--text2);font-size:14px;margin:6px 0 4px">自訂常用檢索平台，按「開啟」直接跳轉搜尋。</p>'
     + '<div style="margin-top:12px"><button class="btn primary" id="btnNewLink">＋ 新增連結</button></div>';
@@ -817,16 +828,12 @@ function openLinkModal(id){
 /* ================= Reader ================= */
 function openReader(id){
   var it=itemById(id); if(!it) return;
-  ui.readerId=id; it.lastReadAt=Date.now(); it.updatedAt=Date.now(); save();
+  ui.readerId=id; ui.noteDraft=null; it.lastReadAt=Date.now(); it.updatedAt=Date.now(); save();
   renderReader(); renderSidebar();
   document.getElementById("mainScroll").scrollTop=0;
 }
-function renderReader(){
-  var it=itemById(ui.readerId); if(!it){ ui.view="all"; renderLibrary(); return; }
-  var root=document.getElementById("viewRoot");
-  var bodyText = it.fullText || it.abstract || "";
+function notesPanelHtml(it){
   var notes=(it.notes||[]);
-  var pdfMode = hasPdfSource(it) && ui.pdfFailedFor!==it.id;
   var sumHtml="";
   if(summaryState.itemId===it.id){
     if(summaryState.loading){
@@ -837,7 +844,78 @@ function renderReader(){
       + '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn small" id="btnCopySummary">複製摘要</button><button class="btn small" id="btnSaveSummary">存為筆記</button><button class="btn small" id="btnClearSummary">清除</button></div></div>';
     }
   }
-  var html='<button class="btn small" id="btnBack">← 返回列表</button>'
+  var composer="";
+  if(ui.noteDraft){
+    composer='<div class="note-composer" id="noteComposer">'
+      + '<div class="nc-label">'+(ui.noteDraft.quote? "新增標記筆記" : "新增一般筆記")+'</div>'
+      + (ui.noteDraft.quote
+          ? '<blockquote class="nc-quote">'+esc(ui.noteDraft.quote)+'</blockquote>'
+          : '<div class="nc-quote empty">（無選取文字）</div>')
+      + '<textarea id="noteDraftText" rows="3" placeholder="寫下想法、頁碼或與其他文獻的關係"></textarea>'
+      + '<div class="composer-row"><button class="btn small" id="btnNoteCancel">取消</button><button class="btn small primary" id="btnNoteSave">儲存筆記</button></div>'
+      + '</div>';
+  } else {
+    composer='<div style="padding:10px 12px;border-top:1px solid var(--border)"><button class="btn small" id="btnPlainNote" style="width:100%;justify-content:center">＋ 新增一般筆記</button></div>';
+  }
+  return sumHtml+'<h3>標記與筆記（'+notes.length+'）</h3><div class="notes-list" id="notesList">'
+    + (notes.length ? notes.map(function(n){
+        return '<div class="note-item"><button class="ndel" data-delnote="'+n.id+'">刪除</button>'
+        + (n.quote?'<blockquote>'+esc(n.quote)+'</blockquote>':"")
+        + '<div class="ntext">'+esc(n.text)+'</div>'
+        + '<div style="color:var(--text3);font-size:11.5px;margin-top:5px">'+new Date(n.createdAt).toLocaleDateString("zh-HK")+'</div></div>';
+      }).join("") : '<p style="color:var(--text3);font-size:13px;padding:4px">在左側選取文字，再按「＋ 標記筆記」，即可喺呢度直接輸入筆記；亦可按下方按鈕新增一般筆記。</p>')
+    + '</div>'+composer;
+}
+function bindNotesPanel(it){
+  var panel=document.getElementById("notesPanel"); if(!panel) return;
+  panel.querySelectorAll("[data-delnote]").forEach(function(b){ b.addEventListener("click", function(){ it.notes=it.notes.filter(function(n){return n.id!==b.getAttribute("data-delnote");}); it.updatedAt=Date.now(); save(); refreshNotesPanel(it); }); });
+  var bc=document.getElementById("btnCopySummary"); if(bc) bc.addEventListener("click", function(){ copyText(summaryState.text, "摘要已複製。"); });
+  var bs=document.getElementById("btnSaveSummary"); if(bs) bs.addEventListener("click", function(){
+    it.notes=it.notes||[]; it.notes.unshift({ id:uid(), quote:"", text:"【AI 摘要】\n"+summaryState.text, createdAt:Date.now() });
+    it.updatedAt=Date.now(); save(); refreshNotesPanel(it); toast("摘要已存為筆記。");
+  });
+  var bx=document.getElementById("btnClearSummary"); if(bx) bx.addEventListener("click", function(){ summaryState={ itemId:null, text:"", loading:false }; refreshNotesPanel(it); });
+  var bp=document.getElementById("btnPlainNote"); if(bp) bp.addEventListener("click", function(){
+    ui.noteDraft={ quote:"" }; refreshNotesPanel(it);
+    var ta=document.getElementById("noteDraftText"); if(ta) ta.focus();
+  });
+  var bSave=document.getElementById("btnNoteSave"); if(bSave) bSave.addEventListener("click", function(){
+    var ta=document.getElementById("noteDraftText");
+    var txt=ta? ta.value.trim() : "";
+    var quote=ui.noteDraft? ui.noteDraft.quote : "";
+    if(!txt && !quote){ toast("請先寫下筆記內容。"); if(ta) ta.focus(); return; }
+    it.notes=it.notes||[]; it.notes.unshift({ id:uid(), quote:quote||"", text:txt, createdAt:Date.now() });
+    it.updatedAt=Date.now(); save();
+    ui.noteDraft=null; ui.pendingQuote="";
+    refreshNotesPanel(it); toast("筆記已儲存。");
+  });
+  var bCancel=document.getElementById("btnNoteCancel"); if(bCancel) bCancel.addEventListener("click", function(){
+    ui.noteDraft=null; refreshNotesPanel(it);
+  });
+  var ta2=document.getElementById("noteDraftText");
+  if(ta2) ta2.addEventListener("keydown", function(e){ if((e.metaKey||e.ctrlKey) && e.key==="Enter"){ e.preventDefault(); var s=document.getElementById("btnNoteSave"); if(s) s.click(); } });
+}
+function refreshNotesPanel(it){
+  var panel=document.getElementById("notesPanel"); if(!panel) return;
+  panel.innerHTML=notesPanelHtml(it);
+  bindNotesPanel(it);
+}
+function openNoteComposer(quote){
+  var it=itemById(ui.readerId); if(!it) return;
+  ui.noteDraft={ quote: quote||"" };
+  refreshNotesPanel(it);
+  var ta=document.getElementById("noteDraftText"); if(ta) ta.focus();
+  var panel=document.getElementById("notesPanel");
+  if(panel && window.innerWidth<=860 && panel.scrollIntoView) panel.scrollIntoView({block:"nearest"});
+}
+function renderReader(){
+  var it=itemById(ui.readerId); if(!it){ ui.view="all"; renderLibrary(); return; }
+  var root=document.getElementById("viewRoot");
+  root.classList.add("reader-mode");
+  document.getElementById("mainScroll").classList.add("reader-scroll");
+  var bodyText = it.fullText || it.abstract || "";
+  var pdfMode = hasPdfSource(it) && ui.pdfFailedFor!==it.id;
+  var html='<div class="reader-shell"><button class="btn small" id="btnBack" style="align-self:flex-start">← 返回列表</button>'
    + '<h1 class="reader-title">'+esc(it.title||"（無題名）")+'</h1>'
    + '<div class="reader-meta">'+esc(it.authors||"")+(it.year?' · '+esc(it.year):"")+(it.container?' · '+esc(it.container):"")+(it.publisher?' · '+esc(it.publisher):"")+(it.doi?' · DOI: '+esc(it.doi):"")+(it.accessed?' · 存取日期 '+esc(it.accessed):"")+'</div>'
    + '<div class="reader-head" style="margin-top:14px">'
@@ -855,7 +933,7 @@ function renderReader(){
    +   '<span style="margin-left:auto">'+(it.pdfSessionOnly?'<span class="badge warn" style="margin-right:6px">PDF 原稿僅存於今個工作階段</span>':"")+retrBadge(it)+'</span>'
    + '</div>'
    + '<div class="progress-edit"><span>閱讀進度</span><input type="range" id="progRange" min="0" max="100" step="1" value="'+(it.progress||0)+'"><strong id="progVal">'+(it.progress||0)+'%</strong><span>· '+statusOf(it)+'</span></div>'
-   + '<div class="reader-grid">'
+   + '<div class="reader-grid" id="readerGrid" style="--notesw:'+(ui.notesW||300)+'px">'
    +   (pdfMode
         ? '<div class="pdf-wrap"><div class="pdf-toolbar">'
           + '<button class="btn small" id="pdfPrev" title="上一頁">← 上一頁</button>'
@@ -871,17 +949,8 @@ function renderReader(){
         : '<div class="reader-body" id="readerBody">'
           + (bodyText ? esc(bodyText) : '<span style="color:var(--text3);font-family:inherit;font-size:14px">此文獻尚未加入全文或摘要。按上方「⭱ 上載 PDF」加入 PDF 原稿（閱讀器會直接顯示原稿版面，並擷取文字供搜尋與標記），或在「編輯」貼上全文後，即可在此搜尋、標記與寫筆記。</span>')
           + '</div>')
-   + '<aside class="notes-panel">'+sumHtml+'<h3>標記與筆記（'+notes.length+'）</h3><div class="notes-list" id="notesList">'
-   +   (notes.length ? notes.map(function(n){
-        return '<div class="note-item"><button class="ndel" data-delnote="'+n.id+'">刪除</button>'
-        + (n.quote?'<blockquote>'+esc(n.quote)+'</blockquote>':"")
-        + '<div class="ntext">'+esc(n.text)+'</div>'
-        + '<div style="color:var(--text3);font-size:11.5px;margin-top:5px">'+new Date(n.createdAt).toLocaleDateString("zh-HK")+'</div></div>';
-      }).join("") : '<p style="color:var(--text3);font-size:13px;padding:4px">在左側選取文字，即可新增標記筆記。</p>')
-   + '</div><div style="padding:10px 12px;border-top:1px solid var(--border)"><button class="btn small" id="btnPlainNote" style="width:100%;justify-content:center">＋ 新增一般筆記</button></div></aside></div>'
-   + '<p class="hint" style="margin-top:10px">'+(pdfMode
-      ? '提示：左側直接顯示 PDF 原稿（原始版面、字體、圖片與分頁）。用滑鼠或手指選取原稿文字，鬆開後會出現小工具列，可新增標記筆記，或用你自己的 AI 金鑰即時翻譯／摘要選取範圍；上方搜尋欄可在原稿內搜尋關鍵字並跳至結果。'
-      : '提示：用滑鼠或手指選取內文文字，鬆開後會出現小工具列，可新增標記筆記，或用你自己的 AI 金鑰即時翻譯選取範圍；按「翻譯全文」則整篇翻譯，原文與譯文並排顯示。')+'</p>';
+   + '<div class="col-divider" id="colDivider" title="拖拉調整筆記欄寬度" role="separator" aria-orientation="vertical"></div>'
+   + '<aside class="notes-panel" id="notesPanel">'+notesPanelHtml(it)+'</aside></div></div>';
   root.innerHTML=html;
   document.getElementById("btnBack").addEventListener("click", function(){ ui.readerId=null; render(); });
   document.getElementById("btnCite2").addEventListener("click", function(){ openCite(it.id); });
@@ -895,19 +964,15 @@ function renderReader(){
   });
   document.getElementById("btnTransSettings").addEventListener("click", openAiSettings);
   document.getElementById("btnSummary").addEventListener("click", function(){ startSummary(it.fullText || it.abstract || ""); });
-  var bcSum=document.getElementById("btnCopySummary"); if(bcSum) bcSum.addEventListener("click", function(){ copyText(summaryState.text, "摘要已複製。"); });
-  var bsSum=document.getElementById("btnSaveSummary"); if(bsSum) bsSum.addEventListener("click", function(){
-    it.notes=it.notes||[]; it.notes.unshift({ id:uid(), quote:"", text:"【AI 摘要】\n"+summaryState.text, createdAt:Date.now() });
-    it.updatedAt=Date.now(); save(); renderReader(); toast("摘要已存為筆記。");
-  });
-  var bxSum=document.getElementById("btnClearSummary"); if(bxSum) bxSum.addEventListener("click", function(){ summaryState={ itemId:null, text:"", loading:false }; renderReader(); });
+  bindNotesPanel(it);
+  bindColDivider();
   document.getElementById("btnPdfReader").addEventListener("click", function(){ document.getElementById("pdfFileReader").click(); });
   document.getElementById("pdfFileReader").addEventListener("change", function(e){
     var file=e.target.files[0]; e.target.value=""; if(!file) return;
     toast("正在讀取 PDF 並自動辨識…");
     file.arrayBuffer().then(function(buf){
-      var kept=persistItemPdf(it, new Uint8Array(buf), file.name);
       ui.pdfFailedFor=null;
+      return persistItemPdf(it, new Uint8Array(buf), file.name).then(function(kept){
       return extractPdfData(file).catch(function(){ return null; }).then(function(data){
         var text=(data && data.fullText)||"";
         var extra="";
@@ -925,13 +990,13 @@ function renderReader(){
                     : "PDF 原稿太大，超出瀏覽器儲存上限：今個工作階段可照常閱讀原稿，重新整理後需重新上載；擷取文字（"+text.length.toLocaleString()+" 字）已保存。")+extra);
         }
       });
+      });
     }).catch(function(){ toast("PDF 讀取失敗，請改為在「編輯」貼上文字。"); });
   });
   var range=document.getElementById("progRange");
   range.addEventListener("input", function(){ document.getElementById("progVal").textContent=range.value+"%"; });
   range.addEventListener("change", function(){ it.progress=parseInt(range.value)||0; it.updatedAt=Date.now(); save(); renderReader(); renderSidebar(); });
-  document.getElementById("btnPlainNote").addEventListener("click", function(){ ui.pendingQuote=""; document.getElementById("noteQuote").textContent="（無選取文字）"; document.getElementById("noteText").value=""; openOverlay("noteOverlay"); });
-  root.querySelectorAll("[data-delnote]").forEach(function(b){ b.addEventListener("click", function(){ it.notes=it.notes.filter(function(n){return n.id!==b.getAttribute("data-delnote");}); it.updatedAt=Date.now(); save(); renderReader(); }); });
+
 
   if(pdfMode){ initPdfViewer(it); }
   else {
@@ -985,13 +1050,69 @@ function renderReader(){
 /* ================= PDF 原稿閱讀（pdf.js 直接顯示原稿） =================
    有上載 PDF 原稿的文獻，閱讀器以 pdf.js 逐頁繪製原稿（canvas）並疊加
    文字層：保留原始版面、字體、圖片與分頁，文字層供選取（標記筆記、
-   AI 翻譯／摘要）與關鍵字搜尋 highlight。原稿以 base64 存入文獻資料
-   （localStorage，連同 JSON 備份）；檔案太大超出瀏覽器儲存上限時，
-   只保留在今個工作階段的記憶體，並標示 pdfSessionOnly 提醒用戶。
-   未上載原稿的文獻，才以後備的擷取文字版閱讀。 */
+   AI 翻譯／摘要）與關鍵字搜尋 highlight。
+   原稿儲存：bytes 存入 IndexedDB（paperease-pdf-v1），唔再用
+   localStorage base64 —— localStorage 只有約 5MB，一篇論文 PDF 嘅
+   base64 好易超額，舊版會靜靜丟棄 pdfData，reload 後只剩文字版
+   （即係「上載咗 PDF 但閱讀器唔出原稿」嘅主因）。localStorage 只存
+   hasPdf／pdfName／pdfSize 標記；舊版已存嘅 pdfData 會喺啟動時自動
+   搬入 IndexedDB。JSON 備份匯出時會即場將原稿編回 base64 放入備份，
+   匯入時再搬入 IndexedDB。IndexedDB 不可用時先退回舊 base64 方式；
+   連 base64 都超額就只保留今個工作階段並標示 pdfSessionOnly。
+   pdf.js 載入失敗或開啟失敗時，改用瀏覽器內置 PDF 檢視器（blob URL
+   iframe）顯示原稿，唔會靜靜跌返文字版。未上載原稿嘅文獻先用文字版。 */
 var pdfCache = {};
 var pdfView = null;
-function hasPdfSource(it){ return !!(it && (it.pdfData || pdfCache[it.id])); }
+var pdfIdbKnown = {};
+function pdfDbOpen(){
+  return new Promise(function(res, rej){
+    if(!window.indexedDB) return rej(new Error("no idb"));
+    var rq=indexedDB.open("paperease-pdf-v1", 1);
+    rq.onupgradeneeded=function(){ try{ rq.result.createObjectStore("pdfs"); }catch(e){} };
+    rq.onsuccess=function(){ res(rq.result); };
+    rq.onerror=function(){ rej(rq.error||new Error("idb open failed")); };
+  });
+}
+function idbPutPdf(id, bytes){
+  return pdfDbOpen().then(function(db){
+    return new Promise(function(res, rej){
+      var tx=db.transaction("pdfs","readwrite");
+      tx.objectStore("pdfs").put(bytes, id);
+      tx.oncomplete=function(){ pdfIdbKnown[id]=true; res(true); };
+      tx.onerror=function(){ rej(tx.error||new Error("idb put failed")); };
+    });
+  });
+}
+function idbGetPdf(id){
+  return pdfDbOpen().then(function(db){
+    return new Promise(function(res, rej){
+      var rq=db.transaction("pdfs","readonly").objectStore("pdfs").get(id);
+      rq.onsuccess=function(){ res(rq.result||null); };
+      rq.onerror=function(){ rej(rq.error||new Error("idb get failed")); };
+    });
+  }).catch(function(){ return null; });
+}
+function idbDelPdf(id){
+  delete pdfIdbKnown[id];
+  return pdfDbOpen().then(function(db){
+    return new Promise(function(res){
+      var tx=db.transaction("pdfs","readwrite");
+      tx.objectStore("pdfs").delete(id);
+      tx.oncomplete=function(){ res(true); };
+      tx.onerror=function(){ res(false); };
+    });
+  }).catch(function(){ return false; });
+}
+function idbListPdfIds(){
+  return pdfDbOpen().then(function(db){
+    return new Promise(function(res){
+      var rq=db.transaction("pdfs","readonly").objectStore("pdfs").getAllKeys();
+      rq.onsuccess=function(){ (rq.result||[]).forEach(function(k){ pdfIdbKnown[k]=true; }); res(true); };
+      rq.onerror=function(){ res(false); };
+    });
+  }).catch(function(){ return false; });
+}
+function hasPdfSource(it){ return !!(it && (it.pdfData || it.hasPdf || pdfCache[it.id])); }
 function bytesToB64(bytes){
   var bin="", CHUNK=0x8000;
   for(var i=0;i<bytes.length;i+=CHUNK) bin+=String.fromCharCode.apply(null, bytes.subarray(i, i+CHUNK));
@@ -1008,34 +1129,176 @@ function getPdfBytes(it){
     try{ var b=b64ToBytes(it.pdfData); pdfCache[it.id]=b; return Promise.resolve(b); }
     catch(e){ return Promise.reject(e); }
   }
+  if(it.hasPdf){
+    return idbGetPdf(it.id).then(function(b){
+      if(b){ var u=(b instanceof Uint8Array)? b : new Uint8Array(b); pdfCache[it.id]=u; return u; }
+      throw new Error("pdf missing");
+    });
+  }
   return Promise.reject(new Error("no pdf"));
 }
 function persistItemPdf(it, bytes, name){
   pdfCache[it.id]=bytes;
   if(name) it.pdfName=name;
-  it.pdfData=bytesToB64(bytes);
-  try{
-    localStorage.setItem(KEY, JSON.stringify(state));
-    it.pdfSessionOnly=false;
+  it.pdfSize=bytes.length;
+  it.hasPdf=true; it.pdfSessionOnly=false;
+  return idbPutPdf(it.id, bytes).then(function(){
+    if(it.pdfData){ delete it.pdfData; }
+    save();
     return true;
-  }catch(e){
-    delete it.pdfData; it.pdfSessionOnly=true;
-    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e2){}
-    return false;
-  }
+  }).catch(function(){
+    /* IndexedDB 不可用：退回舊 base64 存法 */
+    try{
+      it.pdfData=bytesToB64(bytes);
+      localStorage.setItem(KEY, JSON.stringify(state));
+      it.pdfSessionOnly=false;
+      return true;
+    }catch(e){
+      delete it.pdfData; it.pdfSessionOnly=true;
+      try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e2){}
+      return false;
+    }
+  });
+}
+/* 啟動時：列出 IndexedDB 內已有原稿；舊版 base64 原稿搬入 IndexedDB，
+   釋放 localStorage 空間。完成後若正開住閱讀器就刷新一次。 */
+function initPdfStorage(){
+  idbListPdfIds().then(function(){
+    var changed=false;
+    var chain=Promise.resolve();
+    state.items.forEach(function(it){
+      if(it.pdfData){
+        (function(it){
+          chain=chain.then(function(){
+            var bytes;
+            try{ bytes=b64ToBytes(it.pdfData); }catch(e){ return; }
+            pdfCache[it.id]=bytes;
+            return idbPutPdf(it.id, bytes).then(function(){
+              delete it.pdfData; it.hasPdf=true; it.pdfSessionOnly=false; changed=true;
+            }).catch(function(){});
+          });
+        })(it);
+      } else if(it.hasPdf && !pdfIdbKnown[it.id]){
+        /* 標記話有原稿但 IndexedDB 搵唔到（儲存被清除）：清走標記，唔好扮有 */
+        it.hasPdf=false; changed=true;
+      }
+    });
+    return chain.then(function(){ if(changed) save(); });
+  }).then(function(){
+    if(ui.readerId && itemById(ui.readerId)) renderReader();
+    else renderSidebar();
+  });
 }
 function pdfFailFallback(it, reason){
   ui.pdfFailedFor=it.id;
   toast(reason+"，已改用擷取文字版顯示。");
   renderReader();
 }
+/* pdf.js 出事時嘅後備：用瀏覽器內置 PDF 檢視器（blob URL）直接顯示
+   原稿，保證用戶睇到原版 PDF；工具列翻頁／縮放停用，狀態欄講明。 */
+function showNativePdfFallback(it, reason){
+  var scrollEl=document.getElementById("pdfScroll");
+  var pagesEl=document.getElementById("pdfPages");
+  var st=document.getElementById("pdfStatus2");
+  if(!scrollEl || !pagesEl){ pdfFailFallback(it, reason); return; }
+  getPdfBytes(it).then(function(bytes){
+    var blob=new Blob([bytes.slice(0)], {type:"application/pdf"});
+    var url=URL.createObjectURL(blob);
+    scrollEl.classList.add("native");
+    pagesEl.innerHTML="";
+    var f=document.createElement("iframe");
+    f.className="pdf-native"; f.src=url; f.title="PDF 原稿（瀏覽器內置檢視器）";
+    pagesEl.appendChild(f);
+    ["pdfPrev","pdfNext","pdfZoomIn","pdfZoomOut","pdfFit","pdfPageInput"].forEach(function(id){
+      var b=document.getElementById(id); if(b) b.disabled=true;
+    });
+    var tot=document.getElementById("pdfPageTotal"); if(tot) tot.textContent="";
+    if(st) st.textContent=reason+"，已改用瀏覽器內置 PDF 檢視器顯示原稿：可照常閱讀、縮放同搜尋（檢視器自帶功能）；選取文字標記筆記請用「更換 PDF」重新上載或貼上文字版。";
+    toast(reason+"，已改用瀏覽器內置檢視器顯示 PDF 原稿。");
+  }).catch(function(err){
+    if(err && err.message==="pdf missing"){
+      it.hasPdf=false; save();
+      ui.pdfFailedFor=it.id;
+      toast("原稿檔案不在此瀏覽器（儲存可能已被清除），請重新上載 PDF。");
+      renderReader();
+    } else {
+      pdfFailFallback(it, reason);
+    }
+  });
+}
+/* pdf.js 載入：head 嘅 cdnjs script 失敗時，自動改用 jsdelivr 再試。 */
+var PDF_WORKER_SRC="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+function loadScriptOnce(src){
+  return new Promise(function(res, rej){
+    var s=document.createElement("script"); s.src=src;
+    s.onload=function(){ res(true); };
+    s.onerror=function(){ rej(new Error("load failed")); };
+    document.head.appendChild(s);
+  });
+}
+function ensurePdfJs(){
+  if(window.pdfjsLib) return Promise.resolve(true);
+  return loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js")
+    .catch(function(){
+      PDF_WORKER_SRC="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+      return loadScriptOnce("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js");
+    })
+    .then(function(){ return !!window.pdfjsLib; })
+    .catch(function(){ return !!window.pdfjsLib; });
+}
+/* 拖拉分隔線：調整右側筆記欄寬度（閱讀欄自動佔其餘空間，至少三分之二） */
+function bindColDivider(){
+  var div=document.getElementById("colDivider");
+  var grid=document.getElementById("readerGrid");
+  if(!div || !grid) return;
+  div.addEventListener("pointerdown", function(e){
+    if(window.innerWidth<=860) return;
+    e.preventDefault();
+    div.classList.add("dragging");
+    try{ div.setPointerCapture(e.pointerId); }catch(err){}
+    var startX=e.clientX, startW=ui.notesW||300;
+    function mv(ev){
+      var w=Math.max(220, Math.min(680, startW-(ev.clientX-startX)));
+      ui.notesW=w;
+      grid.style.setProperty("--notesw", w+"px");
+    }
+    function up(){
+      div.classList.remove("dragging");
+      div.removeEventListener("pointermove", mv);
+      div.removeEventListener("pointerup", up);
+      div.removeEventListener("pointercancel", up);
+      refitPdfToWidth();
+    }
+    div.addEventListener("pointermove", mv);
+    div.addEventListener("pointerup", up);
+    div.addEventListener("pointercancel", up);
+  });
+}
+function refitPdfToWidth(){
+  if(!pdfView || !pdfView.doc) return;
+  var view=pdfView;
+  view.fitScale=0; view.scale=0;
+  buildPdfPages(view).then(function(){
+    if(!pdfView || pdfView.token!==view.token) return;
+    scrollPdfToPage(view, view.currentPage);
+    updatePdfToolbar(view);
+    if(view.query) runPdfFind(view, false);
+  }).catch(function(){});
+}
 function pdfPageEl(n){ return document.querySelector('#pdfPages .pdf-page[data-page="'+n+'"]'); }
 function initPdfViewer(it){
   var scrollEl=document.getElementById("pdfScroll");
   var pagesEl=document.getElementById("pdfPages");
   if(!scrollEl || !pagesEl) return;
-  if(!window.pdfjsLib){ pdfFailFallback(it, "pdf.js 未能載入"); return; }
-  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  if(!window.pdfjsLib){
+    ensurePdfJs().then(function(ok){
+      if(ui.readerId!==it.id) return;
+      if(ok) initPdfViewer(it);
+      else showNativePdfFallback(it, "pdf.js 未能載入");
+    });
+    return;
+  }
+  pdfjsLib.GlobalWorkerOptions.workerSrc=PDF_WORKER_SRC;
   var prev=(pdfView && pdfView.itemId===it.id)? pdfView : null;
   if(prev && prev.doc){ try{ prev.doc.destroy(); }catch(e){} }
   if(prev && prev.observer){ try{ prev.observer.disconnect(); }catch(e){} }
@@ -1066,8 +1329,16 @@ function initPdfViewer(it){
     updatePdfToolbar(view);
     var st=document.getElementById("pdfStatus2"); if(st) st.textContent="";
     if(view.query) runPdfFind(view, false);
-  }).catch(function(){
-    if(pdfView && pdfView.token===view.token) pdfFailFallback(it, "PDF 原稿開啟失敗");
+  }).catch(function(err){
+    if(!pdfView || pdfView.token!==view.token) return;
+    if(err && err.message==="pdf missing"){
+      it.hasPdf=false; save();
+      ui.pdfFailedFor=it.id;
+      toast("原稿檔案不在此瀏覽器（儲存可能已被清除），請重新上載 PDF。");
+      renderReader();
+      return;
+    }
+    showNativePdfFallback(it, "pdf.js 開啟原稿失敗");
   });
 }
 function buildPdfPages(view){
@@ -2251,9 +2522,11 @@ function saveItem(){
     toast("已加入文獻庫。");
   }
   if(pendingPdf && savedItem){
-    var keptPdf=persistItemPdf(savedItem, pendingPdf.bytes, pendingPdf.name);
-    pendingPdf=null;
-    if(!keptPdf) toast("文獻已儲存，但 PDF 原稿太大，超出瀏覽器儲存上限：原稿只保留在今個工作階段，重新整理後需重新上載（文字版不受影響）。");
+    var pp=pendingPdf; pendingPdf=null;
+    persistItemPdf(savedItem, pp.bytes, pp.name).then(function(keptPdf){
+      if(!keptPdf) toast("文獻已儲存，但 PDF 原稿未能存入瀏覽器儲存：原稿只保留在今個工作階段，重新整理後需重新上載（文字版不受影響）。");
+      else renderSidebar();
+    });
   }
   save(); closeOverlay("editOverlay"); ui.readerId=null; render();
 }
@@ -2277,7 +2550,10 @@ function closeSidebarMobile(){ document.getElementById("sidebar").classList.remo
 document.querySelectorAll("#sbNav .nav-item[data-view]").forEach(function(n){
   n.addEventListener("click", function(){ ui.view=n.getAttribute("data-view"); ui.collection=null; ui.readerId=null; closeSidebarMobile(); render(); });
 });
-document.getElementById("menuBtn").addEventListener("click", function(){ document.getElementById("sidebar").classList.add("open"); document.getElementById("scrim").classList.add("show"); });
+document.getElementById("menuBtn").addEventListener("click", function(){
+  if(window.innerWidth<=720){ document.getElementById("sidebar").classList.add("open"); document.getElementById("scrim").classList.add("show"); }
+  else { document.querySelector(".app").classList.toggle("sb-hidden"); setTimeout(refitPdfToWidth, 80); }
+});
 document.getElementById("sbClose").addEventListener("click", closeSidebarMobile);
 document.getElementById("scrim").addEventListener("click", closeSidebarMobile);
 document.getElementById("btnAddTop").addEventListener("click", function(){ openEdit(null); });
@@ -2396,8 +2672,8 @@ function guessTitleAuthor(data){
    （pdf.js 原始 items 只係碎片，要按 y 座標同字體大小重組，
    先至估到邊行係題名） */
 function extractPdfData(file){
-  if(!window.pdfjsLib) return Promise.reject(new Error("pdf.js not loaded"));
-  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  if(!window.pdfjsLib) return ensurePdfJs().then(function(ok){ if(!ok) throw new Error("pdf.js not loaded"); return extractPdfData(file); });
+  pdfjsLib.GlobalWorkerOptions.workerSrc=PDF_WORKER_SRC;
   return file.arrayBuffer().then(function(buf){ return pdfjsLib.getDocument({data:buf}).promise; }).then(function(pdf){
     return pdf.getMetadata().catch(function(){ return null; }).then(function(metaInfo){
       var info=(metaInfo && metaInfo.info)||{};
@@ -2527,8 +2803,8 @@ function processPdfUploadForForm(file){
 
 /* PDF 文字層擷取（pdf.js）：新增表格與閱讀器共用 */
 function extractPdfText(file){
-  if(!window.pdfjsLib) return Promise.reject(new Error("pdf.js not loaded"));
-  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  if(!window.pdfjsLib) return ensurePdfJs().then(function(ok){ if(!ok) throw new Error("pdf.js not loaded"); return extractPdfText(file); });
+  pdfjsLib.GlobalWorkerOptions.workerSrc=PDF_WORKER_SRC;
   return file.arrayBuffer().then(function(buf){ return pdfjsLib.getDocument({data:buf}).promise; }).then(function(pdf){
     var pages=[]; var chain=Promise.resolve();
     for(var p=1;p<=pdf.numPages;p++){ (function(pn){ chain=chain.then(function(){ return pdf.getPage(pn).then(function(page){ return page.getTextContent(); }).then(function(tc){ pages.push(tc.items.map(function(i){return i.str;}).join(" ")); }); }); })(p); }
@@ -2539,13 +2815,6 @@ document.getElementById("btnPdf").addEventListener("click", function(){ document
 document.getElementById("pdfFile").addEventListener("change", function(e){
   var file=e.target.files[0]; e.target.value=""; if(!file) return;
   processPdfUploadForForm(file);
-});
-document.getElementById("btnSaveNote").addEventListener("click", function(){
-  var it=itemById(ui.readerId); if(!it) return;
-  var txt=document.getElementById("noteText").value.trim();
-  if(!txt && !ui.pendingQuote){ toast("請先寫下筆記內容。"); return; }
-  it.notes=it.notes||[]; it.notes.unshift({id:uid(), quote:ui.pendingQuote||"", text:txt, createdAt:Date.now()});
-  it.updatedAt=Date.now(); save(); closeOverlay("noteOverlay"); renderReader(); toast("筆記已儲存。");
 });
 document.getElementById("btnSaveLink").addEventListener("click", function(){
   var name=document.getElementById("lName").value.trim(), url=document.getElementById("lUrl").value.trim();
@@ -2579,8 +2848,25 @@ document.getElementById("btnDlFn").addEventListener("click", function(){
   download("footnotes.txt", footnotesText(items));
 });
 document.getElementById("btnBackup").addEventListener("click", function(){
-  download("paperease-backup.json", JSON.stringify(state, null, 2), "application/json");
-  toast("備份已下載，請妥善保存。");
+  /* 原稿存喺 IndexedDB：匯出時即場讀出並編成 base64 放入備份檔，
+     匯入時再搬返入 IndexedDB，行為同舊版（含原稿）一致。 */
+  var copy={ items:[], collections:state.collections, links:state.links };
+  var chain=Promise.resolve();
+  state.items.forEach(function(it){
+    var c={}; for(var k in it) c[k]=it[k];
+    copy.items.push(c);
+    if(hasPdfSource(it) && !c.pdfData){
+      (function(c, it){
+        chain=chain.then(function(){
+          return getPdfBytes(it).then(function(bytes){ c.pdfData=bytesToB64(bytes); c.hasPdf=true; }).catch(function(){});
+        });
+      })(c, it);
+    }
+  });
+  chain.then(function(){
+    download("paperease-backup.json", JSON.stringify(copy, null, 2), "application/json");
+    toast("備份已下載（含 PDF 原稿），請妥善保存。");
+  });
 });
 document.getElementById("btnImport").addEventListener("click", function(){ document.getElementById("importFile").click(); });
 document.getElementById("importFile").addEventListener("change", function(e){
@@ -2589,7 +2875,24 @@ document.getElementById("importFile").addEventListener("change", function(e){
     var d=JSON.parse(txt);
     if(!d || !Array.isArray(d.items)) throw new Error("bad");
     state={ items:d.items, collections:d.collections||[], links:d.links||[] };
-    save(); ui.readerId=null; ui.view="all"; ui.collection=null; render(); toast("備份已匯入。");
+    var chain=Promise.resolve();
+    state.items.forEach(function(it){
+      if(it.pdfData){
+        (function(it){
+          chain=chain.then(function(){
+            var bytes;
+            try{ bytes=b64ToBytes(it.pdfData); }catch(e){ return; }
+            pdfCache[it.id]=bytes;
+            return idbPutPdf(it.id, bytes).then(function(){
+              delete it.pdfData; it.hasPdf=true; it.pdfSessionOnly=false;
+            }).catch(function(){});
+          });
+        })(it);
+      }
+    });
+    return chain.then(function(){
+      save(); ui.readerId=null; ui.view="all"; ui.collection=null; render(); toast("備份已匯入。");
+    });
   }).catch(function(){ toast("匯入失敗：檔案格式不正確。"); });
   e.target.value="";
 });
@@ -2634,9 +2937,7 @@ document.getElementById("btnAiTest").addEventListener("click", function(){
 document.getElementById("selNote").addEventListener("click", function(){
   hideSelBar();
   if(!ui.pendingQuote) return;
-  document.getElementById("noteQuote").textContent=ui.pendingQuote.slice(0,600);
-  document.getElementById("noteText").value="";
-  openOverlay("noteOverlay");
+  openNoteComposer(ui.pendingQuote.slice(0,4000));
 });
 document.getElementById("selTrans").addEventListener("click", function(){
   var q=ui.pendingQuote; hideSelBar();
@@ -2662,12 +2963,13 @@ document.getElementById("btnSaveTransNote").addEventListener("click", function()
 });
 document.getElementById("btnReadme").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnDlReadme").addEventListener("click", function(){
-  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具：結合書目管理（Zotero 式）與筆記整理（Notion 式），純前端運行，可部署於 GitHub Pages。\n\n## 功能\n\n- 智能識別：貼上連結、DOI 或 ISBN 自動擷取書目資料。一般網頁讀取 citation／Open Graph 標籤；國立國會圖書館數位典藏（dl.ndl.go.jp）經 NDL Search API；DOI 經 Crossref（貼 DOI 本身或完整 doi.org 連結均可）；ISBN 經 Google Books／Open Library。自動填入的欄位會標示，核對修正後才儲存\n- DOI 匯入：經 Crossref API 自動擷取書目資料（貼 DOI 本身或完整 doi.org 連結均可）；Crossref 連不到時自動改用 OpenAlex、Semantic Scholar 後備來源，再連不到會經後備通道（allorigins 中轉）重試 Crossref／OpenAlex\n- 無 DOI 來源：書籍、檔案、報紙、網頁可直接以 URL 入庫，含作者／編者、出版社、年份與存取日期，卡片與閱讀器均顯示可點擊的原文連結\n- 撤稿檢查：經 Crossref 檢查 update-to／撤稿記錄與被引用次數\n- 分類、標籤、置頂、星標、閱讀進度\n- 全域關鍵字搜尋（題名／作者／標籤／筆記）\n- 閱讀器：有 PDF 原稿時以 pdf.js 直接顯示原稿版面（保留字體、圖片與分頁），附頁碼跳轉、縮放與原稿內關鍵字搜尋；選取文字新增標記筆記、進度追蹤；無原稿時以擷取文字版顯示\n- PDF 原稿保存與文字層擷取（pdf.js）：原稿一併保存供直接閱讀，文字層供搜尋、標記、翻譯與摘要\n- PDF 自動辨識：上載 PDF 時讀取 metadata 與頭幾頁文字尋找 DOI／ISBN／題名／作者；有 DOI 自動查 Crossref／OpenAlex 等來源填表，冇 DOI 則以 metadata 題名與第一頁文字建議題名／作者，辨識結果會顯示訊息，核對修正後才儲存\n- 引用匯出：Chicago 書目、BibTeX 與 Chicago 註腳（首次完整式與後續簡式，閱讀器可一按複製，亦可多篇或全庫匯出）\n- NotebookLM 匯出：合併文字檔／連結清單（NotebookLM 無公開匯入 API）\n- 常用資料庫連結：自訂檢索平台，一按跳轉\n- AI 翻譯（BYOK）：在「AI 翻譯設定」貼上自己的 Gemini 或 OpenAI API 金鑰（只存本機瀏覽器獨立儲存區，不入備份、不經任何中轉伺服器），閱讀器可翻譯選取文字或全文，原文譯文並排顯示，譯文可存為筆記\n- 生成摘要（新增／編輯表單）：摘要欄按「生成摘要」，有 DOI 先向 OpenAlex／Semantic Scholar 查公開摘要（Crossref 多數無摘要），查不到才用 BYOK AI 根據全文／PDF 文字生成短摘要（原文語言或繁體中文），填入欄位供核對修改後才儲存；標籤以逗號分隔，例如 日佔時期, 教育, 婦女\n- JSON 備份匯出／匯入（不含 API 金鑰）\n\n## 使用\n\n直接以瀏覽器開啟 index.html，或部署至 GitHub Pages。資料存於瀏覽器 localStorage，換裝置前請先匯出備份。\n\n## 限制\n\n- 無伺服器與帳戶系統，每位使用者在本機瀏覽器各自保存資料\n- PDF 原稿以 base64 存於瀏覽器 localStorage 並包括在 JSON 備份；超出儲存上限時原稿只保留至工作階段結束（會標示提醒）；掃描 PDF 無文字層時可直接閱讀原稿，但無法搜尋、選取或擷取文字\n- 撤稿與引用數據來自 Crossref，僅供參考\n";
+  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具：結合書目管理（Zotero 式）與筆記整理（Notion 式），純前端運行，可部署於 GitHub Pages。\n\n## 功能\n\n- 智能識別：貼上連結、DOI 或 ISBN 自動擷取書目資料。一般網頁讀取 citation／Open Graph 標籤；國立國會圖書館數位典藏（dl.ndl.go.jp）經 NDL Search API；DOI 經 Crossref（貼 DOI 本身或完整 doi.org 連結均可）；ISBN 經 Google Books／Open Library。自動填入的欄位會標示，核對修正後才儲存\n- DOI 匯入：經 Crossref API 自動擷取書目資料（貼 DOI 本身或完整 doi.org 連結均可）；Crossref 連不到時自動改用 OpenAlex、Semantic Scholar 後備來源，再連不到會經後備通道（allorigins 中轉）重試 Crossref／OpenAlex\n- 無 DOI 來源：書籍、檔案、報紙、網頁可直接以 URL 入庫，含作者／編者、出版社、年份與存取日期，卡片與閱讀器均顯示可點擊的原文連結\n- 撤稿檢查：經 Crossref 檢查 update-to／撤稿記錄與被引用次數\n- 分類、標籤、置頂、星標、閱讀進度\n- 全域關鍵字搜尋（題名／作者／標籤／筆記）\n- 閱讀器：全版面全高，閱讀欄佔主要寬度，筆記欄可拖拉分隔線調整，左欄可收起；有 PDF 原稿時以 pdf.js 直接顯示原稿版面（保留字體、圖片與分頁），附頁碼跳轉、縮放與原稿內關鍵字搜尋，pdf.js 失敗時改用瀏覽器內置 PDF 檢視器顯示原稿；選取文字後在右側筆記欄直接輸入筆記（不彈窗）、進度追蹤；無原稿時以擷取文字版顯示\n- PDF 原稿保存與文字層擷取（pdf.js）：原稿存入瀏覽器 IndexedDB 供直接閱讀（舊版 localStorage base64 原稿會自動遷移），文字層供搜尋、標記、翻譯與摘要\n- PDF 自動辨識：上載 PDF 時讀取 metadata 與頭幾頁文字尋找 DOI／ISBN／題名／作者；有 DOI 自動查 Crossref／OpenAlex 等來源填表，冇 DOI 則以 metadata 題名與第一頁文字建議題名／作者，辨識結果會顯示訊息，核對修正後才儲存\n- 引用匯出：Chicago 書目、BibTeX 與 Chicago 註腳（首次完整式與後續簡式，閱讀器可一按複製，亦可多篇或全庫匯出）\n- NotebookLM 匯出：合併文字檔／連結清單（NotebookLM 無公開匯入 API）\n- 常用資料庫連結：自訂檢索平台，一按跳轉\n- AI 翻譯（BYOK）：在「AI 翻譯設定」貼上自己的 Gemini 或 OpenAI API 金鑰（只存本機瀏覽器獨立儲存區，不入備份、不經任何中轉伺服器），閱讀器可翻譯選取文字或全文，原文譯文並排顯示，譯文可存為筆記\n- 生成摘要（新增／編輯表單）：摘要欄按「生成摘要」，有 DOI 先向 OpenAlex／Semantic Scholar 查公開摘要（Crossref 多數無摘要），查不到才用 BYOK AI 根據全文／PDF 文字生成短摘要（原文語言或繁體中文），填入欄位供核對修改後才儲存；標籤以逗號分隔，例如 日佔時期, 教育, 婦女\n- JSON 備份匯出／匯入（不含 API 金鑰）\n\n## 使用\n\n直接以瀏覽器開啟 index.html，或部署至 GitHub Pages。資料存於瀏覽器 localStorage，換裝置前請先匯出備份。\n\n## 限制\n\n- 無伺服器與帳戶系統，每位使用者在本機瀏覽器各自保存資料\n- PDF 原稿存於瀏覽器 IndexedDB 並包括在 JSON 備份（匯出自動嵌入、匯入自動還原）；掃描 PDF 無文字層時可直接閱讀原稿，但無法搜尋、選取或擷取文字\n- 撤稿與引用數據來自 Crossref，僅供參考\n";
   download("README.md", md);
 });
 document.addEventListener("keydown", function(e){ if(e.key==="Escape"){ document.querySelectorAll(".overlay.open").forEach(function(o){ o.classList.remove("open"); }); closeSidebarMobile(); } });
 
 render();
+initPdfStorage();
 </script>
 </body>
 </html>
