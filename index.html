@@ -145,6 +145,11 @@ a{color:inherit}
 .tag-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
 .tag-chip{border:1px solid var(--border2);padding:4px 11px;font-size:12.5px;color:var(--text2);border-radius:99px;min-height:30px}
 .tag-chip.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.tag-head{display:flex;align-items:center;gap:8px;margin:10px 0 0}
+.tag-toggle{font-size:12.5px;color:var(--text2);padding:4px 10px;min-height:30px;border:1px solid var(--border2);display:inline-flex;align-items:center;gap:7px;background:var(--bg)}
+.tag-toggle:hover{color:var(--text);background:var(--chip)}
+.tag-toggle .tag-caret{font-size:11px;color:var(--text3)}
+.tag-toggle .tag-cnt{font-size:11.5px;color:var(--text3)}
 
 /* ---------- Cards ---------- */
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -938,7 +943,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
           <li>文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。</li>
           <li>「全部文獻」頁右邊設有「論文詳情」欄：按任何一篇文獻的卡片或「詳情」掣，詳情欄即顯示該篇的詳情與操作（開始閱讀（有原稿會直接在閱讀器顯示原 PDF）、未有原稿時自動抓取 PDF、複製引用、星標、作者／年份／出處／連結／加入日期／翻譯／筆記與劃線數量／摘要），並可直接喺詳情欄寫同改筆記。按詳情欄右上角「✕」可收起詳情欄，文獻列表即佔滿全闊；收起後按列表上方「顯示論文詳情」，或再按任何一篇文獻，即可重新顯示。</li>
           <li>左欄「論文列表」是表格頁：每行一篇論文，欄位依次係編號、筆記編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法；筆記編號同研究方法喺新增／編輯表單填寫，第一作者自動取作者欄第一位，文章連結自動取連結 URL（冇 URL 就用 DOI 連結），關鍵字即標籤；按任何一行會去「全部文獻」頁顯示該篇詳情，按「連結」會直接開原文。</li>
-          <li>左欄「關係圖」以圖形顯示選取文獻之間的關聯：揀「目前列表／全部文獻／自選文獻」，有共同標籤、共同作者、同一資料夾或同一出處的文獻會連成線，線愈粗代表共同點愈多，圓點顏色代表資料夾。按圓點睇單篇的關聯與獨有標籤，按連線睇一對文獻的共通點與差異對比，右欄另有關係總覽（共通點、差異、關聯最強的配對）；圓點可以拖動。關係全部在本機計算，唔使 AI 金鑰；亦可按「問 AI 分析呢批文獻嘅關係」將選取文獻交 AI 對話深入分析。</li>
+          <li>左欄「關係圖」以圖形顯示選取文獻之間的關聯：揀「目前列表／全部文獻／自選文獻」，只有內容／主題相關的文獻會連成線，即有共同標籤（關鍵詞），或題名／摘要有重疊的主題詞彙；同一類型、同一年份、同一作者、同一出處或同一資料夾，一律唔當作關聯。線愈粗代表主題共通點愈多，圓點顏色代表資料夾。按圓點睇單篇的關聯與獨有標籤，按連線睇一對文獻的共通點與差異對比，右欄另有關係總覽（共通點、差異、關聯最強的配對）；圓點可以拖動。關係全部在本機計算，唔使 AI 金鑰；亦可按「問 AI 分析呢批文獻嘅關係」將選取文獻交 AI 對話深入分析。</li>
         </ul>
       </details>
       <details>
@@ -1154,7 +1159,7 @@ var DEFAULT_LINKS = [
   {id:"dl5", name:"NotebookLM", url:"https://notebooklm.google.com/", note:""}
 ];
 var state = load();
-var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, sort:"recent", selectMode:false, selected:{}, readerId:null, paperId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null, editingNoteId:null, editingPaperNoteId:null, libDetailsHidden:false, chatScope:"filtered", chatPick:{}, chatSingleId:null, chatMessages:[], chatBusy:false, graphScope:"filtered", graphPick:{}, graphFocus:null, graphPair:null };
+var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, tagsCollapsed:false, sort:"recent", selectMode:false, selected:{}, readerId:null, paperId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null, editingNoteId:null, editingPaperNoteId:null, libDetailsHidden:false, chatScope:"filtered", chatPick:{}, chatSingleId:null, chatMessages:[], chatBusy:false, graphScope:"filtered", graphPick:{}, graphFocus:null, graphPair:null };
 
 function load(){
   try{
@@ -1228,22 +1233,22 @@ var EN = {
 "根據你揀選的文獻提問，例如比較共通點、總結重點、整理研究缺口。":"Ask questions about the sources you choose — compare common ground, summarise key points, map research gaps.",
 "尚未設定 AI 金鑰":"AI key not set","AI 設定":"AI Settings","清除對話":"Clear Chat",
 "關係圖":"Relations Graph","文獻關係圖":"Source Relations Graph","選取範圍":"Selection","重新排版":"Re-layout","關係總覽":"Relations Overview","共通點":"Common Ground","差異":"Differences",
-"共同標籤":"Shared Tags","共同作者":"Shared Authors","同一資料夾":"Same Folder","同一出處":"Same Source","同一類型":"Same Type","同一年份":"Same Year",
+"共同標籤":"Shared Tags","收起標籤":"Hide Tags","顯示標籤":"Show Tags","題名／摘要共同詞彙":"Shared Title / Abstract Terms","共同作者":"Shared Authors","同一資料夾":"Same Folder","同一出處":"Same Source","同一類型":"Same Type","同一年份":"Same Year",
 "有關聯的文獻":"Related Sources","獨有標籤":"Unique Tags","兩篇對比":"Comparing Two Sources","返回總覽":"Back to Overview","關聯最強的配對":"Strongest Pairs",
 "未有關聯":"No Links","年份跨度":"Year Span","年份":"Year","類型分佈":"Type Mix","閱讀狀態":"Reading Status","資料夾":"Folder","已選文獻":"Selected Sources","組關聯":"Links","篇有連線":"Linked",
 "問 AI 分析呢批文獻嘅關係":"Ask AI to Analyse These Relations","問 AI 比較呢兩篇":"Ask AI to Compare These Two","至少要選取兩篇文獻。":"Select at least two sources.",
-"未見明顯共通點：選取的文獻之間未有共同標籤、作者、資料夾或出處。":"No obvious common ground: the selected sources share no tags, authors, folders or sources.",
+"未見明顯共通點：選取的文獻之間未有共同標籤，題名／摘要亦未見重疊的主題詞彙。":"No obvious common ground: the selected sources share no tags, and their titles / abstracts show no overlapping topic terms.",
 "冇獨有標籤：呢篇的標籤都至少同另一篇選取文獻重疊。":"No unique tags: every tag on this source overlaps with at least one other selected source.",
 "以上標籤只有呢篇有，其他選取文獻冇，係呢篇較獨特之處。":"Only this source has these tags among the selection — part of what makes it distinctive.",
-"呢篇同其他選取文獻未見共同標籤、作者、資料夾或出處。":"This source shares no tags, authors, folder or source with the other selected sources.",
+"呢篇同其他選取文獻未見內容／主題關聯：未有共同標籤，題名／摘要亦未見重疊的主題詞彙。":"This source has no content / topic link with the other selected sources: no shared tags, and no overlapping topic terms in its title / abstract.",
 "無直接共同點。":"No direct common ground.","未填作者":"No author given","未填":"Not given","冇":"None",
 "按右上角「＋ 新增文獻」加入文獻之後，就可以喺呢度睇文獻之間嘅關係圖。":"After adding sources with “＋ Add Source” at the top right, you can explore how they relate here.",
 "至少要選取兩篇文獻，先可以睇關係圖。喺上方揀「自選文獻」勾選至少兩篇，或者切換去「目前列表」／「全部文獻」。":"Select at least two sources to see the relations graph. Use “Choose Sources” above to tick at least two, or switch to “Current List” / “All Sources”.",
 "文獻較多，圖中只顯示首 40 篇；可用頂部搜尋、篩選或「自選文獻」縮窄範圍。":"There are many sources; the graph shows the first 40 only. Use the search, filters or “Choose Sources” to narrow the set.",
 "共同點愈多，線愈粗":"More in common, thicker line","按圓點睇單篇、按連線睇一對對比；拖動圓點可調整位置。":"Click a dot for one source, a line for a pair comparison; drag dots to rearrange.",
-"選取的文獻之間未見共同標籤、作者、資料夾或出處，所以未有連線。可以為文獻加上標籤，或者揀其他文獻一齊睇。":"The selected sources share no tags, authors, folders or sources, so there are no links. Try adding tags, or pick a different set.",
+"選取的文獻之間未見內容／主題關聯（共同標籤，或題名／摘要重疊的主題詞彙），所以未有連線。可以為文獻加上標籤／關鍵詞，或者揀其他文獻一齊睇。":"The selected sources show no content / topic link (shared tags, or overlapping topic terms in titles / abstracts), so there are no links. Try adding tags / keywords, or pick a different set.",
 "按圖中的圓點睇單篇詳情，按連線睇一對文獻的對比；「問 AI」會將選取文獻交 AI 對話深入分析關係。":"Click a dot for a single source's details, or a line for a pair comparison; “Ask AI” sends the selected sources to AI Chat for a deeper analysis.",
-"揀選文獻，以圖形睇佢哋之間有冇關聯：有共同標籤、共同作者、同一資料夾或同一出處嘅文獻會連線，線愈粗代表共同點愈多。":"See how selected sources relate as a graph: sources sharing tags, authors, a folder or a source are linked — the thicker the line, the more they have in common.","文獻庫尚無文獻。":"No sources in the library yet.",
+"揀選文獻，以圖形睇佢哋之間有冇關聯：只有內容／主題相關先算有關聯，即有共同標籤（關鍵詞），或題名／摘要有重疊的主題詞彙；同一類型、同一年份、同一作者、同一出處或同一資料夾，一律唔當作關聯。線愈粗代表主題共通點愈多。":"See how selected sources relate as a graph: only content / topic links count — sharing tags (keywords), or overlapping topic terms in the title / abstract. Sharing a type, year, author, source or folder alone never counts as a link. The thicker the line, the more topical common ground.","文獻庫尚無文獻。":"No sources in the library yet.",
 "總結呢批文獻嘅重點":"Summarise the key points of these sources","呢批文獻有咩共通點同分歧？":"What do these sources have in common, and where do they disagree?","按主題幫我分類整理呢批文獻":"Organise these sources by theme","呢批文獻有咩研究缺口或未答嘅問題？":"What research gaps or unanswered questions do these sources leave?","幫我寫一段文獻回顧大綱":"Draft a literature review outline from these sources",
 "輸入問題，例如：呢幾篇有咩共通點同分歧？（Enter 傳送，Shift+Enter 換行）":"Type a question, e.g. What do these papers have in common, and where do they disagree? (Enter to send, Shift+Enter for a new line)",
 "傳送":"Send","傳送中…":"Sending…",
@@ -1421,7 +1426,7 @@ Object.assign(EN, {
 "原文有「關鍵詞」欄優先採用；否則有 AI 金鑰用 AI，冇金鑰用本機詞頻。":"The source's own keyword list is used first; otherwise your AI (with a key) or local word-frequency extraction.",
 "關鍵詞":"Keywords"
 });
-var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. All data is stored only in this browser.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. Back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, JSTOR stable links (looked up via Crossref / OpenAlex as a 10.2307 DOI; when JSTOR blocks automatic reading, the link and type are filled in so you can type the title, author, year, chapter, source and pages manually and still save), DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library). The form has a Pages field; a chapter / article page range is carried into Chicago bibliography, APA and BibTeX citations.\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- Read Google Drive directly: under Tools & Settings → Google Drive, authorise with your own Google OAuth Client ID (drive.readonly scope) to search and download PDFs, Google Docs and text files from your Drive into the library; the token stays in page memory and is never backed up.\n- The All Sources page has a details panel on the right; the Paper List page is a table (No., Note No., First Author, Year Published, Article Title, Article Link, Keywords, Article Type, Research Method) — Note No. and Research Method are filled in on the add/edit form.\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and sources sharing tags, authors, a folder or a source are linked — thicker lines mean more in common, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are kept in this browser under Chat History (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export & Backup\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk.\n- Export to NotebookLM as a merged text file. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n\n## Limitations\n\n- No server or accounts: data lives only in this browser. Clearing browser data loses it — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
+var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. All data is stored only in this browser.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. Back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, JSTOR stable links (looked up via Crossref / OpenAlex as a 10.2307 DOI; when JSTOR blocks automatic reading, the link and type are filled in so you can type the title, author, year, chapter, source and pages manually and still save), DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library). The form has a Pages field; a chapter / article page range is carried into Chicago bibliography, APA and BibTeX citations.\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- Read Google Drive directly: under Tools & Settings → Google Drive, authorise with your own Google OAuth Client ID (drive.readonly scope) to search and download PDFs, Google Docs and text files from your Drive into the library; the token stays in page memory and is never backed up.\n- The All Sources page has a details panel on the right; the Paper List page is a table (No., Note No., First Author, Year Published, Article Title, Article Link, Keywords, Article Type, Research Method) — Note No. and Research Method are filled in on the add/edit form.\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and only content / topic links count — sources sharing tags (keywords), or overlapping topic terms in their titles / abstracts, are linked; sharing a type, year, author, source or folder alone never counts as a link. Thicker lines mean more topical common ground, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are kept in this browser under Chat History (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export & Backup\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk.\n- Export to NotebookLM as a merged text file. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n\n## Limitations\n\n- No server or accounts: data lives only in this browser. Clearing browser data loses it — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
 function trNorm(s){ return String(s==null?"":s).replace(/\s+/g," ").trim(); }
 function trStr(s){
   if(uiLang!=="en" || s==null) return s;
@@ -1639,7 +1644,11 @@ function renderLibrary(){
     + (libSel && ui.libDetailsHidden ? '<button class="btn small" id="btnShowLibDetails" title="重新顯示右邊的論文詳情欄">顯示論文詳情</button>' : '')
     + (ui.selectMode ? '<button class="btn small" id="btnSelAll">全選本頁</button><button class="btn small primary" id="btnSelExport">匯出已選（'+Object.keys(ui.selected).length+'）</button><button class="btn small" id="btnSelFn">匯出已選註腳</button>' : '')
     + '</div>';
-  if(tags.length) html += '<div class="tag-row">'+tags.map(function(t){ return '<button class="tag-chip'+(ui.tag===t?" on":"")+'" data-tag="'+esc(t)+'"># '+esc(t)+'</button>'; }).join("")+'</div>';
+  if(tags.length){
+    html += '<div class="tag-head"><button class="tag-toggle" id="btnTagToggle" aria-expanded="'+(ui.tagsCollapsed?"false":"true")+'">'+(ui.tagsCollapsed?"顯示標籤":"收起標籤")+'<span class="tag-cnt">（'+tags.length+'）</span><span class="tag-caret">'+(ui.tagsCollapsed?"▸":"▾")+'</span></button></div>';
+    if(!ui.tagsCollapsed) html += '<div class="tag-row">'+tags.map(function(t){ return '<button class="tag-chip'+(ui.tag===t?" on":"")+'" data-tag="'+esc(t)+'"># '+esc(t)+'</button>'; }).join("")+'</div>';
+    else if(ui.tag) html += '<div class="tag-row"><button class="tag-chip on" data-tag="'+esc(ui.tag)+'"># '+esc(ui.tag)+'</button></div>';
+  }
 
   if(ui.view==="all" && !ui.collection && !ui.query && !ui.selectMode && state.links.length){
     html += '<section class="db-strip" aria-label="常用資料庫">'
@@ -1709,6 +1718,7 @@ function bindLibrary(root){
   var shd=document.getElementById("btnShowLibDetails"); if(shd) shd.addEventListener("click", function(){ ui.libDetailsHidden=false; render(); });
   var dbm=document.getElementById("btnDbManage");
   if(dbm) dbm.addEventListener("click", function(){ ui.view="links"; ui.collection=null; ui.readerId=null; render(); });
+  var tt=document.getElementById("btnTagToggle"); if(tt) tt.addEventListener("click", function(){ ui.tagsCollapsed=!ui.tagsCollapsed; render(); });
   root.querySelectorAll("[data-tag]").forEach(function(b){ b.addEventListener("click", function(){ var t=b.getAttribute("data-tag"); ui.tag = (ui.tag===t?null:t); render(); }); });
   root.querySelectorAll("[data-open]").forEach(function(el){ el.addEventListener("click", function(){ selectLibraryPaper(el.getAttribute("data-open")); }); });
   root.querySelectorAll("[data-details]").forEach(function(b){ b.addEventListener("click", function(){ selectLibraryPaper(b.getAttribute("data-details")); }); });
@@ -2267,8 +2277,10 @@ function bindChat(root){
 }
 
 /* ================= 文獻關係圖 =================
-   以圖形顯示選取文獻之間的關聯：共同標籤、共同作者、同一資料夾、
-   同一出處、同一類型、同一年份會連成線，線愈粗代表共同點愈多。
+   以圖形顯示選取文獻之間的關聯：只有內容／主題相關先連成線，
+   即共同標籤（關鍵詞），或題名／摘要重疊的主題詞彙（至少兩個）。
+   同一類型、同一年份、共同作者、同一出處、同一資料夾一律唔計做關聯。
+   線愈粗代表主題共通點愈多。
    全部在本機計算，唔使 AI 金鑰；另設按鈕將選取文獻交 AI 深入分析。 */
 var GRAPH_MAX = 40;
 var GRAPH_W = 920, GRAPH_H = 600;
@@ -2285,18 +2297,32 @@ function graphAuthorsOf(it){
   if(!raw) return [];
   return raw.split(/[、；;，&]|\s+and\s+/i).map(function(s){ return s.trim(); }).filter(function(s){ return s.length>=2; });
 }
+/* 內容／主題詞彙：由題名＋摘要抽取。英文取 4 字以上詞彙（濾走通用學術字眼），
+   中文取連續漢字串的三字詞組（兩字短串獨立成段時亦計），只用嚟判斷主題重疊。 */
+var GRAPH_STOPWORDS = {the:1,and:1,for:1,with:1,from:1,this:1,that:1,these:1,those:1,there:1,their:1,they:1,about:1,between:1,among:1,into:1,over:1,under:1,after:1,before:1,being:1,been:1,have:1,has:1,had:1,will:1,would:1,can:1,could:1,study:1,studies:1,research:1,analysis:1,analyses:1,article:1,paper:1,review:1,approach:1,method:1,methods:1,result:1,results:1,using:1,used:1,uses:1,use:1,based:1,also:1,more:1,than:1,then:1,such:1,other:1,others:1,which:1,were:1,was:1,are:1,may:1,its:1,not:1,all:1,any:1,how:1,what:1,when:1,where:1,who:1,why:1,one:1,two:1,three:1,first:1,second:1,new:1};
+function graphContentTerms(it){
+  var text = ((it.title||"")+" "+(it.abstract||"")).toLowerCase();
+  var terms = {};
+  var en = text.match(/[a-z][a-z0-9]{3,}/g) || [];
+  en.forEach(function(w){ if(!GRAPH_STOPWORDS[w]) terms[w]=1; });
+  var runs = text.match(/[㐀-䶿一-鿿]{2,}/g) || [];
+  runs.forEach(function(run){
+    if(run.length===2){ terms[run]=1; return; }
+    for(var i=0;i<=run.length-3;i++){ terms[run.substr(i,3)]=1; }
+  });
+  return terms;
+}
+/* 關聯只計內容／主題：共同標籤（關鍵詞），或題名／摘要有至少兩個重疊的主題詞彙。
+   同一類型、同一年份、共同作者、同一出處、同一資料夾，一律唔當作關聯，唔會連線。 */
 function graphPairRel(a, b){
   var bt = b.tags||[];
   var tags = (a.tags||[]).filter(function(t){ return bt.indexOf(t)>=0; });
-  var ab = graphAuthorsOf(b).map(function(x){ return x.toLowerCase(); });
-  var authors = graphAuthorsOf(a).filter(function(x){ return ab.indexOf(x.toLowerCase())>=0; });
-  var rel = { a:a.id, b:b.id, tags:tags, authors:authors,
-    collection: !!(a.collection && a.collection===b.collection), collectionName:a.collection||"",
-    container: !!(a.container && b.container && a.container.trim().toLowerCase()===b.container.trim().toLowerCase()), containerName:a.container||"",
-    type: !!(a.type && a.type===b.type), typeName:a.type||"",
-    sameYear: !!(a.year && b.year && String(a.year)===String(b.year)), yearVal:String(a.year||"") };
-  rel.score = tags.length*2 + authors.length*3 + (rel.collection?2:0) + (rel.container?1:0) + (rel.type?1:0) + (rel.sameYear?1:0);
-  rel.points = tags.length + authors.length + (rel.collection?1:0) + (rel.container?1:0) + (rel.type?1:0) + (rel.sameYear?1:0);
+  var ta = graphContentTerms(a), tb = graphContentTerms(b);
+  var terms = Object.keys(ta).filter(function(k){ return tb[k]; });
+  var rel = { a:a.id, b:b.id, tags:tags, terms:terms };
+  rel.termPoints = terms.length>=2 ? terms.length : 0;
+  rel.score = tags.length*3 + Math.min(rel.termPoints, 6);
+  rel.points = tags.length + rel.termPoints;
   return rel;
 }
 function graphCompute(items){
@@ -2365,11 +2391,7 @@ function graphShortTitle(it){
 function graphRelRows(rel){
   var rows=[];
   if(rel.tags.length) rows.push(["共同標籤", rel.tags.join("、")]);
-  if(rel.authors.length) rows.push(["共同作者", rel.authors.join("、")]);
-  if(rel.collection) rows.push(["同一資料夾", rel.collectionName]);
-  if(rel.container) rows.push(["同一出處", rel.containerName]);
-  if(rel.type) rows.push(["同一類型", rel.typeName]);
-  if(rel.sameYear) rows.push(["同一年份", rel.yearVal]);
+  if(rel.termPoints>0) rows.push(["題名／摘要共同詞彙", rel.terms.slice(0,8).join("、")]);
   return rows;
 }
 function graphAskAi(ids, question){
@@ -2382,20 +2404,17 @@ function graphAskAi(ids, question){
   sendChat(question);
 }
 function graphOverviewHtml(items, edges, degree){
-  var tagCount={}, authorCount={}, colCount={}, contCount={}, typeCount={}, years=[];
+  var tagCount={}, termCount={}, typeCount={}, years=[];
   items.forEach(function(it){
     (it.tags||[]).forEach(function(t){ tagCount[t]=(tagCount[t]||0)+1; });
-    graphAuthorsOf(it).forEach(function(a){ var k=a.toLowerCase(); authorCount[k]=authorCount[k]||{name:a,n:0}; authorCount[k].n++; });
-    if(it.collection) colCount[it.collection]=(colCount[it.collection]||0)+1;
-    if(it.container) contCount[it.container]=(contCount[it.container]||0)+1;
+    var tc = graphContentTerms(it);
+    Object.keys(tc).forEach(function(t){ termCount[t]=(termCount[t]||0)+1; });
     if(it.type) typeCount[it.type]=(typeCount[it.type]||0)+1;
     var y=parseInt(it.year,10); if(y) years.push(y);
   });
   var commonTags = Object.keys(tagCount).filter(function(t){ return tagCount[t]>=2; }).sort(function(a,b){ return tagCount[b]-tagCount[a]; });
   var uniqueTagTotal = Object.keys(tagCount).filter(function(t){ return tagCount[t]===1; }).length;
-  var commonAuthors = Object.keys(authorCount).filter(function(k){ return authorCount[k].n>=2; }).map(function(k){ return authorCount[k]; }).sort(function(a,b){ return b.n-a.n; });
-  var sharedCols = Object.keys(colCount).filter(function(c){ return colCount[c]>=2; });
-  var sharedConts = Object.keys(contCount).filter(function(c){ return contCount[c]>=2; });
+  var commonTerms = Object.keys(termCount).filter(function(t){ return termCount[t]>=2; }).sort(function(a,b){ return termCount[b]-termCount[a]; }).slice(0,12);
   var linked = items.filter(function(it){ return degree[it.id]>0; }).length;
   var isolated = items.filter(function(it){ return degree[it.id]===0; });
   var topEdges = edges.slice().sort(function(a,b){ return b.score-a.score; }).slice(0,6);
@@ -2403,12 +2422,10 @@ function graphOverviewHtml(items, edges, degree){
     + '<div class="g-stats"><span class="g-stat"><b>'+items.length+'</b>已選文獻</span><span class="g-stat"><b>'+edges.length+'</b>組關聯</span><span class="g-stat"><b>'+linked+'</b>篇有連線</span></div>'
     + '<div class="g-actions"><button class="btn small" id="btnGraphAi">💬 問 AI 分析呢批文獻嘅關係</button></div>'
     + '<h3>共通點</h3>';
-  var anyCommon = commonTags.length || commonAuthors.length || sharedCols.length || sharedConts.length;
+  var anyCommon = commonTags.length || commonTerms.length;
   if(commonTags.length) h += '<div class="g-list"><div class="row"><span class="k">共同標籤</span><span class="v"><span class="g-chips">'+commonTags.map(function(t){ return '<span class="g-chip"># '+esc(t)+'<span class="n">'+tagCount[t]+' 篇</span></span>'; }).join("")+'</span></span></div></div>';
-  if(commonAuthors.length) h += '<div class="g-list"><div class="row"><span class="k">共同作者</span><span class="v">'+commonAuthors.map(function(a){ return esc(a.name)+'（'+a.n+' 篇）'; }).join("、")+'</span></div></div>';
-  if(sharedCols.length) h += '<div class="g-list">'+sharedCols.map(function(c){ return '<div class="row"><span class="k">同一資料夾</span><span class="v"><span class="g-title">'+esc(c)+'</span> · <span>'+colCount[c]+' 篇</span></span></div>'; }).join("")+'</div>';
-  if(sharedConts.length) h += '<div class="g-list">'+sharedConts.map(function(c){ return '<div class="row"><span class="k">同一出處</span><span class="v"><span class="g-title">'+esc(c)+'</span> · <span>'+contCount[c]+' 篇</span></span></div>'; }).join("")+'</div>';
-  if(!anyCommon) h += '<p class="g-note">未見明顯共通點：選取的文獻之間未有共同標籤、作者、資料夾或出處。</p>';
+  if(commonTerms.length) h += '<div class="g-list"><div class="row"><span class="k">題名／摘要共同詞彙</span><span class="v"><span class="g-chips">'+commonTerms.map(function(t){ return '<span class="g-chip">'+esc(t)+'<span class="n">'+termCount[t]+' 篇</span></span>'; }).join("")+'</span></span></div></div>';
+  if(!anyCommon) h += '<p class="g-note">未見明顯共通點：選取的文獻之間未有共同標籤，題名／摘要亦未見重疊的主題詞彙。</p>';
   h += '<h3>差異</h3><div class="g-list">';
   if(years.length>=2){
     var mn=Math.min.apply(null,years), mx=Math.max.apply(null,years);
@@ -2447,7 +2464,7 @@ function graphNodePanelHtml(it, items, edges, degree){
       return '<button class="g-rel-row" data-gpair="'+e.a+'|'+e.b+'"><span class="t"><span class="g-title">'+esc(other.title||"（無題名）")+'</span><div class="why">'+esc(why)+'</div></span><span class="s" style="font-size:11.5px;font-weight:700;color:var(--text2);background:var(--chip);padding:2px 8px;white-space:nowrap">共同點 '+e.points+' 項</span></button>';
     }).join("");
   } else {
-    h += '<p class="g-note">呢篇同其他選取文獻未見共同標籤、作者、資料夾或出處。</p>';
+    h += '<p class="g-note">呢篇同其他選取文獻未見內容／主題關聯：未有共同標籤，題名／摘要亦未見重疊的主題詞彙。</p>';
   }
   h += '<h3>獨有標籤</h3>' + (uniqueTags.length? '<div class="g-chips">'+uniqueTags.map(function(t){ return '<span class="g-chip"># '+esc(t)+'</span>'; }).join("")+'</div><p class="g-note" style="margin-top:8px">以上標籤只有呢篇有，其他選取文獻冇，係呢篇較獨特之處。</p>' : '<p class="g-note">冇獨有標籤：呢篇的標籤都至少同另一篇選取文獻重疊。</p>');
   return h;
@@ -2498,7 +2515,7 @@ function renderGraph(){
     else { ui.graphPair=null; pairA=pairB=null; }
   }
   var scopes=[["filtered","目前列表"],["all","全部文獻"],["pick","自選文獻"]];
-  var html='<div class="graph-top"><div class="graph-top-row"><h1>文獻關係圖</h1><span class="sub">揀選文獻，以圖形睇佢哋之間有冇關聯：有共同標籤、共同作者、同一資料夾或同一出處嘅文獻會連線，線愈粗代表共同點愈多。</span></div>'
+  var html='<div class="graph-top"><div class="graph-top-row"><h1>文獻關係圖</h1><span class="sub">揀選文獻，以圖形睇佢哋之間有冇關聯：只有內容／主題相關先算有關聯，即有共同標籤（關鍵詞），或題名／摘要有重疊的主題詞彙；同一類型、同一年份、同一作者、同一出處或同一資料夾，一律唔當作關聯。線愈粗代表主題共通點愈多。</span></div>'
     + '<div class="scope-row"><span class="scope-label">選取範圍</span><span class="scope-seg" role="group" aria-label="選取範圍">'
     + scopes.map(function(s){ return '<button data-gscope="'+s[0]+'"'+(ui.graphScope===s[0]?' class="on"':"")+'>'+s[1]+'</button>'; }).join("")
     + '</span><span class="chat-ctx-info">已選取 '+items.length+' 篇文獻</span>'
@@ -2564,7 +2581,7 @@ function renderGraph(){
   else if(ui.graphFocus && itemById(ui.graphFocus)) side = graphNodePanelHtml(itemById(ui.graphFocus), items, edges, degree);
   else side = graphOverviewHtml(items, edges, degree);
   html+='<div class="graph-layout"><div class="graph-stage" id="graphStage">'+svg
-    + (edges.length? '<div class="graph-hintbar">按圓點睇單篇、按連線睇一對對比；拖動圓點可調整位置。</div>' : '<div class="graph-hintbar">選取的文獻之間未見共同標籤、作者、資料夾或出處，所以未有連線。可以為文獻加上標籤，或者揀其他文獻一齊睇。</div>')
+    + (edges.length? '<div class="graph-hintbar">按圓點睇單篇、按連線睇一對對比；拖動圓點可調整位置。</div>' : '<div class="graph-hintbar">選取的文獻之間未見內容／主題關聯（共同標籤，或題名／摘要重疊的主題詞彙），所以未有連線。可以為文獻加上標籤／關鍵詞，或者揀其他文獻一齊睇。</div>')
     + '</div><aside class="graph-side" id="graphSide">'+side+'</aside></div>';
   root.innerHTML=html;
   bindGraph(root, items, edges, degree);
@@ -2580,11 +2597,11 @@ function bindGraph(root, items, edges, degree){
   }); });
   var rl=document.getElementById("btnGraphRelayout"); if(rl) rl.addEventListener("click", function(){ graphCache.sig=""; render(); });
   var ai=document.getElementById("btnGraphAi"); if(ai) ai.addEventListener("click", function(){
-    graphAskAi(items.map(function(i){ return i.id; }), "呢批文獻之間有咩關聯、共通點同差異？請按共同主題、作者關係、資料夾／出處同研究取向分析，並指出邊幾篇最值得一齊讀。");
+    graphAskAi(items.map(function(i){ return i.id; }), "呢批文獻之間有咩內容／主題上嘅關聯、共通點同差異？請只按共同主題、題材與論點分析；同一類型、同一年份、同一作者、同一出處或同一資料夾本身唔算關聯，唔好當作有關聯嘅理由。並指出邊幾篇最值得一齊讀。");
   });
   var pai=document.getElementById("btnGraphPairAi"); if(pai && ui.graphPair) pai.addEventListener("click", function(){
     var pp=ui.graphPair.split("|");
-    graphAskAi(pp, "比較呢兩篇文獻嘅共通點同差異：主題、作者、觀點、方法同年份背景有咩相同同唔同？");
+    graphAskAi(pp, "比較呢兩篇文獻在內容／主題上嘅共通點同差異：主題、觀點、方法同年份背景有咩相同同唔同？同一類型本身唔算關聯，唔好以類型相同當作有關聯嘅理由。");
   });
   root.querySelectorAll("[data-gclear]").forEach(function(b){ b.addEventListener("click", function(){ ui.graphFocus=null; ui.graphPair=null; render(); }); });
   root.querySelectorAll("[data-gpair]").forEach(function(b){ b.addEventListener("click", function(){ ui.graphPair=b.getAttribute("data-gpair"); ui.graphFocus=null; render(); }); });
