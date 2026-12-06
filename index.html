@@ -113,7 +113,8 @@ a{color:inherit}
 .sb-foot-state{font-size:12px;font-weight:600;color:var(--text2);white-space:nowrap}
 .sb-foot-state::after{content:"點擊收起"}
 .sb-foot.collapsed .sb-foot-state::after{content:"點擊展開"}
-.sb-foot-chev{width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:var(--accent);color:var(--accent-text);font-size:16px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;transition:transform .2s ease}
+.sb-foot-chev{flex:0 0 auto;font-size:17px;font-weight:700;line-height:1;color:var(--text2);display:flex;align-items:center;justify-content:center;transition:transform .2s ease}
+.sb-foot-toggle:hover .sb-foot-chev{color:var(--text)}
 .sb-foot.collapsed .sb-foot-chev{transform:rotate(-90deg)}
 .sb-foot.collapsed .sb-foot-body{display:none}
 .sb-foot.collapsed{padding-bottom:2px}
