@@ -549,7 +549,7 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
       <p><strong>新增</strong>：在「智能識別」貼上連結、DOI 或 ISBN，系統會自動擷取書目資料（一般網頁讀取 citation／Open Graph 標籤；國立國會圖書館數位典藏經 NDL Search；DOI 經 Crossref，連不到時自動改用 OpenAlex／Semantic Scholar 後備來源，再連不到會經後備通道重試；ISBN 經 Google Books／Open Library），填入後請核對修正再儲存；亦可手動填寫，或以表格頂部及閱讀器的「上載 PDF」擷取 PDF 文字層。上載 PDF 時會自動辨識：讀取 PDF metadata 與頭幾頁文字尋找 DOI／ISBN，有 DOI 會自動查 Crossref／OpenAlex 填入書目資料，冇 DOI 則以 PDF 題名 metadata 與第一頁文字建議題名／作者，辨識結果會顯示訊息並以底色標示欄位，請核對修正後再儲存。書籍、檔案、報紙與網頁等沒有 DOI 的來源（例如國立國會圖書館數位典藏的館藏），直接貼上連結 URL，再填題名、作者／編者、出版社、年份與存取日期即可，DOI 留空無妨。<br>
       <strong>整理</strong>：左欄「資料夾」可按主題建立資料夾（例如日佔時期、教育、婦女），點資料夾即篩選該主題嘅文獻；每篇文獻卡片下方有資料夾下拉可即時搬移，編輯文獻時亦可揀資料夾，新建文獻會自動預選正檢視嘅資料夾。另有標籤、置頂、星標、閱讀進度。<br>
       <strong>搜尋</strong>：頂部搜尋欄涵蓋題名、作者、標籤與筆記；閱讀器內可搜尋全文並跳至結果。<br>
-      <strong>閱讀</strong>：閱讀器全版面全高顯示，閱讀欄佔主要寬度，右側筆記欄可拖拉分隔線調整寬度，左欄亦可按 ☰ 收起。有上載 PDF 原稿的文獻，閱讀器會以 pdf.js 直接顯示原稿（原始版面、字體、圖片與分頁），附頁碼跳轉、縮放與原稿內關鍵字搜尋；pdf.js 載入失敗時會改用瀏覽器內置 PDF 檢視器顯示原稿。在原稿或文字版選取文字即可新增標記筆記：選取文字與輸入框會直接出現在右側筆記欄，輸入後按「儲存筆記」即可，毋須彈窗。新增時會一併記低選取位置（PDF 記頁碼與範圍，文字版記位置），之後在筆記按「↗ 跳至原文」或直接撳筆記上嘅引文，即可跳返去原文嗰段並以黃色閃爍標示；舊筆記未存位置嘅，會以引文文字自動搜尋返原文位置。未上載原稿的文獻以擷取文字版顯示。標註：PDF 工具列有「✏️ 筆」（喺原稿上自由繪畫）同「底線」（開啟後選取文字自動加底線）工具，顏色可自選；文字版選取文字後，浮動列亦有底線顏色掣。所有標註會存入文獻，喺右欄「標註」清單可改色、跳去該頁或刪除。<br>
+      <strong>閱讀</strong>：閱讀器全版面全高顯示，閱讀欄佔主要寬度，右側筆記欄可拖拉分隔線調整寬度，左欄亦可按 ☰ 收起。有上載 PDF 原稿的文獻，閱讀器會以 pdf.js 直接顯示原稿（原始版面、字體、圖片與分頁），附頁碼跳轉、縮放與原稿內關鍵字搜尋；pdf.js 載入失敗時會改用瀏覽器內置 PDF 檢視器顯示原稿。在原稿或文字版選取文字即可新增標記筆記：選取文字與輸入框會直接出現在右側筆記欄，輸入後按「儲存筆記」即可，毋須彈窗。新增時會一併記低選取位置（PDF 記頁碼與範圍，文字版記位置），之後在筆記按「↗ 跳至原文」或直接撳筆記上嘅引文，即可跳返去原文嗰段並以黃色閃爍標示；舊筆記未存位置嘅，會以引文文字自動搜尋返原文位置。未上載原稿的文獻以擷取文字版顯示。標註：PDF 工具列有「✏️ 筆」（喺原稿上自由繪畫）同「底線」（開啟後選取文字自動加底線）工具，顏色可自選；文字版選取文字後，浮動列亦有底線顏色掣。加完底線後，右欄會即刻顯示筆記輸入框（連同嗰段引文），可直接為嗰段文字寫筆記再按「儲存筆記」；之後想補寫，喺右欄「標註」清單每項按「＋ 筆記」亦可隨時加。所有標註會存入文獻，喺清單可改色、跳去該頁或刪除。加錯咗唔使逐個刪：按工具列「↩ 復原」掣或 Ctrl/⌘+Z，可逐步撤銷最近新增嘅標註或筆記（每次只撤銷一步）。<br>
       <strong>核查</strong>：有 DOI 的文獻可向 Crossref 檢查撤稿狀態與被引用次數。<br>
       <strong>AI 翻譯</strong>：左欄「AI 翻譯設定」貼上你自己的 Gemini 或 OpenAI API 金鑰（只存本機瀏覽器，不入備份），之後在閱讀器選取文字可即時翻譯，或按「翻譯全文」整篇翻譯，原文與譯文並排顯示，可存為筆記。<br>
       <strong>AI 摘要</strong>：閱讀器按「AI 摘要」可用同一金鑰摘要全文，或選取文字後摘要選取部分；摘要以繁體中文列出重點與一段短摘要，顯示於右欄，可複製或存為筆記。未設定金鑰時會先提示設定。<br>
@@ -917,6 +917,7 @@ function notesPanelHtml(it){
         + '<span style="color:var(--text3);font-size:12px"> '+(a.page? ("· 第 "+a.page+" 頁") : "· 文字版")+'</span>'
         + (a.quote? '<blockquote>'+esc(a.quote)+'</blockquote>' : "")
         + '<div class="anno-edit"><label>顏色 <select data-annocolor="'+a.id+'">'+ANNO_COLORS.map(function(c){ return '<option value="'+c.v+'"'+(a.color===c.v?" selected":"")+'>'+c.n+'</option>'; }).join("")+'</select></label>'
+        + '<button class="mini-btn" data-annonote="'+a.id+'" title="為呢個標註寫筆記">＋ 筆記</button>'
         + (a.page? '<button class="mini-btn" data-annojump="'+a.id+'">前往該頁</button>' : "")
         + '<span style="color:var(--text3);font-size:11.5px;margin-left:auto">'+new Date(a.createdAt).toLocaleDateString("zh-HK")+'</span></div></div>';
       }).join("") : '<p style="color:var(--text3);font-size:13px;padding:4px">尚無標註。PDF 原稿可用工具列嘅「✏️ 筆」繪畫，或開「底線」後選取文字加底線；文字版選取文字後，浮動列亦有底線顏色掣。</p>')
@@ -941,9 +942,10 @@ function bindNotesPanel(it){
   panel.querySelectorAll("[data-annodel]").forEach(function(b){ b.addEventListener("click", function(){ it.annotations=(it.annotations||[]).filter(function(a){return a.id!==b.getAttribute("data-annodel");}); it.updatedAt=Date.now(); save(); refreshNotesPanel(it); redrawAnnotations(it); toast("已刪除標註。"); }); });
   panel.querySelectorAll("[data-annocolor]").forEach(function(sel){ sel.addEventListener("change", function(){ var a=(it.annotations||[]).filter(function(x){return x.id===sel.getAttribute("data-annocolor");})[0]; if(a){ a.color=sel.value; it.updatedAt=Date.now(); save(); refreshNotesPanel(it); redrawAnnotations(it); } }); });
   panel.querySelectorAll("[data-annojump]").forEach(function(b){ b.addEventListener("click", function(){ var a=(it.annotations||[]).filter(function(x){return x.id===b.getAttribute("data-annojump");})[0]; if(a && a.page && pdfView && pdfView.itemId===it.id){ scrollPdfToPage(pdfView, a.page); renderPdfPage(pdfView, a.page); } }); });
+  panel.querySelectorAll("[data-annonote]").forEach(function(b){ b.addEventListener("click", function(){ var a=(it.annotations||[]).filter(function(x){return x.id===b.getAttribute("data-annonote");})[0]; if(a) openNoteComposer(a.quote||"", { page:a.page||0, rects:a.rects||null }); }); });
   var bc=document.getElementById("btnCopySummary"); if(bc) bc.addEventListener("click", function(){ copyText(summaryState.text, "摘要已複製。"); });
   var bs=document.getElementById("btnSaveSummary"); if(bs) bs.addEventListener("click", function(){
-    it.notes=it.notes||[]; it.notes.unshift({ id:uid(), quote:"", text:"【AI 摘要】\n"+summaryState.text, createdAt:Date.now() });
+    it.notes=it.notes||[]; var sumNote={ id:uid(), quote:"", text:"【AI 摘要】\n"+summaryState.text, createdAt:Date.now() }; it.notes.unshift(sumNote); pushUndo("note", it.id, sumNote.id, "AI 摘要筆記");
     it.updatedAt=Date.now(); save(); refreshNotesPanel(it); toast("摘要已存為筆記。");
   });
   var bx=document.getElementById("btnClearSummary"); if(bx) bx.addEventListener("click", function(){ summaryState={ itemId:null, text:"", loading:false }; refreshNotesPanel(it); });
@@ -963,6 +965,7 @@ function bindNotesPanel(it){
       if(typeof ui.noteDraft.offset==="number" && ui.noteDraft.offset>=0) newNote.offset=ui.noteDraft.offset;
     }
     it.notes=it.notes||[]; it.notes.unshift(newNote);
+    pushUndo("note", it.id, newNote.id, "筆記");
     it.updatedAt=Date.now(); save();
     ui.noteDraft=null; ui.pendingQuote=""; ui.pendingPage=0; ui.pendingRects=null; ui.pendingOffset=-1;
     refreshNotesPanel(it); toast("筆記已儲存。");
@@ -1129,6 +1132,7 @@ function renderReader(){
    +   '<button class="btn small" id="btnCheck2">查撤稿</button>'
    +   '<button class="btn small" id="btnTransFull">譯 翻譯全文</button>'
    +   '<button class="btn small" id="btnSummary">摘 AI 摘要</button>'
+   +   '<button class="btn small" id="btnUndo" title="復原上一步新增嘅標註或筆記（Ctrl/⌘+Z）">↩ 復原</button>'
    +   '<button class="btn small" id="btnTransSettings">AI 設定</button>'
    +   '<button class="btn small" id="btnPdfReader">'+(pdfMode?"⭱ 更換 PDF":"⭱ 上載 PDF")+'</button>'
    +   '<input type="file" id="pdfFileReader" accept=".pdf,application/pdf" hidden>'
@@ -1152,6 +1156,7 @@ function renderReader(){
           + '<button class="btn small" id="annoPen" title="畫筆：喺原稿頁面自由繪畫">✏️ 筆</button>'
           + '<button class="btn small" id="annoUnder" title="底線工具：開啟後選取文字即自動加底線">底線</button>'
           + '<span class="anno-colors" title="標註顏色">'+ANNO_COLORS.map(function(c){ return '<button class="anno-dot" data-color="'+c.v+'" style="background:'+c.v+'" title="'+c.n+'色"></button>'; }).join("")+'</span>'
+          + '<button class="btn small" id="btnUndoPdf" title="復原上一步新增嘅標註或筆記（Ctrl/⌘+Z）">↩ 復原</button>'
           + '<span class="pdf-status" id="pdfStatus2">正在載入 PDF 原稿…</span>'
           + '</div><div class="pdf-scroll" id="pdfScroll"><div id="pdfPages"></div></div></div>'
         : '<div class="reader-body" id="readerBody">'
@@ -1169,6 +1174,9 @@ function renderReader(){
   }
   document.getElementById("btnTopHide").addEventListener("click", function(){ setReaderTopHidden(true); });
   document.getElementById("btnTopShow").addEventListener("click", function(){ setReaderTopHidden(false); });
+  var btnU=document.getElementById("btnUndo"); if(btnU) btnU.addEventListener("click", undoLast);
+  var btnUP=document.getElementById("btnUndoPdf"); if(btnUP) btnUP.addEventListener("click", undoLast);
+  syncUndoBtns();
   document.getElementById("btnCite2").addEventListener("click", function(){ openCite(it.id); });
   document.getElementById("btnFnFull").addEventListener("click", function(){ copyText(chicagoFootnote(it).full, "首次註腳已複製，可直接貼入論文再補頁碼。"); });
   document.getElementById("btnFnShort").addEventListener("click", function(){ copyText(chicagoFootnote(it).short, "後續註腳（簡式）已複製。"); });
@@ -1630,6 +1638,54 @@ function renderPdfPage(view, n){
     });
   }).catch(function(){ view.rendering[n]=false; });
 }
+/* ================= 復原（Undo） =================
+   記錄今個工作階段內新增嘅標註（筆跡／底線）同筆記；工具列「↩ 復原」
+   掣或 Ctrl/⌘+Z 每次只撤銷最近一步，唔會一次清走全部。 */
+var undoStack=[];
+function pushUndo(kind, itemId, id, label){
+  undoStack.push({kind:kind, itemId:itemId, id:id, label:label||""});
+  if(undoStack.length>60) undoStack.shift();
+  syncUndoBtns();
+}
+function syncUndoBtns(){
+  var dis=!undoStack.length;
+  ["btnUndo","btnUndoPdf"].forEach(function(bid){ var b=document.getElementById(bid); if(b) b.disabled=dis; });
+}
+function undoLast(){
+  while(undoStack.length){
+    var u=undoStack.pop();
+    var it=itemById(u.itemId); if(!it) continue;
+    if(u.kind==="anno"){
+      var before=(it.annotations||[]).length;
+      it.annotations=(it.annotations||[]).filter(function(a){ return a.id!==u.id; });
+      if(it.annotations.length===before) continue;
+      it.updatedAt=Date.now(); save();
+      if(ui.readerId===it.id){ refreshNotesPanel(it); redrawAnnotations(it); }
+      toast("已復原：刪除咗剛新增嘅"+(u.label||"標註")+"。");
+    } else {
+      var nb=(it.notes||[]).length;
+      it.notes=(it.notes||[]).filter(function(n){ return n.id!==u.id; });
+      if(it.notes.length===nb) continue;
+      it.updatedAt=Date.now(); save();
+      if(ui.readerId===it.id) refreshNotesPanel(it); else render();
+      toast("已復原：刪除咗剛新增嘅"+(u.label||"筆記")+"。");
+    }
+    syncUndoBtns();
+    return;
+  }
+  syncUndoBtns();
+  toast("冇可以復原嘅操作。");
+}
+document.addEventListener("keydown", function(e){
+  if(!(e.ctrlKey||e.metaKey) || e.shiftKey || e.altKey) return;
+  if(e.key!=="z" && e.key!=="Z") return;
+  var t=e.target;
+  if(t && (t.tagName==="INPUT" || t.tagName==="TEXTAREA" || t.tagName==="SELECT" || t.isContentEditable)) return;
+  if(!ui.readerId) return;
+  e.preventDefault();
+  undoLast();
+});
+
 /* ================= 標註（畫筆／底線） =================
    標註存入 it.annotations，跟文獻一齊保存（localStorage／JSON 備份）。
    PDF：筆跡以正規化座標（0–1）存 points，底線存選取範圍嘅 rects，
@@ -1703,7 +1759,9 @@ function bindPenCanvas(cv, view, n){
       var it=itemById(view.itemId);
       if(it){
         it.annotations=it.annotations||[];
-        it.annotations.push({id:uid(), type:"pen", page:n, color:ui.annoColor||"#e03131", points:pts, createdAt:Date.now()});
+        var penAnno={id:uid(), type:"pen", page:n, color:ui.annoColor||"#e03131", points:pts, createdAt:Date.now()};
+        it.annotations.push(penAnno);
+        pushUndo("anno", it.id, penAnno.id, "筆跡標註");
         it.updatedAt=Date.now(); save(); refreshNotesPanel(it);
       }
     }
@@ -1913,10 +1971,13 @@ function bindPdfSelection(view){
             var itA=itemById(view.itemId);
             if(itA){
               itA.annotations=itA.annotations||[];
-              itA.annotations.push({id:uid(), type:"underline", page:pageNo, color:ui.annoColor||"#e03131", rects:rects, quote:txt.slice(0,400), createdAt:Date.now()});
+              var ulAnno={id:uid(), type:"underline", page:pageNo, color:ui.annoColor||"#e03131", rects:rects, quote:txt.slice(0,400), createdAt:Date.now()};
+              itA.annotations.push(ulAnno);
+              pushUndo("anno", itA.id, ulAnno.id, "底線標註");
               itA.updatedAt=Date.now(); save();
-              drawPageAnnotations(view, pageNo); refreshNotesPanel(itA);
-              toast("已加底線標註（第 "+pageNo+" 頁）。");
+              drawPageAnnotations(view, pageNo);
+              openNoteComposer(txt.slice(0,4000), { page:pageNo, rects:rects });
+              toast("已加底線（第 "+pageNo+" 頁），而家可以喺右欄直接輸入筆記。");
             }
           }
         }
@@ -3313,10 +3374,14 @@ document.querySelectorAll(".sel-ul-dot").forEach(function(b){ b.addEventListener
   if(!q) return;
   if(!document.getElementById("readerBody")){ toast("PDF 原稿請用上方工具列嘅「底線」工具：開啟後選取文字即自動加底線。"); return; }
   var it=itemById(ui.readerId); if(!it) return;
+  var off=ui.pendingOffset;
   it.annotations=it.annotations||[];
-  it.annotations.push({id:uid(), type:"underline", page:0, color:color, quote:q.slice(0,400), createdAt:Date.now()});
-  it.updatedAt=Date.now(); save(); rebuildTextBody(); refreshNotesPanel(it);
-  toast("已加底線標註。");
+  var tAnno={id:uid(), type:"underline", page:0, color:color, quote:q.slice(0,400), createdAt:Date.now()};
+  it.annotations.push(tAnno);
+  pushUndo("anno", it.id, tAnno.id, "底線標註");
+  it.updatedAt=Date.now(); save(); rebuildTextBody();
+  openNoteComposer(q.slice(0,4000), { offset:off });
+  toast("已加底線，而家可以喺右欄直接輸入筆記。");
 }); });
 document.getElementById("btnCopyTrans").addEventListener("click", function(){
   if(!transState.pairs.length){ toast("尚無譯文可複製。"); return; }
@@ -3327,7 +3392,8 @@ document.getElementById("btnSaveTransNote").addEventListener("click", function()
   if(!it){ toast("請先開啟一篇文獻再儲存譯文。"); return; }
   if(!transState.pairs.length){ toast("尚無譯文可儲存。"); return; }
   it.notes=it.notes||[];
-  it.notes.unshift({ id:uid(), quote:transState.pairs[0].orig.slice(0,600), text:"【AI 譯文 → "+(ai.lang||"繁體中文")+"】\n"+transState.pairs.map(function(p){ return p.trans; }).join("\n\n"), createdAt:Date.now() });
+  var trNote={ id:uid(), quote:transState.pairs[0].orig.slice(0,600), text:"【AI 譯文 → "+(ai.lang||"繁體中文")+"】\n"+transState.pairs.map(function(p){ return p.trans; }).join("\n\n"), createdAt:Date.now() };
+  it.notes.unshift(trNote); pushUndo("note", it.id, trNote.id, "譯文筆記");
   it.updatedAt=Date.now(); save(); closeOverlay("transOverlay");
   if(ui.readerId===it.id) renderReader();
   toast("譯文已存為筆記。");
