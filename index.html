@@ -106,8 +106,8 @@ a{color:inherit}
 .readme-body details ul{margin:0;padding:0 14px 12px 38px}
 .sb-foot{border-top:1px solid var(--border);padding:10px 8px}
 .sb-foot .nav-item{font-size:13.5px;color:var(--text2)}
-.sb-foot-toggle{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;font-size:14.5px;font-weight:700;color:var(--text);min-height:50px;text-align:left;border:1.5px solid var(--border2);background:var(--bg);border-radius:var(--radius)}
-.sb-foot-toggle:hover{border-color:var(--text);background:var(--chip)}
+.sb-foot-toggle{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;font-size:14.5px;font-weight:700;color:var(--text);min-height:50px;text-align:left;border-radius:var(--radius)}
+.sb-foot-toggle:hover{background:var(--sidebar-hover)}
 .sb-foot-toggle:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 .sb-foot-toggle .sb-foot-label{flex:1}
 .sb-foot-state{font-size:12px;font-weight:600;color:var(--text2);white-space:nowrap}
@@ -1443,7 +1443,6 @@ function notesPanelHtml(it){
       + (canNoteJump ? '<button class="note-jump-btn" data-notejump="'+n.id+'" title="跳返去原文選取位置">↗ 跳至原文</button>'
         : (a&&a.page ? '<button class="note-jump-btn" data-annojump="'+a.id+'" title="前往標註所在頁">前往該頁</button>' : ""))
       + (n ? '<button class="mini-btn" data-editnote="'+n.id+'" title="修改呢則筆記內容">✎ 編輯</button>' : "")
-      + (n&&n.quote ? '<span class="note-page-tag" title="呢則筆記嘅引文已喺原文標亮">原文已標亮</span>' : "")
       + (a ? '<span class="anno-edit" style="margin-top:0"><label>顏色 <select data-annocolor="'+a.id+'">'+ANNO_COLORS.map(function(c){ return '<option value="'+c.v+'"'+(a.color===c.v?" selected":"")+'>'+c.n+'</option>'; }).join("")+'</select></label></span>' : "")
       + (a&&!n ? '<button class="mini-btn" data-annonote="'+a.id+'" title="為呢個標註寫筆記">＋ 筆記</button>' : "")
       + (!a&&page ? '<span class="note-page-tag">第 '+page+' 頁</span>' : "")
