@@ -558,9 +558,10 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
 }
 
 /* ---------- 語言切換（繁中 / English） ---------- */
-.lang-row{display:flex;align-items:center;gap:8px;padding:10px 16px 2px}
+.lang-top{display:inline-flex;align-items:center;gap:7px}
 .lang-label{font-size:12px;color:var(--text3);letter-spacing:.04em}
-.lang-seg{display:inline-flex;border:1px solid var(--border2);margin-left:auto}
+.lang-seg{display:inline-flex;border:1px solid var(--border2)}
+@media (max-width:720px){ .lang-top .lang-label{display:none} }
 .lang-seg button{padding:4px 12px;font-size:12.5px;min-height:30px;color:var(--text2);background:transparent}
 .lang-seg button.on{background:var(--accent);color:var(--accent-text);font-weight:700}
 html[lang="en"] .sb-foot-state::after{content:"Click to collapse"}
@@ -581,6 +582,13 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
 .depth-seg{display:inline-flex;border:1px solid var(--border2)}
 .depth-seg button{padding:5px 12px;font-size:13px;min-height:32px;color:var(--text2);background:transparent}
 .depth-seg button.on{background:var(--accent);color:var(--accent-text);font-weight:700}
+
+/* ---------- 自動生成關鍵詞 ---------- */
+.kw-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.kw-gen-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.kw-gen-row .hint{margin:0;flex:1;min-width:200px}
+.detail-kw{margin-top:16px}
+.detail-kw .kw-head{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--text3)}
 </style>
 </head>
 <body>
@@ -593,7 +601,6 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
       <div class="brand">PaperEase<small>研究文獻庫</small></div>
       <button class="sb-close" id="sbClose" aria-label="關閉選單">✕</button>
     </div>
-    <div class="lang-row"><span class="lang-label">介面語言</span><span class="lang-seg" role="group" aria-label="介面語言 Interface language"><button id="langZh" class="on">繁中</button><button id="langEn">EN</button></span></div>
     <nav class="sb-nav" id="sbNav">
       <button class="nav-item" data-view="all"><span class="ic">▦</span>全部文獻<span class="cnt" id="cntAll"></span></button>
       <button class="nav-item" data-view="pinned"><span class="ic">📌</span>置頂<span class="cnt" id="cntPin"></span></button>
@@ -637,6 +644,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
       <span class="mobile-brand">PaperEase</span>
       <div class="searchbox"><span class="mag">⌕</span><input id="globalSearch" placeholder="搜尋題名、作者、標籤、筆記…" autocomplete="off"><kbd>Enter</kbd></div>
       <div class="top-actions">
+        <span class="lang-top"><span class="lang-label">介面語言</span><span class="lang-seg" role="group" aria-label="介面語言 Interface language"><button id="langZh" class="on">繁中</button><button id="langEn">EN</button></span></span>
         <button class="btn" id="btnSelectMode">選取匯出</button>
         <button class="btn primary" id="btnAddTop2">＋ 新增文獻</button>
       </div>
@@ -702,7 +710,13 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
         <div class="field"><label>存取日期</label><input id="fAccessed" type="date"></div>
       </div>
       <div class="hint" style="margin:-6px 0 13px">書籍、檔案、報紙與網頁通常沒有 DOI，留空即可：貼上連結（例如國立國會圖書館數位典藏、檔案館線上目錄）再填題名、作者／編者、出版社與年份即可入庫；網上來源建議填存取日期。</div>
-      <div class="field"><label>標籤（以逗號分隔）</label><input id="fTags" placeholder="城市史, 口述歷史, 待精讀"><div class="hint">以逗號分隔，例如：城市史, 口述歷史, 待精讀</div></div>
+      <div class="field"><label>標籤／關鍵詞（以逗號分隔）</label><input id="fTags" placeholder="城市史, 口述歷史, 待精讀"><div class="hint">以逗號分隔，例如：城市史, 口述歷史, 待精讀</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:7px">
+          <button class="btn small" id="btnGenKeywords" type="button">✦ 自動生成關鍵詞</button>
+          <span class="hint" style="margin:0;flex:1;min-width:220px">一按自動生成：原文（摘要／全文）本身有「Keywords／關鍵詞」欄會優先照抄嗰啲詞；冇嘅話，有 AI 金鑰會用你的 AI 根據題名、摘要同全文生成；未設定金鑰就用本機詞頻即時抽取（唔使金鑰、唔傳送任何內容）。生成嘅詞會加埋入現有標籤，唔會覆蓋，請核對、刪走唔啱嘅再儲存。</span>
+        </div>
+        <div class="status-line" id="keywordStatus"></div>
+      </div>
       <div class="field">
         <label>摘要</label>
         <textarea id="fAbstract" rows="4" placeholder="可手動填寫，或按下方「生成摘要」自動取得／生成"></textarea>
@@ -823,7 +837,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
         <li>核對欄位後按「儲存」。</li>
         <li>在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。</li>
         <li>定期以左欄「匯出備份（JSON）」備份資料。</li>
-        <li>左欄頂部可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。</li>
+        <li>右上角可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。</li>
       </ol>
       <details>
         <summary>新增與整理</summary>
@@ -833,6 +847,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
           <li>無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。</li>
           <li>上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者。</li>
           <li>以左欄「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。</li>
+          <li>關鍵詞可以自動生成：喺新增／編輯表單嘅「標籤／關鍵詞」欄下方，或者「全部文獻」詳情欄嘅「關鍵詞／標籤」部分，按「✦ 自動生成關鍵詞」。原文（摘要／全文）本身有「Keywords／關鍵詞」欄會優先照抄嗰啲詞；冇嘅話，有 AI 金鑰會用你的 AI 根據題名、摘要同全文生成，未設定金鑰就用本機詞頻即時抽取（唔使金鑰、唔傳送任何內容）。生成嘅詞只會加埋入現有標籤，唔會覆蓋：表單入面要核對後先按「儲存文獻」，詳情欄入面會即時儲存。</li>
           <li>頂部搜尋欄可搜尋題名、作者、標籤與筆記內容。</li>
           <li>文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。</li>
           <li>「全部文獻」頁右邊設有「論文詳情」欄：按任何一篇文獻的卡片或「詳情」掣，詳情欄即顯示該篇的詳情與操作（開始閱讀（有原稿會直接在閱讀器顯示原 PDF）、未有原稿時自動抓取 PDF、複製引用、星標、作者／年份／出處／連結／加入日期／翻譯／筆記與劃線數量／摘要），並可直接喺詳情欄寫同改筆記。按詳情欄右上角「✕」可收起詳情欄，文獻列表即佔滿全闊；收起後按列表上方「顯示論文詳情」，或再按任何一篇文獻，即可重新顯示。</li>
@@ -859,6 +874,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
           <li>「AI 摘要」可摘要全文或選取部分，結果顯示於右欄，可複製或存為筆記。</li>
           <li>左欄「AI 對話」：揀提問範圍（目前列表／全部文獻／自選文獻／單篇），輸入問題後，AI 會根據所選文獻的題名、摘要、筆記與全文節錄回答，並以 [1]、[2] 標示引用來源；亦可用頁面上的快捷問題（總結重點、共通點與分歧、分類整理、研究缺口、文獻回顧大綱）。在「全部文獻」詳情欄按「問 AI（以此篇提問）」或在閱讀器按「問 AI」，會直接以該篇為範圍開啟對話。範圍只有單篇時，回答下方可按「存為呢篇嘅筆記」保存。對話紀錄保存於本瀏覽器（唔會寫入備份），可隨時開新對話，舊對話喺「對話紀錄」開返；頁面可揀「回答長度」（簡短／標準／詳細）控制 token 用量。提問時所選文獻內容會傳送給你自選的 AI 服務商，費用按你的帳戶計算。</li>
           <li>新增／編輯表單的「生成摘要」會先查閱公開摘要，查不到才以 AI 依全文生成，填入欄位供核對。</li>
+          <li>「自動生成關鍵詞」如用 AI 生成，用量會計入「AI 使用額度」（功能名「關鍵詞」）；用原文關鍵詞欄或本機詞頻就完全唔使用 AI 額度。</li>
         </ul>
       </details>
       <details>
@@ -1113,7 +1129,7 @@ var EN = {
 "核對欄位後按「儲存」。":"Check the fields, then click “Save”.",
 "在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。":"Click “Read” on a source card to open the reader; select text to write notes and add underlines.",
 "定期以左欄「匯出備份（JSON）」備份資料。":"Back up regularly with “Export Backup (JSON)” in the sidebar.",
-"左欄頂部可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。":"Use the switch at the top of the sidebar to change the interface language (Traditional Chinese / English). In English, the All Sources page is set in Times New Roman.",
+"右上角可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。":"Use the switch at the top of the sidebar to change the interface language (Traditional Chinese / English). In English, the All Sources page is set in Times New Roman.",
 "左欄「AI 使用額度」會顯示本機統計（本月／總呼叫次數同 tokens 用量），並連去服務商官方用量頁對數，唔怕無知無覺用曬額度。":"“AI Usage” in the sidebar shows this browser's own statistics (calls this month / in total, and token usage) and links to your provider's official usage page, so your quota never runs out unnoticed.",
 "OpenAI 用量頁 ↗":"OpenAI Usage ↗"
 };
@@ -1249,7 +1265,13 @@ Object.assign(EN, {
 "無法識別：請貼上完整連結（https://…）、DOI 或 ISBN。":"Could not recognise the input: paste a full link (https://…), a DOI or an ISBN.",
 "PDF 擷取失敗，請改為貼上文字。":"PDF extraction failed. Paste the text instead."
 });
-var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. All data is stored only in this browser.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. Back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top of the sidebar; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library).\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- The All Sources page has a details panel on the right; the Paper List page is a table (title, author, year, source, status, progress).\n- Organise with folders, tags, pins, stars and reading progress.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are kept in this browser under Chat History (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export & Backup\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk.\n- Export to NotebookLM as a merged text file. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n\n## Limitations\n\n- No server or accounts: data lives only in this browser. Clearing browser data loses it — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
+Object.assign(EN, {
+"標籤／關鍵詞（以逗號分隔）":"Tags / Keywords (Comma-Separated)","✦ 自動生成關鍵詞":"✦ Auto-Generate Keywords","關鍵詞／標籤":"Keywords / Tags","尚未有關鍵詞。":"No keywords yet.","正在生成…":"Generating…",
+"一按自動生成：原文（摘要／全文）本身有「Keywords／關鍵詞」欄會優先照抄嗰啲詞；冇嘅話，有 AI 金鑰會用你的 AI 根據題名、摘要同全文生成；未設定金鑰就用本機詞頻即時抽取（唔使金鑰、唔傳送任何內容）。生成嘅詞會加埋入現有標籤，唔會覆蓋，請核對、刪走唔啱嘅再儲存。":"One click generates them: if the source itself has a “Keywords” list (in the abstract / full text), those words are used first; otherwise, with an AI key, your AI generates them from the title, abstract and full text; with no key, local word-frequency extraction runs instantly in this browser (no key needed, nothing is sent anywhere). Generated words are added to your existing tags, never overwriting them — check them, delete any that don't fit, then save.",
+"原文有「關鍵詞」欄優先採用；否則有 AI 金鑰用 AI，冇金鑰用本機詞頻。":"The source's own keyword list is used first; otherwise your AI (with a key) or local word-frequency extraction.",
+"關鍵詞":"Keywords"
+});
+var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. All data is stored only in this browser.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. Back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library).\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- The All Sources page has a details panel on the right; the Paper List page is a table (title, author, year, source, status, progress).\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are kept in this browser under Chat History (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export & Backup\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk.\n- Export to NotebookLM as a merged text file. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n\n## Limitations\n\n- No server or accounts: data lives only in this browser. Clearing browser data loses it — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
 function trNorm(s){ return String(s==null?"":s).replace(/\s+/g," ").trim(); }
 function trStr(s){
   if(uiLang!=="en" || s==null) return s;
@@ -1605,6 +1627,9 @@ function libraryDetailsHtml(it){
     + '<dt>添加</dt><dd>'+fmtAddedDate(it.createdAt)+' · 上次打開 '+fmtLastRead(it.lastReadAt)+'</dd>'
     + '<dt>翻譯</dt><dd><div class="detail-trans"><strong>'+esc(ti.label)+'</strong> · '+esc(ti.detail)+'<div style="margin-top:7px"><button class="btn small" id="btnLibTrans">在閱讀器翻譯</button></div></div></dd>'
     + '</dl>'
+    + '<div class="detail-kw"><div class="kw-head">關鍵詞／標籤</div>'
+    + ((it.tags&&it.tags.length)?'<div class="kw-tags">'+it.tags.map(function(t){return '<span class="mini-tag"># '+esc(t)+'</span>';}).join("")+'</div>':'<div style="font-size:13px;color:var(--text3);margin-top:4px">尚未有關鍵詞。</div>')
+    + '<div class="kw-gen-row"><button class="btn small" id="btnLibKeywords" type="button">✦ 自動生成關鍵詞</button><span class="hint">原文有「關鍵詞」欄優先採用；否則有 AI 金鑰用 AI，冇金鑰用本機詞頻。</span></div><div class="status-line" id="libKwStatus"></div></div>'
     + '<div class="progress-edit" style="margin-top:14px"><span>閱讀進度</span><input type="range" id="libProgRange" min="0" max="100" step="1" value="'+(it.progress||0)+'"><strong id="libProgVal">'+(it.progress||0)+'%</strong><span>· '+esc(statusOf(it))+'</span></div>'
     + '<div class="detail-counts">'+nN+' 則筆記 · '+aN+' 處劃線</div>'
     + '<div style="font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--text3);margin-top:16px">摘要</div>'
@@ -1653,6 +1678,7 @@ function bindLibraryDetails(root, it){
   var be=q("#btnLibEdit"); if(be) be.addEventListener("click", function(){ openEdit(it.id); });
   var bk=q("#btnLibCheck"); if(bk) bk.addEventListener("click", function(){ checkRetraction(it.id, true); });
   var bch=q("#btnLibChat"); if(bch) bch.addEventListener("click", function(){ openChatWithItem(it.id); });
+  var bkw=q("#btnLibKeywords"); if(bkw) bkw.addEventListener("click", function(){ generateKeywordsForItem(it, bkw); });
   var bs=q("#btnLibStar"); if(bs) bs.addEventListener("click", function(){ it.starred=!it.starred; it.updatedAt=Date.now(); save(); render(); });
   var bh=q("#btnLibHide"); if(bh) bh.addEventListener("click", function(){ ui.libDetailsHidden=true; render(); });
   var bt=q("#btnLibTrans"); if(bt) bt.addEventListener("click", function(){ openReader(it.id); toast("已打開閱讀器，請按上方「翻譯全文」或選取文字翻譯；譯文會自動存入筆記欄。"); });
@@ -4375,6 +4401,218 @@ function generateAbstractForForm(){
     aiFallback("");
   }
 }
+/* ================= 自動生成關鍵詞／標籤 =================
+   三層做法，唔使逐個手打：
+   1) 原文本身有「Keywords:／關鍵詞：」欄（常見於摘要頁／全文開頭）→ 照抄作者
+      自己寫嗰啲詞，最準，而且完全唔使 AI、唔使網絡。
+   2) 有 AI 金鑰 → 用用戶自己的金鑰，根據題名／摘要／全文節錄生成 5–8 個
+      具體關鍵詞（用量會計入「AI 使用額度」，功能名「關鍵詞」）。
+   3) 冇金鑰或 AI 失敗 → 本機詞頻抽取：英文計詞頻（題名加權），中文抽
+      重複出現嘅 2–4 字詞組（題名片段優先），即時喺瀏覽器完成，唔傳送
+      任何內容出去。結果只會「加埋」入現有標籤，唔覆蓋，用戶可再改。 */
+function kwMsg(zh, en){ return uiLang==="en"? en : zh; }
+function cleanKeywordList(list){
+  var out=[], seen={};
+  (list||[]).forEach(function(raw){
+    var k=String(raw==null?"":raw).replace(/^[\s#＃・·\-–—\d.、)）]+/,"").replace(/[\s。．.；;]+$/,"").trim();
+    k=k.replace(/^(keywords?|key words|關鍵詞|关键词)\s*[:：]\s*/i,"").trim();
+    if(k.length<2 || k.length>36) return;
+    if(/^(abstract|introduction|conclusion|references|keywords?|關鍵詞|摘要|引言|結論|參考文獻)$/i.test(k)) return;
+    var key=k.toLowerCase();
+    if(seen[key]) return;
+    seen[key]=1; out.push(k);
+  });
+  return out;
+}
+function parseKeywordField(text){
+  var m=String(text||"").match(/(?:^|\n)\s*(?:keywords?|key\s*words|關鍵詞|关键词|キーワード)\s*[:：]\s*([^\n]+)/i);
+  if(!m) return [];
+  return cleanKeywordList(m[1].split(/[,，、;；|｜·•\/]+/));
+}
+function explicitKeywordsForSource(src){
+  var fromAbs=parseKeywordField(src.abstract||"");
+  if(fromAbs.length) return fromAbs;
+  return parseKeywordField(String(src.fullText||"").slice(0,20000));
+}
+var KW_STOP_EN={the:1,a:1,an:1,and:1,or:1,of:1,to:1,in:1,on:1,for:1,with:1,by:1,from:1,at:1,as:1,is:1,are:1,was:1,were:1,be:1,been:1,being:1,this:1,that:1,these:1,those:1,it:1,its:1,their:1,they:1,he:1,she:1,his:1,her:1,we:1,our:1,you:1,your:1,not:1,but:1,if:1,than:1,then:1,so:1,such:1,into:1,over:1,under:1,between:1,through:1,during:1,after:1,before:1,about:1,also:1,more:1,most:1,other:1,others:1,which:1,who:1,whom:1,what:1,when:1,where:1,how:1,can:1,could:1,may:1,might:1,will:1,would:1,shall:1,should:1,has:1,have:1,had:1,do:1,does:1,did:1,study:1,studies:1,research:1,paper:1,article:1,analysis:1,approach:1,based:1,using:1,use:1,used:1,one:1,two:1,first:1,second:1,new:1,well:1,many:1,much:1,however:1,therefore:1,thus:1,hence:1,among:1,within:1,across:1,per:1,via:1,etc:1,ie:1,eg:1,fig:1,figure:1,table:1,pp:1,vol:1,no:1,al:1};
+var KW_STOP_CJK="的了和與及或是在有為對從以被把將等中上下內外之其這那他她它個種樣次就都也還又再並而但若如所能會可要去來到過著者們每各某此該本已不無非更最很太只地得嗎呢吧啊呀麼什怎誰幾多多少於向由自至讓使因爲爲裡裏面後前間時年年月日人者性化";
+function localKeywordsForSource(src){
+  var title=String(src.title||""), abs=String(src.abstract||""), full=String(src.fullText||"").slice(0,15000);
+  var scores={}, order={};
+  function add(k, w){
+    k=String(k||"").trim();
+    if(/^[\x00-\x7F]+$/.test(k)) k=k.toLowerCase();
+    if(k.length<2 || k.length>36) return;
+    if(!scores[k]){ scores[k]=0; order[k]=Object.keys(order).length; }
+    scores[k]+=w;
+  }
+  /* 題名片段：按標點切開，冒號前後嗰種成段片語最可能係主題詞，加重計分；
+     成個題名等於一段嗰陣唔計（題名本身唔係關鍵詞）；英文只計個別詞語，同
+     詞頻合併（add 會統一細楷），唔會出大細楷重複。 */
+  title.split(/[,，、;；:：／\/|｜—–\-()（）「」『』【】\[\]"]+/).forEach(function(seg){
+    seg=seg.trim();
+    if(!seg || seg===title.trim() || /^\d+$/.test(seg)) return;
+    if(/^[\x00-\x7F\s]+$/.test(seg)){
+      seg.toLowerCase().split(/\s+/).forEach(function(wd){ if(wd.length>=3 && !KW_STOP_EN[wd]) add(wd, 3); });
+    } else if(seg.length>=2 && seg.length<=8){
+      add(seg, 5);
+    }
+  });
+  if(src.collection) add(src.collection, 4);
+  /* 英文詞頻：摘要計雙倍、全文計單倍 */
+  function enFreq(text, weight){
+    var words=String(text).toLowerCase().match(/[a-z][a-z\-']{2,}/g)||[];
+    var counts={};
+    words.forEach(function(wd){ wd=wd.replace(/^-+|-+$/g,""); if(wd.length<3 || KW_STOP_EN[wd]) return; counts[wd]=(counts[wd]||0)+1; });
+    Object.keys(counts).forEach(function(wd){ if(counts[wd]>=2 || weight>=2 && counts[wd]>=3) add(wd, counts[wd]*weight); });
+  }
+  enFreq(title, 3); enFreq(abs, 2); enFreq(full, 1);
+  /* 英文雙詞片語（摘要／全文出現至少兩次） */
+  (function(){
+    var toks=String(abs+" "+full).toLowerCase().match(/[a-z][a-z\-']{2,}/g)||[];
+    var bg={};
+    for(var i=0;i<toks.length-1;i++){
+      if(KW_STOP_EN[toks[i]] || KW_STOP_EN[toks[i+1]]) continue;
+      var pair=toks[i]+" "+toks[i+1]; bg[pair]=(bg[pair]||0)+1;
+    }
+    Object.keys(bg).forEach(function(p){ if(bg[p]>=3) add(p, bg[p]*1.6); });
+  })();
+  /* 中文詞組：抽連續漢字串入面重複出現嘅 2–4 字 n-gram，避開虛詞開頭／結尾 */
+  (function(){
+    var corpus=title+"。"+abs+"。"+full;
+    var runs=corpus.match(/[\u4e00-\u9fff]{2,}/g)||[];
+    var counts={};
+    runs.forEach(function(run){
+      for(var n=2;n<=4;n++){
+        for(var i=0;i+n<=run.length;i++){
+          var g=run.slice(i,i+n);
+          if(KW_STOP_CJK.indexOf(g.charAt(0))>=0 || KW_STOP_CJK.indexOf(g.charAt(g.length-1))>=0) continue;
+          if(g.indexOf("的")>=0 || g.indexOf("了")>=0) continue;
+          counts[g]=(counts[g]||0)+1;
+        }
+      }
+    });
+    /* 砍走「碎片詞」：一個短詞如果幾乎每次出現都係藏喺某個更長詞入面
+       （例如「區檔案」藏喺「社區檔案」、「香港社」藏喺「香港社區」），
+       嗰個短詞只係切錯嘅碎片，唔係關鍵詞，長詞先算數。 */
+    var grams=Object.keys(counts).sort(function(a,b){ return b.length-a.length; });
+    var keptLonger=[];
+    grams.forEach(function(g){
+      var frag=keptLonger.some(function(h){ return h.indexOf(g)>=0 && counts[h]>=counts[g]*0.75; });
+      if(!frag) keptLonger.push(g);
+      if(frag) return;
+      var f=counts[g];
+      var inTitle=title.indexOf(g)>=0;
+      if(f>=3 || (f>=2 && g.length>=3) || (inTitle && f>=2)) add(g, f*(0.7+g.length*0.45)+(inTitle?3:0));
+    });
+  })();
+  var cand=Object.keys(scores).map(function(k){ return {k:k, s:scores[k], o:order[k]}; })
+    .sort(function(a,b){ return (b.s-a.s) || (b.k.length-a.k.length) || (a.o-b.o); });
+  var picked=[];
+  cand.forEach(function(c){
+    if(picked.length>=7) return;
+    var dup=picked.some(function(p){ return p.indexOf(c.k)>=0 || c.k.indexOf(p)>=0; });
+    if(!dup) picked.push(c.k);
+  });
+  return cleanKeywordList(picked);
+}
+function aiKeywordsForSource(src){
+  var existing=(src.tags||[]).join(", ");
+  var body=String(src.abstract||"").trim() || String(src.fullText||"").slice(0,9000);
+  var prompt="You are an academic librarian assigning keywords to a research source. "
+    +"Generate 5 to 8 specific keywords for the source below: its topics, methods, places, periods, people or concepts. "
+    +"Avoid generic words such as 'history', 'research', 'study', 'analysis' on their own, and do not repeat the title verbatim. "
+    +"Reply in Traditional Chinese (繁體中文) if the source is in Chinese, otherwise reply in the same language as the source. "
+    +"Output ONLY the keywords separated by commas — no numbering, no headings, no explanations.\n\n"
+    +"Title: "+(src.title||"")+"\n"
+    +(src.authors? "Authors: "+src.authors+"\n":"")
+    +(src.container? "Source: "+src.container+"\n":"")
+    +(existing? "Existing tags (do not repeat these): "+existing+"\n":"")
+    +"\nText:\n"+body.slice(0,9000);
+  return aiCallRaw(prompt, "關鍵詞").then(function(out){
+    return cleanKeywordList(String(out||"").split(/[,，、;；\n|｜]+/));
+  });
+}
+function generateKeywordsForSource(src){
+  var explicit=explicitKeywordsForSource(src);
+  if(explicit.length>=3){
+    return Promise.resolve({ list:explicit.slice(0,8), source:kwMsg("原文關鍵詞欄","the source's own keyword list") });
+  }
+  function localFallback(prefix){
+    var local=localKeywordsForSource(src);
+    var merged=cleanKeywordList(explicit.concat(local));
+    return { list:merged.slice(0,8), source:(prefix? prefix+"，" : "")+kwMsg("本機詞頻抽取","local word-frequency extraction") };
+  }
+  var hasBody=String(src.abstract||"").trim().length>=40 || String(src.fullText||"").trim().length>=120;
+  if(ai.key && hasBody){
+    return aiKeywordsForSource(src).then(function(list){
+      if(list && list.length>=3) return { list:list.slice(0,8), source:"AI（"+aiProviderName()+"）" };
+      return localFallback(kwMsg("AI 未有回傳足夠關鍵詞","the AI returned too few keywords"));
+    }).catch(function(){
+      return localFallback(kwMsg("AI 生成失敗","AI generation failed"));
+    });
+  }
+  return Promise.resolve(localFallback(ai.key? "" : kwMsg("未設定 AI 金鑰","no AI key set")));
+}
+function splitTagInput(v){ return cleanKeywordList(String(v||"").split(/[,，]/)); }
+function generateKeywordsForForm(){
+  var btn=document.getElementById("btnGenKeywords");
+  var st=document.getElementById("keywordStatus");
+  var input=document.getElementById("fTags");
+  if(!btn || !input) return;
+  function setStatus(msg, cls){ if(st){ st.textContent=msg; st.className="status-line"+(cls?" "+cls:""); } }
+  var src={
+    title:document.getElementById("fTitle").value.trim(),
+    authors:document.getElementById("fAuthors").value.trim(),
+    container:document.getElementById("fContainer").value.trim(),
+    collection:document.getElementById("fCollection").value,
+    abstract:document.getElementById("fAbstract").value.trim(),
+    fullText:document.getElementById("fText").value,
+    tags:splitTagInput(input.value)
+  };
+  if(!src.title && !src.abstract && !src.fullText.trim()){
+    setStatus(kwMsg("未有內容可供生成：請先填題名、摘要或全文（或上載 PDF），再按「自動生成關鍵詞」。","Nothing to generate from yet: enter a title, abstract or full text (or upload a PDF) first, then click “Auto-Generate Keywords”."),"err");
+    return;
+  }
+  var orig=btn.textContent; btn.disabled=true; btn.textContent=kwMsg("正在生成…","Generating…");
+  setStatus(kwMsg("正在生成關鍵詞…","Generating keywords…"));
+  generateKeywordsForSource(src).then(function(res){
+    btn.disabled=false; btn.textContent=orig;
+    var fresh=(res.list||[]).filter(function(k){ return src.tags.indexOf(k)<0; });
+    if(!fresh.length){
+      setStatus(kwMsg("未有生成到新關鍵詞（來源："+res.source+"）。內容太少時抽取效果有限，可補上摘要或全文再試，或手動輸入。","No new keywords were generated (via "+res.source+"). Extraction is limited when there is little text — add an abstract or full text and try again, or type tags manually."),"err");
+      return;
+    }
+    input.value=src.tags.concat(fresh).join(", ");
+    input.classList.add("smart-filled");
+    setStatus(kwMsg("已生成 "+fresh.length+" 個關鍵詞（來源："+res.source+"）並加埋入上方欄位，原有標籤會保留。請核對、刪走唔啱嘅，再按「儲存文獻」。","Generated "+fresh.length+" keywords (via "+res.source+") and added them to the field above; your existing tags are kept. Check them, delete any that don't fit, then click “Save Source”."),"good");
+  }).catch(function(){
+    btn.disabled=false; btn.textContent=orig;
+    setStatus(kwMsg("生成失敗，請稍後再試或手動輸入標籤。","Generation failed. Try again later, or type the tags manually."),"err");
+  });
+}
+function generateKeywordsForItem(it, btn){
+  if(!it) return;
+  var st=document.getElementById("libKwStatus");
+  function setStatus(msg, cls){ if(st){ st.textContent=msg; st.className="status-line"+(cls?" "+cls:""); } }
+  var orig=btn? btn.textContent : "";
+  if(btn){ btn.disabled=true; btn.textContent=kwMsg("正在生成…","Generating…"); }
+  setStatus(kwMsg("正在生成關鍵詞…","Generating keywords…"));
+  generateKeywordsForSource(it).then(function(res){
+    var existing=it.tags||[];
+    var fresh=(res.list||[]).filter(function(k){ return existing.indexOf(k)<0; });
+    if(!fresh.length){
+      if(btn){ btn.disabled=false; btn.textContent=orig; }
+      setStatus(kwMsg("未有生成到新關鍵詞（來源："+res.source+"）。可喺「編輯」補上摘要或全文再試。","No new keywords were generated (via "+res.source+"). Add an abstract or full text in Edit and try again."),"err");
+      return;
+    }
+    it.tags=existing.concat(fresh); it.updatedAt=Date.now(); save(); render();
+    toast(kwMsg("已自動生成並儲存 "+fresh.length+" 個關鍵詞（"+res.source+"）："+fresh.join("、"),"Auto-generated and saved "+fresh.length+" keywords ("+res.source+"): "+fresh.join(", ")));
+  }).catch(function(){
+    if(btn){ btn.disabled=false; btn.textContent=orig; }
+    setStatus(kwMsg("生成失敗，請稍後再試。","Generation failed. Please try again later."),"err");
+  });
+}
 function authorsOf(msg){
   return (msg.author||[]).map(function(a){ return ((a.family||"")+(a.given?(", "+a.given):"")).trim(); }).filter(Boolean).join("; ");
 }
@@ -4831,6 +5069,8 @@ function openEdit(id){
   var pch=document.getElementById("pdfChips"); if(pch){ pch.style.display="none"; pch.innerHTML=""; }
   var absSt=document.getElementById("abstractStatus"); if(absSt){ absSt.textContent=""; absSt.className="status-line"; }
   var absBtn=document.getElementById("btnGenAbstract"); if(absBtn){ absBtn.disabled=false; absBtn.textContent="✦ 生成摘要"; }
+  var kwSt=document.getElementById("keywordStatus"); if(kwSt){ kwSt.textContent=""; kwSt.className="status-line"; }
+  var kwBtn=document.getElementById("btnGenKeywords"); if(kwBtn){ kwBtn.disabled=false; kwBtn.textContent="✦ 自動生成關鍵詞"; }
   fillCollectionSelect(document.getElementById("fCollection"));
   document.getElementById("fTitle").value=it?it.title||"":"";
   document.getElementById("fYear").value=it?it.year||"":"";
@@ -4965,6 +5205,7 @@ document.getElementById("btnDoiPdf").addEventListener("click", function(){
   startFormPdfAutoFetch(doiVal, null);
 });
 document.getElementById("btnGenAbstract").addEventListener("click", generateAbstractForForm);
+document.getElementById("btnGenKeywords").addEventListener("click", generateKeywordsForForm);
 document.getElementById("fDoiLookup").addEventListener("paste", function(){
   var input=this;
   setTimeout(function(){ if(input.value.trim()) smartRecognize(); }, 60);
@@ -4972,7 +5213,7 @@ document.getElementById("fDoiLookup").addEventListener("paste", function(){
 document.getElementById("fDoiLookup").addEventListener("keydown", function(e){
   if(e.key==="Enter"){ e.preventDefault(); smartRecognize(); }
 });
-["fTitle","fAuthors","fYear","fType","fContainer","fPublisher","fDoi","fUrl","fAccessed","fAbstract"].forEach(function(id){
+["fTitle","fAuthors","fYear","fType","fContainer","fPublisher","fDoi","fUrl","fAccessed","fAbstract","fTags"].forEach(function(id){
   var el=document.getElementById(id);
   el.addEventListener("input", function(){ el.classList.remove("smart-filled"); });
   el.addEventListener("change", function(){ el.classList.remove("smart-filled"); });
@@ -5374,8 +5615,8 @@ document.getElementById("btnSaveTransNote").addEventListener("click", function()
 });
 document.getElementById("btnReadme").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnDlReadme").addEventListener("click", function(){
-  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 「全部文獻」頁右邊設有「論文詳情」欄，按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（題名、作者、年份、出處、狀態、進度），按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
-  md += "\n## 介面語言\n\n- 左欄頂部可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。\n\n## AI 對話與用量\n\n- 「AI 對話」可開新對話，舊對話保存於本瀏覽器（唔入備份），喺「對話紀錄」隨時開返。\n- 可揀「回答長度」（簡短／標準／詳細）控制 token 用量；翻譯不受影響。\n- 左欄「AI 使用額度」顯示本機統計（本月／總次數與 tokens），並連去服務商官方用量頁對數。\n";
+  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 「全部文獻」頁右邊設有「論文詳情」欄，按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（題名、作者、年份、出處、狀態、進度），按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 關鍵詞自動生成：喺表單「標籤／關鍵詞」欄下方或詳情欄按「✦ 自動生成關鍵詞」。原文有「Keywords／關鍵詞」欄優先照抄；否則有 AI 金鑰用 AI 根據題名、摘要、全文生成（用量計入 AI 使用額度，功能名「關鍵詞」），冇金鑰用本機詞頻抽取。生成嘅詞只加埋入現有標籤，唔覆蓋。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
+  md += "\n## 介面語言\n\n- 右上角可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。\n\n## AI 對話與用量\n\n- 「AI 對話」可開新對話，舊對話保存於本瀏覽器（唔入備份），喺「對話紀錄」隨時開返。\n- 可揀「回答長度」（簡短／標準／詳細）控制 token 用量；翻譯不受影響。\n- 左欄「AI 使用額度」顯示本機統計（本月／總次數與 tokens），並連去服務商官方用量頁對數。\n";
   if(uiLang==="en") md = EN_README_MD;
   download("README.md", md);
 });
