@@ -141,6 +141,8 @@ a{color:inherit}
 .badge.mut{background:var(--chip);color:var(--text2)}
 .mini-btn{font-size:12.5px;color:var(--text2);padding:4px 8px;min-height:30px;border:1px solid transparent}
 .mini-btn:hover{border-color:var(--border2);color:var(--text)}
+.move-wrap{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--text2)}
+.move-wrap select{border:1px solid var(--border2);background:var(--bg);font-size:12.5px;padding:3px 6px;min-height:30px;max-width:160px;cursor:pointer;color:var(--text)}
 
 /* ---------- Empty / links ---------- */
 .empty{border:1px dashed var(--border2);padding:52px 28px;text-align:center;margin-top:22px;animation:fadeUp .3s ease both}
@@ -155,7 +157,13 @@ a{color:inherit}
 /* ---------- Reader ---------- */
 .main-scroll.reader-scroll{overflow:hidden}
 .wrap.reader-mode{max-width:none;width:100%;height:100%;padding:0}
-.reader-shell{display:flex;flex-direction:column;height:100%;padding:12px 16px 0}
+.reader-shell{display:flex;flex-direction:column;height:100%;padding:12px 16px 0;position:relative}
+.reader-shell.top-collapsed{padding-top:0}
+.reader-shell.top-collapsed #readerTop{display:none}
+.reader-shell.top-collapsed .reader-grid{margin-top:0}
+.reader-toprow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.btn-topshow{position:absolute;top:10px;right:14px;z-index:30;display:none;box-shadow:var(--shadow)}
+.reader-shell.top-collapsed .btn-topshow{display:inline-flex}
 .reader-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .reader-title{font-family:"Noto Serif TC",Georgia,serif;font-size:22px;line-height:1.4;margin:8px 0 2px}
 .reader-meta{color:var(--text2);font-size:13.5px}
@@ -209,6 +217,21 @@ a{color:inherit}
 .textLayer .endOfContent{display:block;position:absolute;inset:100% 0 0;z-index:-1;cursor:default;user-select:none;-webkit-user-select:none}
 .textLayer mark{background:var(--mark);color:transparent;padding:0}
 .textLayer mark.cur{background:var(--mark-active)}
+.anno-under{position:absolute;inset:0;z-index:1;pointer-events:none}
+.anno-under i{position:absolute;display:block;border-bottom:3px solid}
+.anno-pen{position:absolute;inset:0;z-index:3;pointer-events:none}
+.pdf-wrap.pen-on .anno-pen{pointer-events:auto;touch-action:none;cursor:crosshair}
+.btn.toggle-on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.anno-colors{display:inline-flex;gap:5px;align-items:center}
+.anno-dot{width:22px;height:22px;min-height:22px;border-radius:50%;padding:0;border:2px solid rgba(128,128,128,.35)}
+.anno-dot.sel{border-color:var(--text);box-shadow:0 0 0 2px var(--bg)}
+.anno-list{max-height:34%;overflow-y:auto;padding:10px 12px;flex:0 1 auto}
+.anno-swatch{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;border:1px solid rgba(128,128,128,.4);vertical-align:-1px}
+.anno-edit{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12.5px;color:var(--text2);flex-wrap:wrap}
+.anno-edit select{border:1px solid var(--border2);background:var(--bg);font-size:12.5px;padding:3px 6px;min-height:28px;color:var(--text)}
+.reader-body .ul-anno{padding-bottom:1px}
+.sel-bar .sel-ul-dot{width:20px;height:20px;min-height:20px;border-radius:50%;padding:0;margin:5px 3px;border:2px solid rgba(255,255,255,.55)}
+.sel-bar .sel-ul-label{font-size:12.5px;padding:7px 0 7px 10px;align-self:center}
 
 /* ---------- Modal ---------- */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;z-index:60;padding:28px 14px}
@@ -310,11 +333,11 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
       <button class="nav-item" data-view="starred"><span class="ic">★</span>星標<span class="cnt" id="cntStar"></span></button>
       <button class="nav-item" data-view="recent"><span class="ic">◷</span>最近閱讀</button>
       <button class="nav-item" data-view="reading"><span class="ic">▤</span>閱讀中<span class="cnt" id="cntReading"></span></button>
-      <div class="sb-label">分類<button id="btnNewCol">＋ 新建</button></div>
+      <div class="sb-label">資料夾（主題分類）<button id="btnNewCol">＋ 新增資料夾</button></div>
       <div id="colList"></div>
       <div id="colForm" style="display:none;padding:4px 10px">
         <div style="display:flex;gap:6px">
-          <input id="colName" placeholder="分類名稱" style="flex:1;border:1px solid var(--border2);padding:7px 10px;font-size:13.5px;min-width:0">
+          <input id="colName" placeholder="資料夾名稱，例如：日佔時期" style="flex:1;border:1px solid var(--border2);padding:7px 10px;font-size:13.5px;min-width:0">
           <button class="btn small primary" id="colSave">建立</button>
         </div>
       </div>
@@ -389,7 +412,7 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
       </div>
       <div class="field-row">
         <div class="field"><label>作者／編者</label><input id="fAuthors" placeholder="姓氏, 名字；編者可寫「○○ 編」；多位以分號分隔"></div>
-        <div class="field"><label>分類</label><span class="select-wrap"><select id="fCollection"></select></span></div>
+        <div class="field"><label>資料夾</label><span class="select-wrap"><select id="fCollection"></select></span></div>
       </div>
       <div class="field-row">
         <div class="field"><label>出處（期刊／書名／檔案系列）</label><input id="fContainer" placeholder="期刊名、書名或檔案編號"></div>
@@ -512,9 +535,9 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
     <div class="modal-body" style="font-size:14px;line-height:1.85">
       <p><strong>PaperEase（研究文獻庫，靜態版）</strong>：個人研究文獻管理工具，結合書目管理與筆記功能。</p>
       <p><strong>新增</strong>：在「智能識別」貼上連結、DOI 或 ISBN，系統會自動擷取書目資料（一般網頁讀取 citation／Open Graph 標籤；國立國會圖書館數位典藏經 NDL Search；DOI 經 Crossref，連不到時自動改用 OpenAlex／Semantic Scholar 後備來源，再連不到會經後備通道重試；ISBN 經 Google Books／Open Library），填入後請核對修正再儲存；亦可手動填寫，或以表格頂部及閱讀器的「上載 PDF」擷取 PDF 文字層。上載 PDF 時會自動辨識：讀取 PDF metadata 與頭幾頁文字尋找 DOI／ISBN，有 DOI 會自動查 Crossref／OpenAlex 填入書目資料，冇 DOI 則以 PDF 題名 metadata 與第一頁文字建議題名／作者，辨識結果會顯示訊息並以底色標示欄位，請核對修正後再儲存。書籍、檔案、報紙與網頁等沒有 DOI 的來源（例如國立國會圖書館數位典藏的館藏），直接貼上連結 URL，再填題名、作者／編者、出版社、年份與存取日期即可，DOI 留空無妨。<br>
-      <strong>整理</strong>：分類、標籤、置頂、星標、閱讀進度。<br>
+      <strong>整理</strong>：左欄「資料夾」可按主題建立資料夾（例如日佔時期、教育、婦女），點資料夾即篩選該主題嘅文獻；每篇文獻卡片下方有資料夾下拉可即時搬移，編輯文獻時亦可揀資料夾，新建文獻會自動預選正檢視嘅資料夾。另有標籤、置頂、星標、閱讀進度。<br>
       <strong>搜尋</strong>：頂部搜尋欄涵蓋題名、作者、標籤與筆記；閱讀器內可搜尋全文並跳至結果。<br>
-      <strong>閱讀</strong>：閱讀器全版面全高顯示，閱讀欄佔主要寬度，右側筆記欄可拖拉分隔線調整寬度，左欄亦可按 ☰ 收起。有上載 PDF 原稿的文獻，閱讀器會以 pdf.js 直接顯示原稿（原始版面、字體、圖片與分頁），附頁碼跳轉、縮放與原稿內關鍵字搜尋；pdf.js 載入失敗時會改用瀏覽器內置 PDF 檢視器顯示原稿。在原稿或文字版選取文字即可新增標記筆記：選取文字與輸入框會直接出現在右側筆記欄，輸入後按「儲存筆記」即可，毋須彈窗。未上載原稿的文獻以擷取文字版顯示。<br>
+      <strong>閱讀</strong>：閱讀器全版面全高顯示，閱讀欄佔主要寬度，右側筆記欄可拖拉分隔線調整寬度，左欄亦可按 ☰ 收起。有上載 PDF 原稿的文獻，閱讀器會以 pdf.js 直接顯示原稿（原始版面、字體、圖片與分頁），附頁碼跳轉、縮放與原稿內關鍵字搜尋；pdf.js 載入失敗時會改用瀏覽器內置 PDF 檢視器顯示原稿。在原稿或文字版選取文字即可新增標記筆記：選取文字與輸入框會直接出現在右側筆記欄，輸入後按「儲存筆記」即可，毋須彈窗。未上載原稿的文獻以擷取文字版顯示。標註：PDF 工具列有「✏️ 筆」（喺原稿上自由繪畫）同「底線」（開啟後選取文字自動加底線）工具，顏色可自選；文字版選取文字後，浮動列亦有底線顏色掣。所有標註會存入文獻，喺右欄「標註」清單可改色、跳去該頁或刪除。<br>
       <strong>核查</strong>：有 DOI 的文獻可向 Crossref 檢查撤稿狀態與被引用次數。<br>
       <strong>AI 翻譯</strong>：左欄「AI 翻譯設定」貼上你自己的 Gemini 或 OpenAI API 金鑰（只存本機瀏覽器，不入備份），之後在閱讀器選取文字可即時翻譯，或按「翻譯全文」整篇翻譯，原文與譯文並排顯示，可存為筆記。<br>
       <strong>AI 摘要</strong>：閱讀器按「AI 摘要」可用同一金鑰摘要全文，或選取文字後摘要選取部分；摘要以繁體中文列出重點與一段短摘要，顯示於右欄，可複製或存為筆記。未設定金鑰時會先提示設定。<br>
@@ -593,6 +616,11 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
   <button id="selNote">＋ 標記筆記</button>
   <button id="selTrans">譯 AI 翻譯選取</button>
   <button id="selSummary">摘 AI 摘要選取</button>
+  <span class="sel-ul-label">底線：</span>
+  <button class="sel-ul-dot" data-ul="#e03131" style="background:#e03131" title="紅色底線"></button>
+  <button class="sel-ul-dot" data-ul="#1971c2" style="background:#1971c2" title="藍色底線"></button>
+  <button class="sel-ul-dot" data-ul="#2f9e44" style="background:#2f9e44" title="綠色底線"></button>
+  <button class="sel-ul-dot" data-ul="#f08c00" style="background:#f08c00" title="橙色底線"></button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -610,6 +638,7 @@ var DEFAULT_LINKS = [
 ];
 var state = load();
 var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, sort:"recent", selectMode:false, selected:{}, readerId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pdfFailedFor:null, notesW:300, noteDraft:null };
+var NONE_COL="__pe_none__"; /* ui.collection 嘅特殊值：只顯示未放入任何資料夾嘅文獻 */
 
 function load(){
   try{
@@ -638,10 +667,12 @@ function renderSidebar(){
     n.classList.toggle("active", (ui.view===v && !ui.collection) || (v==="links" && ui.view==="links"));
   });
   var cl = document.getElementById("colList");
-  cl.innerHTML = state.collections.map(function(c){
+  var nNone = state.items.filter(function(i){return !i.collection;}).length;
+  cl.innerHTML = (state.collections.map(function(c){
     var n = state.items.filter(function(i){return i.collection===c;}).length;
-    return '<button class="nav-item col-item'+(ui.collection===c?" active":"")+'" data-col="'+esc(c)+'"><span class="ic">▸</span>'+esc(c)+'<span class="cnt">'+(n||"")+'</span><span class="del" data-delcol="'+esc(c)+'" title="刪除分類">✕</span></button>';
-  }).join("") || '<div style="padding:4px 12px;font-size:12.5px;color:var(--text3)">尚未建立分類</div>';
+    return '<button class="nav-item col-item'+(ui.collection===c?" active":"")+'" data-col="'+esc(c)+'"><span class="ic">📁</span>'+esc(c)+'<span class="cnt">'+n+'</span><span class="del" data-delcol="'+esc(c)+'" title="刪除資料夾（入面文獻會移至未分類）">✕</span></button>';
+  }).join("") || '<div style="padding:4px 12px;font-size:12.5px;color:var(--text3)">尚未建立資料夾。按「＋ 新增資料夾」按主題整理文獻，例如：日佔時期、教育、婦女。</div>')
+  + '<button class="nav-item col-item'+(ui.collection===NONE_COL?" active":"")+'" data-col="'+NONE_COL+'"><span class="ic">🗂</span>未分類<span class="cnt">'+nNone+'</span></button>';
   cl.querySelectorAll("[data-col]").forEach(function(b){
     b.addEventListener("click", function(e){
       var del = e.target.closest("[data-delcol]");
@@ -654,10 +685,11 @@ function renderSidebar(){
   }).join("");
 }
 function deleteCollection(name){
+  if(name===NONE_COL) return;
   state.items.forEach(function(i){ if(i.collection===name) i.collection=""; });
   state.collections = state.collections.filter(function(c){ return c!==name; });
   if(ui.collection===name){ ui.collection=null; ui.view="all"; }
-  save(); render(); toast("已刪除分類「"+name+"」，文獻保留。");
+  save(); render(); toast("已刪除資料夾「"+name+"」，入面文獻已移至未分類。");
 }
 
 /* ================= Filtering ================= */
@@ -668,7 +700,8 @@ function filteredItems(){
   else if(ui.view==="starred") list = list.filter(function(i){return i.starred;});
   else if(ui.view==="reading") list = list.filter(function(i){return i.progress>0 && i.progress<100;});
   else if(ui.view==="recent") list = list.filter(function(i){return i.lastReadAt;}).sort(function(a,b){return (b.lastReadAt||0)-(a.lastReadAt||0);});
-  if(ui.collection) list = list.filter(function(i){return i.collection===ui.collection;});
+  if(ui.collection===NONE_COL) list = list.filter(function(i){return !i.collection;});
+  else if(ui.collection) list = list.filter(function(i){return i.collection===ui.collection;});
   if(ui.type!=="全部類型") list = list.filter(function(i){return i.type===ui.type;});
   if(ui.status!=="全部狀態") list = list.filter(function(i){return statusOf(i)===ui.status;});
   if(ui.tag) list = list.filter(function(i){return (i.tags||[]).indexOf(ui.tag)>=0;});
@@ -693,7 +726,8 @@ function allTags(){
 }
 function viewTitle(){
   if(ui.view==="links") return "常用資料庫連結";
-  if(ui.collection) return ui.collection;
+  if(ui.collection===NONE_COL) return "未分類";
+  if(ui.collection) return "📁 "+ui.collection;
   return {all:"全部文獻",pinned:"置頂",starred:"星標",recent:"最近閱讀",reading:"閱讀中"}[ui.view] || "全部文獻";
 }
 
@@ -740,7 +774,7 @@ function renderLibrary(){
       +   '<div class="card-meta">'+esc(it.authors||"")+(it.year?' · '+esc(it.year):"")+(it.container?' · '+esc(it.container):"")+'</div>'
       +   (it.abstract?'<div class="card-abs">'+esc(it.abstract)+'</div>':"")
       +   '<div class="card-tags"><span class="type-tag">'+esc(it.type||"其他")+'</span>'
-      +     (it.collection?'<span class="mini-tag">'+esc(it.collection)+'</span>':"")
+      +     (it.collection?'<span class="mini-tag">📁 '+esc(it.collection)+'</span>':'<span class="mini-tag">🗂 未分類</span>')
       +     (it.tags||[]).map(function(t){return '<span class="mini-tag"># '+esc(t)+'</span>';}).join("")
       +   '</div>'
       + '</div>'
@@ -753,6 +787,7 @@ function renderLibrary(){
       +   '<span>'+(notes?("筆記 "+notes+" 則"):"無筆記")+'</span>'
       +   (hasPdfSource(it)?'<span>有 PDF 原稿</span>':"")+(it.fullText?'<span>有全文</span>':"")
       +   (it.accessed?'<span>存取日期 '+esc(it.accessed)+'</span>':"")
+      +   (state.collections.length ? '<span class="move-wrap" title="將此文獻移至資料夾"><span aria-hidden="true">📁</span><select data-move="'+it.id+'" aria-label="移動至資料夾"><option value="">未分類</option>'+state.collections.map(function(c){ return '<option value="'+esc(c)+'"'+(it.collection===c?" selected":"")+'>'+esc(c)+'</option>'; }).join("")+'</select></span>' : "")
       +   '<span class="spacer"></span>'
       +   (it.url?'<a class="mini-btn" href="'+esc(it.url)+'" target="_blank" rel="noopener" style="text-decoration:none">原文連結 ↗</a>':"")
       +   '<button class="mini-btn" data-read="'+it.id+'">閱讀</button>'
@@ -787,6 +822,11 @@ function bindLibrary(root){
     else { b.setAttribute("data-confirm","1"); b.textContent="再按一次確認刪除"; setTimeout(function(){ b.removeAttribute("data-confirm"); b.textContent="刪除"; },2600); }
   }); });
   root.querySelectorAll("[data-sel]").forEach(function(c){ c.addEventListener("change", function(){ if(c.checked) ui.selected[c.getAttribute("data-sel")]=1; else delete ui.selected[c.getAttribute("data-sel")]; renderLibrary(); renderSidebar(); }); });
+  root.querySelectorAll("[data-move]").forEach(function(sel){ sel.addEventListener("change", function(){
+    var it=itemById(sel.getAttribute("data-move")); if(!it) return;
+    it.collection=sel.value; it.updatedAt=Date.now(); save(); render();
+    toast(sel.value? "已將文獻移至資料夾「"+sel.value+"」。" : "已將文獻移至未分類。");
+  }); });
   var sa=document.getElementById("btnSelAll"); if(sa) sa.addEventListener("click", function(){ filteredItems().forEach(function(i){ ui.selected[i.id]=1; }); render(); });
   var se=document.getElementById("btnSelExport"); if(se) se.addEventListener("click", openExport);
   var sfn=document.getElementById("btnSelFn"); if(sfn) sfn.addEventListener("click", openFootnotes);
@@ -857,6 +897,18 @@ function notesPanelHtml(it){
   } else {
     composer='<div style="padding:10px 12px;border-top:1px solid var(--border)"><button class="btn small" id="btnPlainNote" style="width:100%;justify-content:center">＋ 新增一般筆記</button></div>';
   }
+  var annos=(it.annotations||[]).slice().sort(function(a,b){ return (a.page||0)-(b.page||0) || (a.createdAt||0)-(b.createdAt||0); });
+  var annoHtml='<h3>標註（'+annos.length+'）</h3><div class="anno-list">'
+    + (annos.length ? annos.map(function(a){
+        return '<div class="note-item"><button class="ndel" data-annodel="'+a.id+'">刪除</button>'
+        + '<span class="anno-swatch" style="background:'+esc(a.color||"#e03131")+'"></span><strong>'+(a.type==="pen"?"✏️ 筆跡":"底線")+'</strong>'
+        + '<span style="color:var(--text3);font-size:12px"> '+(a.page? ("· 第 "+a.page+" 頁") : "· 文字版")+'</span>'
+        + (a.quote? '<blockquote>'+esc(a.quote)+'</blockquote>' : "")
+        + '<div class="anno-edit"><label>顏色 <select data-annocolor="'+a.id+'">'+ANNO_COLORS.map(function(c){ return '<option value="'+c.v+'"'+(a.color===c.v?" selected":"")+'>'+c.n+'</option>'; }).join("")+'</select></label>'
+        + (a.page? '<button class="mini-btn" data-annojump="'+a.id+'">前往該頁</button>' : "")
+        + '<span style="color:var(--text3);font-size:11.5px;margin-left:auto">'+new Date(a.createdAt).toLocaleDateString("zh-HK")+'</span></div></div>';
+      }).join("") : '<p style="color:var(--text3);font-size:13px;padding:4px">尚無標註。PDF 原稿可用工具列嘅「✏️ 筆」繪畫，或開「底線」後選取文字加底線；文字版選取文字後，浮動列亦有底線顏色掣。</p>')
+    + '</div>';
   return sumHtml+'<h3>標記與筆記（'+notes.length+'）</h3><div class="notes-list" id="notesList">'
     + (notes.length ? notes.map(function(n){
         return '<div class="note-item"><button class="ndel" data-delnote="'+n.id+'">刪除</button>'
@@ -864,11 +916,14 @@ function notesPanelHtml(it){
         + '<div class="ntext">'+esc(n.text)+'</div>'
         + '<div style="color:var(--text3);font-size:11.5px;margin-top:5px">'+new Date(n.createdAt).toLocaleDateString("zh-HK")+'</div></div>';
       }).join("") : '<p style="color:var(--text3);font-size:13px;padding:4px">在左側選取文字，再按「＋ 標記筆記」，即可喺呢度直接輸入筆記；亦可按下方按鈕新增一般筆記。</p>')
-    + '</div>'+composer;
+    + '</div>'+annoHtml+composer;
 }
 function bindNotesPanel(it){
   var panel=document.getElementById("notesPanel"); if(!panel) return;
   panel.querySelectorAll("[data-delnote]").forEach(function(b){ b.addEventListener("click", function(){ it.notes=it.notes.filter(function(n){return n.id!==b.getAttribute("data-delnote");}); it.updatedAt=Date.now(); save(); refreshNotesPanel(it); }); });
+  panel.querySelectorAll("[data-annodel]").forEach(function(b){ b.addEventListener("click", function(){ it.annotations=(it.annotations||[]).filter(function(a){return a.id!==b.getAttribute("data-annodel");}); it.updatedAt=Date.now(); save(); refreshNotesPanel(it); redrawAnnotations(it); toast("已刪除標註。"); }); });
+  panel.querySelectorAll("[data-annocolor]").forEach(function(sel){ sel.addEventListener("change", function(){ var a=(it.annotations||[]).filter(function(x){return x.id===sel.getAttribute("data-annocolor");})[0]; if(a){ a.color=sel.value; it.updatedAt=Date.now(); save(); refreshNotesPanel(it); redrawAnnotations(it); } }); });
+  panel.querySelectorAll("[data-annojump]").forEach(function(b){ b.addEventListener("click", function(){ var a=(it.annotations||[]).filter(function(x){return x.id===b.getAttribute("data-annojump");})[0]; if(a && a.page && pdfView && pdfView.itemId===it.id){ scrollPdfToPage(pdfView, a.page); renderPdfPage(pdfView, a.page); } }); });
   var bc=document.getElementById("btnCopySummary"); if(bc) bc.addEventListener("click", function(){ copyText(summaryState.text, "摘要已複製。"); });
   var bs=document.getElementById("btnSaveSummary"); if(bs) bs.addEventListener("click", function(){
     it.notes=it.notes||[]; it.notes.unshift({ id:uid(), quote:"", text:"【AI 摘要】\n"+summaryState.text, createdAt:Date.now() });
@@ -915,7 +970,7 @@ function renderReader(){
   document.getElementById("mainScroll").classList.add("reader-scroll");
   var bodyText = it.fullText || it.abstract || "";
   var pdfMode = hasPdfSource(it) && ui.pdfFailedFor!==it.id;
-  var html='<div class="reader-shell"><button class="btn small" id="btnBack" style="align-self:flex-start">← 返回列表</button>'
+  var html='<div class="reader-shell'+(ui.readerTopHidden?' top-collapsed':'')+'"><button class="btn small btn-topshow" id="btnTopShow" title="顯示頂部工具列">⌄ 工具列</button><div id="readerTop"><div class="reader-toprow"><button class="btn small" id="btnBack">← 返回列表</button><button class="btn small" id="btnTopHide" title="收起頂部工具列，騰出更多閱讀空間">收起工具列 ⌃</button></div>'
    + '<h1 class="reader-title">'+esc(it.title||"（無題名）")+'</h1>'
    + '<div class="reader-meta">'+esc(it.authors||"")+(it.year?' · '+esc(it.year):"")+(it.container?' · '+esc(it.container):"")+(it.publisher?' · '+esc(it.publisher):"")+(it.doi?' · DOI: '+esc(it.doi):"")+(it.accessed?' · 存取日期 '+esc(it.accessed):"")+'</div>'
    + '<div class="reader-head" style="margin-top:14px">'
@@ -933,6 +988,7 @@ function renderReader(){
    +   '<span style="margin-left:auto">'+(it.pdfSessionOnly?'<span class="badge warn" style="margin-right:6px">PDF 原稿僅存於今個工作階段</span>':"")+retrBadge(it)+'</span>'
    + '</div>'
    + '<div class="progress-edit"><span>閱讀進度</span><input type="range" id="progRange" min="0" max="100" step="1" value="'+(it.progress||0)+'"><strong id="progVal">'+(it.progress||0)+'%</strong><span>· '+statusOf(it)+'</span></div>'
+   + '</div>'
    + '<div class="reader-grid" id="readerGrid" style="--notesw:'+(ui.notesW||300)+'px">'
    +   (pdfMode
         ? '<div class="pdf-wrap"><div class="pdf-toolbar">'
@@ -944,6 +1000,10 @@ function renderReader(){
           + '<span class="pdf-zoomval" id="pdfZoomVal">…</span>'
           + '<button class="btn small" id="pdfZoomIn" title="放大">＋</button>'
           + '<button class="btn small" id="pdfFit">適合寬度</button>'
+          + '<span class="pdf-sep"></span>'
+          + '<button class="btn small" id="annoPen" title="畫筆：喺原稿頁面自由繪畫">✏️ 筆</button>'
+          + '<button class="btn small" id="annoUnder" title="底線工具：開啟後選取文字即自動加底線">底線</button>'
+          + '<span class="anno-colors" title="標註顏色">'+ANNO_COLORS.map(function(c){ return '<button class="anno-dot" data-color="'+c.v+'" style="background:'+c.v+'" title="'+c.n+'色"></button>'; }).join("")+'</span>'
           + '<span class="pdf-status" id="pdfStatus2">正在載入 PDF 原稿…</span>'
           + '</div><div class="pdf-scroll" id="pdfScroll"><div id="pdfPages"></div></div></div>'
         : '<div class="reader-body" id="readerBody">'
@@ -953,6 +1013,14 @@ function renderReader(){
    + '<aside class="notes-panel" id="notesPanel">'+notesPanelHtml(it)+'</aside></div></div>';
   root.innerHTML=html;
   document.getElementById("btnBack").addEventListener("click", function(){ ui.readerId=null; render(); });
+  function setReaderTopHidden(hide){
+    ui.readerTopHidden=hide;
+    var shell=document.querySelector(".reader-shell");
+    if(shell) shell.classList.toggle("top-collapsed", !!hide);
+    if(pdfMode && typeof refitPdfToWidth==="function") setTimeout(refitPdfToWidth, 80);
+  }
+  document.getElementById("btnTopHide").addEventListener("click", function(){ setReaderTopHidden(true); });
+  document.getElementById("btnTopShow").addEventListener("click", function(){ setReaderTopHidden(false); });
   document.getElementById("btnCite2").addEventListener("click", function(){ openCite(it.id); });
   document.getElementById("btnFnFull").addEventListener("click", function(){ copyText(chicagoFootnote(it).full, "首次註腳已複製，可直接貼入論文再補頁碼。"); });
   document.getElementById("btnFnShort").addEventListener("click", function(){ copyText(chicagoFootnote(it).short, "後續註腳（簡式）已複製。"); });
@@ -998,15 +1066,16 @@ function renderReader(){
   range.addEventListener("change", function(){ it.progress=parseInt(range.value)||0; it.updatedAt=Date.now(); save(); renderReader(); renderSidebar(); });
 
 
-  if(pdfMode){ initPdfViewer(it); }
+  if(pdfMode){ initPdfViewer(it); bindAnnoToolbar(it); }
   else {
   /* in-text find */
   var rawText = bodyText;
+  ui.readerRawText=bodyText; rebuildTextBody();
   var findInput=document.getElementById("findInput");
   function doFind(){
     var q=findInput.value.trim();
     var body=document.getElementById("readerBody");
-    if(!q){ body.innerHTML= rawText? esc(rawText) : body.innerHTML; document.getElementById("findCount").textContent=""; return; }
+    if(!q){ if(rawText) rebuildTextBody(); document.getElementById("findCount").textContent=""; return; }
     if(!rawText){ document.getElementById("findCount").textContent="無全文"; return; }
     var lower=rawText.toLowerCase(), lq=q.toLowerCase(), parts=[], idx=0, count=0, pos;
     while((pos=lower.indexOf(lq, idx))>=0){ parts.push(esc(rawText.slice(idx,pos))); parts.push('<mark data-mi="'+count+'">'+esc(rawText.slice(pos,pos+q.length))+'</mark>'); idx=pos+q.length; count++; }
@@ -1063,6 +1132,7 @@ function renderReader(){
    iframe）顯示原稿，唔會靜靜跌返文字版。未上載原稿嘅文獻先用文字版。 */
 var pdfCache = {};
 var pdfView = null;
+var ANNO_COLORS=[{n:"紅",v:"#e03131"},{n:"藍",v:"#1971c2"},{n:"綠",v:"#2f9e44"},{n:"橙",v:"#f08c00"}];
 var pdfIdbKnown = {};
 function pdfDbOpen(){
   return new Promise(function(res, rej){
@@ -1400,10 +1470,109 @@ function renderPdfPage(view, n){
       return pdfjsLib.renderTextLayer({ textContentSource: tc, container: tl, viewport: viewport, textDivs: textDivs }).promise.then(function(){
         view.textDivs[n]=textDivs;
         view.rendered[n]=true; view.rendering[n]=false;
+        drawPageAnnotations(view, n);
         if(view.query) applyPdfFindHighlights(view, n);
       });
     });
   }).catch(function(){ view.rendering[n]=false; });
+}
+/* ================= 標註（畫筆／底線） =================
+   標註存入 it.annotations，跟文獻一齊保存（localStorage／JSON 備份）。
+   PDF：筆跡以正規化座標（0–1）存 points，底線存選取範圍嘅 rects，
+   換縮放比例重繪頁面時按比例重畫；文字版：底線存 quote，重繪內文時
+   包上帶色底線嘅 span。右欄「標註」清單可改色、跳頁、刪除。 */
+function rebuildTextBody(){
+  var body=document.getElementById("readerBody"); if(!body) return;
+  var fi=document.getElementById("findInput"); if(fi && fi.value.trim()) return;
+  var it=itemById(ui.readerId); if(!it) return;
+  var raw=ui.readerRawText||"";
+  if(!raw) return;
+  var html=esc(raw);
+  (it.annotations||[]).forEach(function(a){
+    if(a.type!=="underline" || !a.quote) return;
+    var q=esc(a.quote); var idx=html.indexOf(q);
+    if(idx>=0) html=html.slice(0, idx)+'<span class="ul-anno" style="border-bottom:3px solid '+a.color+'">'+q+'</span>'+html.slice(idx+q.length);
+  });
+  body.innerHTML=html;
+}
+function redrawAnnotations(it){
+  if(pdfView && pdfView.itemId===it.id && pdfView.doc){
+    Object.keys(pdfView.rendered||{}).forEach(function(n){ drawPageAnnotations(pdfView, parseInt(n,10)); });
+  } else rebuildTextBody();
+}
+function drawPageAnnotations(view, n, draft){
+  var shell=pdfPageEl(n); if(!shell) return;
+  var it=itemById(view.itemId); if(!it) return;
+  var annos=(it.annotations||[]).filter(function(a){ return a.page===n; });
+  var ul=shell.querySelector(".anno-under");
+  if(!ul){ ul=document.createElement("div"); ul.className="anno-under"; shell.appendChild(ul); }
+  ul.innerHTML=annos.filter(function(a){ return a.type==="underline"; }).map(function(a){
+    return (a.rects||[]).map(function(r){ return '<i style="left:'+(r.x*100)+'%;top:'+(r.y*100)+'%;width:'+(r.w*100)+'%;height:'+(r.h*100)+'%;border-bottom-color:'+a.color+'"></i>'; }).join("");
+  }).join("");
+  var cv=shell.querySelector(".anno-pen");
+  if(!cv){ cv=document.createElement("canvas"); cv.className="anno-pen"; shell.appendChild(cv); bindPenCanvas(cv, view, n); }
+  var W=shell.clientWidth, H=shell.clientHeight;
+  if(!W || !H) return;
+  if(cv.width!==W) cv.width=W;
+  if(cv.height!==H) cv.height=H;
+  cv.style.width=W+"px"; cv.style.height=H+"px";
+  var ctx=cv.getContext("2d");
+  ctx.clearRect(0,0,W,H);
+  ctx.lineCap="round"; ctx.lineJoin="round";
+  function stroke(pts, color){
+    if(!pts || pts.length<2) return;
+    ctx.strokeStyle=color; ctx.lineWidth=2.4;
+    ctx.beginPath();
+    pts.forEach(function(p, i){ var x=p[0]*W, y=p[1]*H; if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+    ctx.stroke();
+  }
+  annos.forEach(function(a){ if(a.type==="pen") stroke(a.points, a.color); });
+  if(draft) stroke(draft.points, draft.color);
+}
+function bindPenCanvas(cv, view, n){
+  var drawing=false, pts=null;
+  function pos(e){ var r=cv.getBoundingClientRect(); return [ (e.clientX-r.left)/r.width, (e.clientY-r.top)/r.height ]; }
+  cv.addEventListener("pointerdown", function(e){
+    if(ui.annoTool!=="pen") return;
+    e.preventDefault();
+    try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+    drawing=true; pts=[pos(e)];
+  });
+  cv.addEventListener("pointermove", function(e){
+    if(!drawing) return;
+    pts.push(pos(e));
+    drawPageAnnotations(view, n, {points:pts, color:ui.annoColor||"#e03131"});
+  });
+  function finish(){
+    if(!drawing) return; drawing=false;
+    if(pts && pts.length>1){
+      var it=itemById(view.itemId);
+      if(it){
+        it.annotations=it.annotations||[];
+        it.annotations.push({id:uid(), type:"pen", page:n, color:ui.annoColor||"#e03131", points:pts, createdAt:Date.now()});
+        it.updatedAt=Date.now(); save(); refreshNotesPanel(it);
+      }
+    }
+    pts=null; drawPageAnnotations(view, n);
+  }
+  cv.addEventListener("pointerup", finish);
+  cv.addEventListener("pointercancel", finish);
+}
+function bindAnnoToolbar(it){
+  var pen=document.getElementById("annoPen"), un=document.getElementById("annoUnder");
+  if(!pen || !un) return;
+  if(!ui.annoColor) ui.annoColor="#e03131";
+  var wrap=document.querySelector(".pdf-wrap");
+  function sync(){
+    pen.classList.toggle("toggle-on", ui.annoTool==="pen");
+    un.classList.toggle("toggle-on", ui.annoTool==="underline");
+    if(wrap) wrap.classList.toggle("pen-on", ui.annoTool==="pen");
+    document.querySelectorAll(".anno-dot").forEach(function(d){ d.classList.toggle("sel", d.getAttribute("data-color")===ui.annoColor); });
+  }
+  pen.addEventListener("click", function(){ ui.annoTool = ui.annoTool==="pen"? null : "pen"; sync(); if(ui.annoTool==="pen") toast("畫筆已開啟：喺原稿頁面上拖動即可繪畫，再按一次「筆」關閉。"); });
+  un.addEventListener("click", function(){ ui.annoTool = ui.annoTool==="underline"? null : "underline"; sync(); if(ui.annoTool==="underline") toast("底線工具已開啟：選取原稿文字即自動加底線，再按一次「底線」關閉。"); });
+  document.querySelectorAll(".anno-dot").forEach(function(d){ d.addEventListener("click", function(){ ui.annoColor=d.getAttribute("data-color"); sync(); }); });
+  sync();
 }
 function ensurePdfPageItems(view, n){
   if(view.pageItems[n]) return Promise.resolve(view.pageItems[n]);
@@ -1576,6 +1745,30 @@ function bindPdfSelection(view){
     var sel=window.getSelection(); if(!sel || sel.isCollapsed) return;
     var txt=sel.toString().trim(); if(txt.length<2) return;
     if(!scrollEl.contains(sel.anchorNode)) return;
+    if(ui.annoTool==="underline"){
+      try{
+        var range=sel.getRangeAt(0);
+        var anchorEl=sel.anchorNode && sel.anchorNode.parentElement;
+        var pageEl=anchorEl? anchorEl.closest(".pdf-page") : null;
+        if(pageEl){
+          var pageNo=parseInt(pageEl.getAttribute("data-page"),10);
+          var pr=pageEl.getBoundingClientRect();
+          var rects=[], crs=range.getClientRects();
+          for(var ri=0;ri<crs.length;ri++){ var rr=crs[ri]; if(rr.width<1||rr.height<1) continue; rects.push({x:(rr.left-pr.left)/pr.width, y:(rr.top-pr.top)/pr.height, w:rr.width/pr.width, h:rr.height/pr.height}); }
+          if(rects.length){
+            var itA=itemById(view.itemId);
+            if(itA){
+              itA.annotations=itA.annotations||[];
+              itA.annotations.push({id:uid(), type:"underline", page:pageNo, color:ui.annoColor||"#e03131", rects:rects, quote:txt.slice(0,400), createdAt:Date.now()});
+              itA.updatedAt=Date.now(); save();
+              drawPageAnnotations(view, pageNo); refreshNotesPanel(itA);
+              toast("已加底線標註（第 "+pageNo+" 頁）。");
+            }
+          }
+        }
+      }catch(e){}
+      sel.removeAllRanges(); hideSelBar(); return;
+    }
     ui.pendingQuote=txt.slice(0,4000);
     var bar=document.getElementById("selBar");
     try{
@@ -2450,7 +2643,7 @@ function exportText(items){
 /* ================= Edit form ================= */
 function fillCollectionSelect(sel){
   var cur=sel.value;
-  sel.innerHTML='<option value="">（未分類）</option>'+state.collections.map(function(c){ return '<option'+(c===cur?" selected":"")+'>'+esc(c)+'</option>'; }).join("");
+  sel.innerHTML='<option value="">未分類（不放入資料夾）</option>'+state.collections.map(function(c){ return '<option'+(c===cur?" selected":"")+'>'+esc(c)+'</option>'; }).join("");
   if(cur) sel.value=cur;
 }
 function openEdit(id){
@@ -2471,7 +2664,7 @@ function openEdit(id){
   document.getElementById("fYear").value=it?it.year||"":"";
   document.getElementById("fType").value=it?it.type||"期刊論文":"期刊論文";
   document.getElementById("fAuthors").value=it?it.authors||"":"";
-  document.getElementById("fCollection").value=it?it.collection||"":"";
+  document.getElementById("fCollection").value=it? (it.collection||"") : ((ui.collection && ui.collection!==NONE_COL)? ui.collection : "");
   document.getElementById("fContainer").value=it?it.container||"":"";
   document.getElementById("fPublisher").value=it?it.publisher||"":"";
   document.getElementById("fDoi").value=it?it.doi||"":"";
@@ -2561,10 +2754,11 @@ document.getElementById("btnAddTop2").addEventListener("click", function(){ open
 document.getElementById("btnNewCol").addEventListener("click", function(){ var f=document.getElementById("colForm"); f.style.display = f.style.display==="none"?"block":"none"; if(f.style.display==="block") document.getElementById("colName").focus(); });
 document.getElementById("colSave").addEventListener("click", function(){
   var name=document.getElementById("colName").value.trim(); if(!name) return;
-  if(state.collections.indexOf(name)>=0){ toast("已有同名分類。"); return; }
+  if(state.collections.indexOf(name)>=0){ toast("已有同名資料夾。"); return; }
   state.collections.push(name); document.getElementById("colName").value=""; document.getElementById("colForm").style.display="none";
-  save(); render(); toast("已建立分類「"+name+"」。");
+  save(); render(); toast("已建立資料夾「"+name+"」。喺文獻卡片下方嘅資料夾下拉，或者編輯文獻嗰陣，就可以將文獻放入去。");
 });
+document.getElementById("colName").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); document.getElementById("colSave").click(); } });
 var searchTimer=null;
 document.getElementById("globalSearch").addEventListener("input", function(e){
   clearTimeout(searchTimer);
@@ -2947,6 +3141,16 @@ document.getElementById("selSummary").addEventListener("click", function(){
   var q=ui.pendingQuote; hideSelBar();
   if(q) startSummary(q);
 });
+document.querySelectorAll(".sel-ul-dot").forEach(function(b){ b.addEventListener("click", function(){
+  var q=ui.pendingQuote; var color=b.getAttribute("data-ul"); hideSelBar();
+  if(!q) return;
+  if(!document.getElementById("readerBody")){ toast("PDF 原稿請用上方工具列嘅「底線」工具：開啟後選取文字即自動加底線。"); return; }
+  var it=itemById(ui.readerId); if(!it) return;
+  it.annotations=it.annotations||[];
+  it.annotations.push({id:uid(), type:"underline", page:0, color:color, quote:q.slice(0,400), createdAt:Date.now()});
+  it.updatedAt=Date.now(); save(); rebuildTextBody(); refreshNotesPanel(it);
+  toast("已加底線標註。");
+}); });
 document.getElementById("btnCopyTrans").addEventListener("click", function(){
   if(!transState.pairs.length){ toast("尚無譯文可複製。"); return; }
   copyText(transState.pairs.map(function(p){ return p.trans; }).join("\n\n"), "譯文已複製。");
