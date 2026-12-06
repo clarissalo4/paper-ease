@@ -60,10 +60,6 @@ a{color:inherit}
 .brand{font-size:17px;font-weight:700;letter-spacing:.02em}
 .brand small{display:block;font-size:11px;font-weight:400;color:var(--text3);letter-spacing:.06em;margin-top:1px}
 .sb-close{display:none;width:36px;height:36px;font-size:18px;color:var(--text2)}
-.btn-add{margin:8px 12px 4px;display:flex;align-items:center;gap:9px;padding:10px 12px;background:var(--accent);color:var(--accent-text);font-weight:600;font-size:14px;border-radius:var(--radius);text-align:left;transition:opacity .15s}
-.btn-add:hover{opacity:.85}
-.btn-add .plus{font-size:18px;line-height:1;font-weight:400}
-.btn-add small{display:block;font-weight:400;opacity:.75;font-size:11.5px}
 .sb-nav{padding:8px 8px 4px;overflow-y:auto;flex:1}
 .nav-item{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:var(--radius);font-size:14px;text-align:left;color:var(--text);transition:background .12s;min-height:38px}
 .nav-item:hover{background:var(--sidebar-hover)}
@@ -468,7 +464,6 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
       <div class="brand">PaperEase<small>研究文獻庫</small></div>
       <button class="sb-close" id="sbClose" aria-label="關閉選單">✕</button>
     </div>
-    <button class="btn-add" id="btnAddTop"><span class="plus">＋</span><span>新增文獻<small>貼上連結／DOI／ISBN 自動識別，或手動填寫</small></span></button>
     <nav class="sb-nav" id="sbNav">
       <button class="nav-item" data-view="all"><span class="ic">▦</span>全部文獻<span class="cnt" id="cntAll"></span></button>
       <button class="nav-item" data-view="pinned"><span class="ic">📌</span>置頂<span class="cnt" id="cntPin"></span></button>
@@ -975,7 +970,7 @@ function renderLibrary(){
   }
 
   if(!state.items.length){
-    html += '<div class="empty"><h2>文獻庫是空的</h2><p>按「新增文獻」加入第一篇：貼上連結、DOI 或 ISBN 即可自動識別書目資料，或手動填寫題名、作者與出處。</p><button class="btn primary" onclick="document.getElementById(\'btnAddTop\').click()">＋ 新增文獻</button></div>';
+    html += '<div class="empty"><h2>文獻庫是空的</h2><p>按右上角「＋ 新增文獻」加入第一篇：貼上連結、DOI 或 ISBN 即可自動識別書目資料，或手動填寫題名、作者與出處。</p></div>';
   } else if(!list.length){
     html += '<div class="empty"><h2>沒有符合的文獻</h2><p>試著清除搜尋或篩選條件。</p><button class="btn" id="btnClearFilter">清除篩選</button></div>';
   } else {
@@ -1103,9 +1098,8 @@ function renderPapers(){
     + '</div></div>';
 
   if(!state.items.length){
-    html+='<div style="padding:28px"><div class="empty"><h2>文獻庫是空的</h2><p>按「新增文獻」加入第一篇論文，加入後會即時出現在左邊列表，點選即可在右邊看到論文詳情。</p><button class="btn primary" id="btnPapersAdd">＋ 新增文獻</button></div></div>';
+    html+='<div style="padding:28px"><div class="empty"><h2>文獻庫是空的</h2><p>按右上角「＋ 新增文獻」加入第一篇論文，加入後會即時出現在左邊列表，點選即可在右邊看到論文詳情。</p></div></div>';
     root.innerHTML=html;
-    var ba=document.getElementById("btnPapersAdd"); if(ba) ba.addEventListener("click", function(){ openEdit(null); });
     bindPapersFilters(root);
     return;
   }
@@ -3501,9 +3495,9 @@ function chicagoFootnote(it){
   return {full:full, short:short};
 }
 function footnotesText(items){
-  return items.map(function(it, i){
+  return items.map(function(it){
     var fn=chicagoFootnote(it);
-    return (i+1)+". "+fn.full+"\n    後續引用："+fn.short;
+    return fn.full+"\n    後續引用："+fn.short;
   }).join("\n\n");
 }
 /* APA 7th 參考文獻表格式：Author, A. A. (Year). Title. Journal／Publisher. DOI/URL
@@ -3763,7 +3757,6 @@ document.getElementById("menuBtn").addEventListener("click", function(){
 });
 document.getElementById("sbClose").addEventListener("click", closeSidebarMobile);
 document.getElementById("scrim").addEventListener("click", closeSidebarMobile);
-document.getElementById("btnAddTop").addEventListener("click", function(){ openEdit(null); });
 document.getElementById("btnAddTop2").addEventListener("click", function(){ openEdit(null); });
 document.getElementById("btnNewCol").addEventListener("click", function(){ var f=document.getElementById("colForm"); f.style.display = f.style.display==="none"?"block":"none"; if(f.style.display==="block") document.getElementById("colName").focus(); });
 document.getElementById("colSave").addEventListener("click", function(){
