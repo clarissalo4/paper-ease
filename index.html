@@ -556,6 +556,31 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* ---------- 語言切換（繁中 / English） ---------- */
+.lang-row{display:flex;align-items:center;gap:8px;padding:10px 16px 2px}
+.lang-label{font-size:12px;color:var(--text3);letter-spacing:.04em}
+.lang-seg{display:inline-flex;border:1px solid var(--border2);margin-left:auto}
+.lang-seg button{padding:4px 12px;font-size:12.5px;min-height:30px;color:var(--text2);background:transparent}
+.lang-seg button.on{background:var(--accent);color:var(--accent-text);font-weight:700}
+html[lang="en"] .sb-foot-state::after{content:"Click to collapse"}
+html[lang="en"] .sb-foot.collapsed .sb-foot-state::after{content:"Click to expand"}
+/* 英文介面時，「全部文獻」頁用 Times New Roman */
+html[lang="en"] .wrap.lib-mode{font-family:"Times New Roman","Liberation Serif",Times,serif}
+html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[lang="en"] .wrap.lib-mode textarea{font-family:inherit}
+
+/* ---------- AI 使用額度 ---------- */
+.usage-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.usage-stat{border:1px solid var(--border);padding:12px 14px;background:var(--sidebar)}
+.usage-stat .v{font-size:22px;font-weight:700;line-height:1.2}
+.usage-stat .k{font-size:12px;color:var(--text3);margin-top:2px}
+.usage-list{font-size:13px;color:var(--text2);line-height:1.9}
+.usage-list .row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border);padding:3px 0}
+.usage-list .row:last-child{border-bottom:none}
+.usage-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.depth-seg{display:inline-flex;border:1px solid var(--border2)}
+.depth-seg button{padding:5px 12px;font-size:13px;min-height:32px;color:var(--text2);background:transparent}
+.depth-seg button.on{background:var(--accent);color:var(--accent-text);font-weight:700}
 </style>
 </head>
 <body>
@@ -568,6 +593,7 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
       <div class="brand">PaperEase<small>研究文獻庫</small></div>
       <button class="sb-close" id="sbClose" aria-label="關閉選單">✕</button>
     </div>
+    <div class="lang-row"><span class="lang-label">介面語言</span><span class="lang-seg" role="group" aria-label="介面語言 Interface language"><button id="langZh" class="on">繁中</button><button id="langEn">EN</button></span></div>
     <nav class="sb-nav" id="sbNav">
       <button class="nav-item" data-view="all"><span class="ic">▦</span>全部文獻<span class="cnt" id="cntAll"></span></button>
       <button class="nav-item" data-view="pinned"><span class="ic">📌</span>置頂<span class="cnt" id="cntPin"></span></button>
@@ -583,7 +609,7 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
       <div id="colList"></div>
       <div id="colForm" style="display:none;padding:4px 10px">
         <div style="display:flex;gap:6px">
-          <input id="colName" placeholder="資料夾名稱，例如：日佔時期" style="flex:1;border:1px solid var(--border2);padding:7px 10px;font-size:13.5px;min-width:0">
+          <input id="colName" placeholder="資料夾名稱，例如：城市史" style="flex:1;border:1px solid var(--border2);padding:7px 10px;font-size:13.5px;min-width:0">
           <button class="btn small primary" id="colSave">建立</button>
         </div>
       </div>
@@ -592,6 +618,7 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
       <button class="sb-foot-toggle" id="sbFootToggle" aria-expanded="true" aria-controls="sbFootBody"><span class="sb-foot-label">工具與設定</span><span class="sb-foot-state" aria-hidden="true"></span><span class="sb-foot-chev" aria-hidden="true">▾</span></button>
       <div class="sb-foot-body" id="sbFootBody">
       <button class="nav-item" id="btnAiSettings"><span class="ic">譯</span>AI 設定（翻譯／對話）<span class="cnt ai-status" id="aiStatus">未設定</span></button>
+      <button class="nav-item" id="btnAiUsage"><span class="ic">◔</span>AI 使用額度<span class="cnt" id="aiUsageCnt"></span></button>
       <button class="nav-item" id="btnExportSel"><span class="ic">⤴</span>匯出至 NotebookLM</button>
       <button class="nav-item" id="btnFootnotes"><span class="ic">¶</span>匯出引用</button>
       <button class="nav-item" id="btnBackup"><span class="ic">⭳</span>匯出備份（JSON）</button>
@@ -675,7 +702,7 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
         <div class="field"><label>存取日期</label><input id="fAccessed" type="date"></div>
       </div>
       <div class="hint" style="margin:-6px 0 13px">書籍、檔案、報紙與網頁通常沒有 DOI，留空即可：貼上連結（例如國立國會圖書館數位典藏、檔案館線上目錄）再填題名、作者／編者、出版社與年份即可入庫；網上來源建議填存取日期。</div>
-      <div class="field"><label>標籤（以逗號分隔）</label><input id="fTags" placeholder="日佔時期, 教育, 婦女"><div class="hint">以逗號分隔，例如：日佔時期, 教育, 婦女</div></div>
+      <div class="field"><label>標籤（以逗號分隔）</label><input id="fTags" placeholder="城市史, 口述歷史, 待精讀"><div class="hint">以逗號分隔，例如：城市史, 口述歷史, 待精讀</div></div>
       <div class="field">
         <label>摘要</label>
         <textarea id="fAbstract" rows="4" placeholder="可手動填寫，或按下方「生成摘要」自動取得／生成"></textarea>
@@ -796,6 +823,7 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
         <li>核對欄位後按「儲存」。</li>
         <li>在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。</li>
         <li>定期以左欄「匯出備份（JSON）」備份資料。</li>
+        <li>左欄頂部可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。</li>
       </ol>
       <details>
         <summary>新增與整理</summary>
@@ -807,7 +835,7 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
           <li>以左欄「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。</li>
           <li>頂部搜尋欄可搜尋題名、作者、標籤與筆記內容。</li>
           <li>文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。</li>
-          <li>「全部文獻」頁右邊設有「論文詳情」欄：按任何一篇文獻的卡片或「詳情」掣，詳情欄即顯示該篇的詳情與操作（開始閱讀、打開／自動抓取 PDF、複製引用、星標、作者／年份／出處／連結／加入日期／翻譯／筆記與劃線數量／摘要），並可直接喺詳情欄寫同改筆記。按詳情欄右上角「✕」可收起詳情欄，文獻列表即佔滿全闊；收起後按列表上方「顯示論文詳情」，或再按任何一篇文獻，即可重新顯示。</li>
+          <li>「全部文獻」頁右邊設有「論文詳情」欄：按任何一篇文獻的卡片或「詳情」掣，詳情欄即顯示該篇的詳情與操作（開始閱讀（有原稿會直接在閱讀器顯示原 PDF）、未有原稿時自動抓取 PDF、複製引用、星標、作者／年份／出處／連結／加入日期／翻譯／筆記與劃線數量／摘要），並可直接喺詳情欄寫同改筆記。按詳情欄右上角「✕」可收起詳情欄，文獻列表即佔滿全闊；收起後按列表上方「顯示論文詳情」，或再按任何一篇文獻，即可重新顯示。</li>
           <li>左欄「論文列表」是表格頁：每行一篇論文，欄位包括題名、作者、年份、出處、狀態同進度；按任何一行會去「全部文獻」頁顯示該篇詳情。</li>
         </ul>
       </details>
@@ -826,9 +854,10 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
         <summary>AI 功能（需自備金鑰）</summary>
         <ul>
           <li>於左欄「AI 設定（翻譯／對話）」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq）。金鑰僅儲存於本瀏覽器，不會納入備份。翻譯、摘要與對話共用同一金鑰與模型設定。</li>
+          <li>左欄「AI 使用額度」會顯示本機統計（本月／總呼叫次數同 tokens 用量），並連去服務商官方用量頁對數，唔怕無知無覺用曬額度。</li>
           <li>閱讀器可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。</li>
           <li>「AI 摘要」可摘要全文或選取部分，結果顯示於右欄，可複製或存為筆記。</li>
-          <li>左欄「AI 對話」：揀提問範圍（目前列表／全部文獻／自選文獻／單篇），輸入問題後，AI 會根據所選文獻的題名、摘要、筆記與全文節錄回答，並以 [1]、[2] 標示引用來源；亦可用頁面上的快捷問題（總結重點、共通點與分歧、分類整理、研究缺口、文獻回顧大綱）。在「全部文獻」詳情欄按「問 AI（以此篇提問）」或在閱讀器按「問 AI」，會直接以該篇為範圍開啟對話。範圍只有單篇時，回答下方可按「存為呢篇嘅筆記」保存。對話內容只保留於今個工作階段，不會寫入備份；提問時所選文獻內容會傳送給你自選的 AI 服務商，費用按你的帳戶計算。</li>
+          <li>左欄「AI 對話」：揀提問範圍（目前列表／全部文獻／自選文獻／單篇），輸入問題後，AI 會根據所選文獻的題名、摘要、筆記與全文節錄回答，並以 [1]、[2] 標示引用來源；亦可用頁面上的快捷問題（總結重點、共通點與分歧、分類整理、研究缺口、文獻回顧大綱）。在「全部文獻」詳情欄按「問 AI（以此篇提問）」或在閱讀器按「問 AI」，會直接以該篇為範圍開啟對話。範圍只有單篇時，回答下方可按「存為呢篇嘅筆記」保存。對話紀錄保存於本瀏覽器（唔會寫入備份），可隨時開新對話，舊對話喺「對話紀錄」開返；頁面可揀「回答長度」（簡短／標準／詳細）控制 token 用量。提問時所選文獻內容會傳送給你自選的 AI 服務商，費用按你的帳戶計算。</li>
           <li>新增／編輯表單的「生成摘要」會先查閱公開摘要，查不到才以 AI 依全文生成，填入欄位供核對。</li>
         </ul>
       </details>
@@ -899,6 +928,14 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
           </select></span>
         </div>
       </div>
+      <div class="field"><label>回答長度／思考深度（慳 token）</label>
+        <span class="select-wrap"><select id="aiDepth">
+          <option value="brief">簡短：只講重點，最慳 token</option>
+          <option value="standard" selected>標準：長短適中</option>
+          <option value="deep">詳細：深入分析，用多啲 token</option>
+        </select></span>
+        <div class="hint">套用於「AI 對話」、「AI 摘要」同表單「生成摘要」：簡短會限制 AI 輸出長度，問簡單問題時唔使浪費額度；翻譯唔受影響（譯文要完整，唔會截短）。亦可喺「AI 對話」頁即時切換。</div>
+      </div>
       <div class="status-line" id="aiStatusLine"></div>
     </div>
     <div class="modal-foot">
@@ -921,6 +958,30 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
       <button class="btn" id="btnCopyTrans">複製譯文</button>
       <button class="btn" id="btnSaveTransNote">存為筆記</button>
       <button class="btn primary" data-close="transOverlay">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ AI USAGE MODAL ============ -->
+<div class="overlay" id="usageOverlay">
+  <div class="modal wide">
+    <div class="modal-head"><h2>AI 使用額度</h2><button data-close="usageOverlay">✕</button></div>
+    <div class="modal-body">
+      <div class="ai-note">以下係<strong>呢個瀏覽器入面</strong>嘅使用統計（由本頁記錄每次 AI 呼叫，同金鑰一樣只存於本機、唔入備份）。實際餘額、免費額度同收費以服務商為準：免費層（OpenRouter／Groq／Gemini 免費層）有用量上限，用曬會等一段時間或第二日先恢復；要睇準確數字，請去返你用緊嗰間服務商嘅用量頁。</div>
+      <div class="usage-grid" id="usageGrid"></div>
+      <div class="field"><label>按功能分類（全部時間）</label><div class="usage-list" id="usageByKind"></div></div>
+      <div class="field"><label>最近使用紀錄</label><div class="usage-list" id="usageRecent"></div></div>
+      <div class="usage-links">
+        <a class="btn small" href="https://aistudio.google.com/" target="_blank" rel="noopener" style="text-decoration:none">Google AI Studio（Gemini）↗</a>
+        <a class="btn small" href="https://platform.openai.com/usage" target="_blank" rel="noopener" style="text-decoration:none">OpenAI 用量頁 ↗</a>
+        <a class="btn small" href="https://openrouter.ai/activity" target="_blank" rel="noopener" style="text-decoration:none">OpenRouter Activity ↗</a>
+        <a class="btn small" href="https://console.groq.com/" target="_blank" rel="noopener" style="text-decoration:none">Groq Console ↗</a>
+      </div>
+      <div class="status-line" id="usageStatus"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="btnUsageClear" style="margin-right:auto">清除本機統計</button>
+      <button class="btn primary" data-close="usageOverlay">關閉</button>
     </div>
   </div>
 </div>
@@ -963,9 +1024,343 @@ function load(){
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){ toast("儲存空間不足，請匯出備份並刪除部分全文。"); } }
 function uid(){ return "id" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(function(){ t.classList.remove("show"); },2600); }
+function toast(msg){ var t=document.getElementById("toast"); t.textContent=trStr(msg); t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(function(){ t.classList.remove("show"); },2600); }
 function itemById(id){ for(var i=0;i<state.items.length;i++) if(state.items[i].id===id) return state.items[i]; return null; }
 function statusOf(it){ if(it.progress>=100) return "已讀完"; if(it.progress>0) return "閱讀中"; return "未讀"; }
+
+/* ================= 介面語言（繁中 / English） =================
+   語言偏好獨立存於 localStorage（paperease-ui-lang），唔入文獻庫備份。
+   做法：字典 EN 將介面中文原文對應英文，ENP 處理帶數字／名稱嘅句式；
+   walker 行過 DOM 翻譯文字節點同 placeholder/title/aria-label/data-label
+   屬性，MutationObserver 處理之後動態加嘅內容；切返繁中時用 WeakMap
+   還原原文再重新 render。用戶自己嘅資料（題名、摘要、筆記、引文、
+   資料夾名、連結名、對話內容、引用格式、PDF 文字層）唔會翻譯：
+   walker 會跳過嗰啲區域，字典亦只對應介面字串本身。 */
+var UI_LANG_KEY="paperease-ui-lang";
+var uiLang="zh";
+try{ uiLang = localStorage.getItem(UI_LANG_KEY)==="en" ? "en" : "zh"; }catch(e){}
+function fmtDateEn(y, mo, d){
+  var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return d+" "+months[mo-1]+" "+y;
+}
+var EN = {
+"介面語言":"Language","研究文獻庫":"Research Library","關閉選單":"Close menu","開啟選單":"Open menu",
+"全部文獻":"All Sources","置頂":"Pinned","星標":"Starred","最近閱讀":"Recently Read","閱讀中":"Reading","論文列表":"Paper List","AI 對話":"AI Chat",
+"常用資料庫":"Quick Databases","一按開啟 ↗":"Tap to open ↗","管理連結":"Manage Links","資料夾（主題分類）":"Folders (by Topic)","＋ 新增資料夾":"＋ New Folder","建立":"Create",
+"工具與設定":"Tools & Settings","AI 設定（翻譯／對話）":"AI Settings (Translate / Chat)","AI 使用額度":"AI Usage","未設定":"Not Set","已連結":"Connected",
+"匯出至 NotebookLM":"Export to NotebookLM","匯出引用":"Export Citations","匯出備份（JSON）":"Export Backup (JSON)","匯入備份":"Import Backup","使用說明 / README":"Help / README",
+"資料只存於此瀏覽器。換裝置前請先匯出備份。":"Data is stored only in this browser. Export a backup before switching devices.",
+"搜尋題名、作者、標籤、筆記…":"Search titles, authors, tags, notes…","選取匯出":"Select to Export","完成選取":"Done Selecting","＋ 新增文獻":"＋ Add Source",
+"刪除資料夾（入面文獻會移出資料夾）":"Delete folder (its sources will be moved out of the folder)",
+"尚未建立資料夾。按「＋ 新增資料夾」按主題整理文獻，例如：城市史、口述歷史、教育史。未放入資料夾的文獻會直接顯示於「全部文獻」。":"No folders yet. Click “＋ New Folder” to organise sources by topic, e.g. urban history, oral history, education history. Sources not in a folder appear directly under “All Sources”.",
+"資料夾名稱，例如：城市史":"Folder name, e.g. Urban History",
+"全部類型":"All Types","全部狀態":"All Statuses","未讀":"Unread","已讀完":"Finished","已讀":"Read","在讀":"Reading",
+"最近更新":"Recently Updated","題名":"Title","年份（新至舊）":"Year (Newest First)","閱讀進度":"Reading Progress",
+"顯示論文詳情":"Show Details Panel","重新顯示右邊的論文詳情欄":"Show the details panel again",
+"全選本頁":"Select All on Page","匯出已選註腳":"Export Selected Footnotes",
+"文獻庫是空的":"Your Library Is Empty","按右上角「＋ 新增文獻」加入第一篇：貼上連結、DOI 或 ISBN 即可自動識別書目資料，或手動填寫題名、作者與出處。":"Click “＋ Add Source” at the top right to add your first source: paste a link, DOI or ISBN to auto-fill the bibliographic details, or type the title, author and source manually.",
+"沒有符合的文獻":"No Matching Sources","試著清除搜尋或篩選條件。":"Try clearing the search or filters.","清除篩選":"Clear Filters",
+"（無題名）":"(Untitled)","無筆記":"No notes","有 PDF 原稿":"PDF attached","有全文":"Full text","原文連結 ↗":"Original Link ↗",
+"詳情":"Details","閱讀":"Read","引用":"Cite","查撤稿":"Check Retraction","編輯":"Edit","刪除":"Delete","再按一次確認刪除":"Click Again to Confirm","確認刪除？":"Confirm Delete?",
+"將此文獻移至資料夾":"Move this source to a folder","移動至資料夾":"Move to folder","（無資料夾）":"(No folder)","（不放入資料夾）":"(No folder)",
+"撤稿：未檢查":"Retraction: Not Checked","已被撤稿":"Retracted","編輯關注／更正":"Editorial Concern / Correction","未見撤稿記錄":"No Retraction Found",
+"· 未讀":"· Unread","· 閱讀中":"· Reading","· 已讀完":"· Finished",
+"論文詳情":"Paper Details","收起論文詳情欄":"Hide details panel","收起論文詳情欄，列表佔滿全闊":"Hide the details panel so the list takes the full width",
+"▷ 開始閱讀":"▷ Start Reading","⭳ 自動抓取 PDF（以 DOI）":"⭳ Fetch PDF by DOI","↗ 開啟原文連結":"↗ Open Original Link",
+"複製引用":"Copy Citation","引用格式":"Citation Formats","💬 問 AI（以此篇提問）":"💬 Ask AI (About This Paper)",
+"作者":"Author","年份":"Year","出處":"Source","出版社":"Publisher","連結":"Link","添加":"Added","翻譯":"Translation",
+"在閱讀器翻譯":"Translate in Reader","尚未填寫摘要。":"No abstract yet.","摘要":"Abstract",
+"閱讀／筆記":"Reading / Notes","編輯筆記":"Edit Note","儲存修改":"Save Changes","儲存筆記":"Save Note","新增筆記":"New Note","✎ 編輯":"✎ Edit",
+"引文保持不變，只修改筆記內容。Ctrl／⌘ + Enter 儲存，Esc 取消。":"The quotation stays unchanged; only the note text is edited. Ctrl/⌘ + Enter to save, Esc to cancel.",
+"（未有筆記文字）":"(No note text)","尚無筆記。在下方寫低第一則筆記，或在閱讀器選取文字新增標記筆記。":"No notes yet. Write your first note below, or select text in the reader to add a marked note.",
+"寫下想法、頁碼或與其他文獻的關係":"Write your thoughts, page numbers, or how this relates to other sources",
+"筆跡":"Pen strokes","底線":"Underline","· 文字版":"· Text version","（無選取文字）":"(No text selected)",
+"沒有符合篩選的論文":"No Papers Match the Filters","按右上角「＋ 新增文獻」加入第一篇論文，加入後會即時出現在下方表格。":"Click “＋ Add Source” at the top right to add your first paper; it will appear in the table below right away.",
+"未填作者":"No author","狀態":"Status","進度":"Progress","操作":"Actions","類型篩選":"Filter by type","閱讀狀態篩選":"Filter by reading status","排序":"Sort",
+"常用資料庫連結":"Database Links","自訂常用檢索平台，按「開啟」直接跳轉搜尋。用每張卡的 ↑ ↓ 掣或拖放 ⋮⋮ 手柄調整順序，左欄捷徑與文獻庫頂部會跟住同一順序顯示。":"Customise your go-to research platforms and click “Open” to jump straight there. Reorder with the ↑ ↓ buttons on each card or by dragging the ⋮⋮ handle; the sidebar shortcuts and the strip at the top of the library follow the same order.",
+"＋ 新增連結":"＋ Add Link","尚未加入連結":"No Links Yet","加入常用的資料庫，例如圖書館舊報紙系統、期刊資料庫。":"Add databases you use often, e.g. a library newspaper archive or a journal database.",
+"開啟 ↗":"Open ↗","拖放調整順序":"Drag to reorder","上移":"Move Up","下移":"Move Down",
+"提問範圍":"Ask About","目前列表":"Current List","自選文獻":"Choose Sources","單篇":"Single Paper","選擇單篇文獻":"Choose a paper","輸入問題":"Type your question",
+"根據你揀選的文獻提問，例如比較共通點、總結重點、整理研究缺口。":"Ask questions about the sources you choose — compare common ground, summarise key points, map research gaps.",
+"尚未設定 AI 金鑰":"AI key not set","AI 設定":"AI Settings","清除對話":"Clear Chat","文獻庫尚無文獻。":"No sources in the library yet.",
+"總結呢批文獻嘅重點":"Summarise the key points of these sources","呢批文獻有咩共通點同分歧？":"What do these sources have in common, and where do they disagree?","按主題幫我分類整理呢批文獻":"Organise these sources by theme","呢批文獻有咩研究缺口或未答嘅問題？":"What research gaps or unanswered questions do these sources leave?","幫我寫一段文獻回顧大綱":"Draft a literature review outline from these sources",
+"輸入問題，例如：呢幾篇有咩共通點同分歧？（Enter 傳送，Shift+Enter 換行）":"Type a question, e.g. What do these papers have in common, and where do they disagree? (Enter to send, Shift+Enter for a new line)",
+"傳送":"Send","傳送中…":"Sending…",
+"提問會將上方範圍內的文獻內容（題名、摘要、筆記、全文節錄）傳送給你自選的 AI 服務商作答，費用按你的帳戶計算。AI 回答可能有誤，引用前請對照原文核實。":"Your question sends the sources in the scope above (titles, abstracts, notes and full-text excerpts) to the AI provider you chose; charges follow your own account. AI answers can be wrong — check the original text before citing.",
+"揀好範圍，就可以開始問":"Pick a scope, then start asking","上方揀提問範圍（目前列表／全部／自選／單篇），再輸入問題。AI 會根據所選文獻的摘要、筆記同全文節錄回答，並以 [1]、[2] 標示引用來源。例如可以問：「呢幾篇有咩共通點？」「幫我總結呢篇」「邊篇最支持我嘅論點？」":"Choose a scope above (current list / all / your pick / single paper), then type a question. The AI answers from the selected sources' abstracts, notes and full-text excerpts, marking citations as [1], [2]. Try: “What do these have in common?” “Summarise this one for me” “Which paper best supports my argument?”",
+"未能完成":"Failed","AI 回答":"AI Answer","複製回答":"Copy Answer","存為呢篇嘅筆記":"Save as a Note on This Paper","AI 正在閱讀所選文獻並思考…":"AI is reading the selected sources and thinking…",
+"＋ 新對話":"＋ New Chat","新對話":"New Chat","尚無對話紀錄。":"No chat history yet.","回答長度":"Answer Length","簡短":"Brief","標準":"Standard","詳細":"Detailed",
+"簡短最慳 token；詳細會用多啲額度":"Brief uses the fewest tokens; Detailed uses more of your quota",
+"本月呼叫次數":"Calls This Month","總呼叫次數":"Total Calls","本月輸入 tokens":"Input Tokens This Month","本月輸出 tokens":"Output Tokens This Month",
+"按功能分類（全部時間）":"By Feature (All Time)","最近使用紀錄":"Recent Usage","尚無紀錄":"No records yet",
+"尚無紀錄。用 AI 翻譯、摘要或對話之後，呢度會即時更新。":"No records yet. After you translate, summarise or chat with AI, usage will show up here right away.",
+"清除本機統計":"Clear Local Stats","已清除本機統計。":"Local usage stats cleared.",
+"對話":"Chat","測試連接":"Test Connection",
+"以下係":"The figures below are from ","呢個瀏覽器入面":"this browser",
+"嘅使用統計（由本頁記錄每次 AI 呼叫，同金鑰一樣只存於本機、唔入備份）。實際餘額、免費額度同收費以服務商為準：免費層（OpenRouter／Groq／Gemini 免費層）有用量上限，用曬會等一段時間或第二日先恢復；要睇準確數字，請去返你用緊嗰間服務商嘅用量頁。":"'s own usage log (recorded by this page at each AI call, stored only on this device like your key, and never included in backups). Your actual balance, free-tier allowance and charges are decided by the provider: free tiers (OpenRouter / Groq / Gemini free tier) have usage caps that reset after a while or the next day. For exact numbers, check your provider's usage page.",
+"（localStorage），不會上載到任何伺服器、不會寫入備份檔，分享這個網站給朋友也不會帶走你的金鑰。翻譯、摘要同「AI 對話」時，瀏覽器會直接連去你選的 AI 服務商，並將你揀選範圍內的文獻內容（題名、摘要、筆記、全文節錄）傳送給該服務商作答，費用按你自己的帳戶計算；":" (localStorage). It is never uploaded to any server or included in backups, and sharing this site with friends never shares your key. For translation, summaries and AI Chat, your browser connects directly to the AI provider you chose and sends the sources in your selected scope (titles, abstracts, notes and full-text excerpts) for the answer; charges follow your own account;",
+"OpenRouter 同 Groq 有免費金鑰同免費模型，唔使畀錢":"OpenRouter and Groq offer free keys and free models",
+"（有每分鐘／每日用量上限）。清除瀏覽器資料或按下方「清除金鑰」即可移除。":" (with per-minute / daily caps). Clear your browser data, or use “Clear Key” below, to remove it.",
+"Gemini 金鑰可在 Google AI Studio 免費申請；OpenAI 金鑰在 OpenAI Platform 的 API Keys 頁面建立。如用 Google Cloud 建立的金鑰，請將「API 限制」設為 Gemini API、「應用程式限制」先留「無」，金鑰會以網址參數 key= 的形式傳送。":"Get a free Gemini key from Google AI Studio; create OpenAI keys on the OpenAI Platform API Keys page. For keys created in Google Cloud, set the API restriction to the Gemini API and leave the application restriction as None for now; the key is sent as a key= URL parameter.",
+"Gemini 金鑰可在 Google AI Studio 免費申請（要完全免費，個 project 唔好綁 billing）。如用 Google Cloud 建立的金鑰，請將「API 限制」設為 Gemini API、「應用程式限制」先留「無」，金鑰會以網址參數 key= 的形式傳送。":"Get a free Gemini key from Google AI Studio (for a fully free key, don't attach billing to the project). For keys created in Google Cloud, set the API restriction to the Gemini API and leave the application restriction as None for now; the key is sent as a key= URL parameter.",
+"OpenAI 金鑰在 OpenAI Platform 的 API Keys 頁面建立（sk- 開頭）。":"Create OpenAI keys on the OpenAI Platform API Keys page (they start with sk-).",
+"OpenRouter 金鑰：喺 openrouter.ai 註冊後，喺 Keys 頁面免費建立（sk-or- 開頭），唔使信用卡。模型要揀名稱帶「:free」嘅先係免費；免費層大約每分鐘 20 次、每日 50 次。":"OpenRouter keys: sign up at openrouter.ai and create one free on the Keys page (starts with sk-or-), no credit card needed. Only models with “:free” in the name are free; the free tier allows roughly 20 requests per minute and 50 per day.",
+"Groq 金鑰：喺 console.groq.com 註冊後，喺 API Keys 頁面免費建立（gsk_ 開頭），唔使信用卡。免費層大約每分鐘 30 次、每日 1,000 次；只有開源模型（Llama、Qwen 等）。":"Groq keys: sign up at console.groq.com and create one free on the API Keys page (starts with gsk_), no credit card needed. The free tier allows roughly 30 requests per minute and 1,000 per day; open models only (Llama, Qwen, etc.).",
+"使用說明":"Help","下載 README.md":"Download README.md",
+"PaperEase 是個人研究文獻管理工具，結合書目管理與閱讀筆記。所有資料僅儲存於本瀏覽器。":"PaperEase is a personal research library tool combining bibliography management with reading notes. All data is stored only in this browser.",
+"快速開始":"Quick Start","新增與整理":"Adding & Organising","閱讀與標記":"Reading & Marking","AI 功能（需自備金鑰）":"AI Features (Bring Your Own Key)","匯出與備份":"Export & Backup","資料與限制":"Data & Limitations",
+"按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；貼上 DOI 後，如該文獻有開放取用 PDF，會自動嘗試下載並存入文獻；或上載 PDF 自動辨識。":"Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details. After pasting a DOI, if an open-access PDF exists, it is downloaded and attached automatically; or upload a PDF for auto-detection.",
+"核對欄位後按「儲存」。":"Check the fields, then click “Save”.",
+"在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。":"Click “Read” on a source card to open the reader; select text to write notes and add underlines.",
+"定期以左欄「匯出備份（JSON）」備份資料。":"Back up regularly with “Export Backup (JSON)” in the sidebar.",
+"左欄頂部可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。":"Use the switch at the top of the sidebar to change the interface language (Traditional Chinese / English). In English, the All Sources page is set in Times New Roman.",
+"左欄「AI 使用額度」會顯示本機統計（本月／總呼叫次數同 tokens 用量），並連去服務商官方用量頁對數，唔怕無知無覺用曬額度。":"“AI Usage” in the sidebar shows this browser's own statistics (calls this month / in total, and token usage) and links to your provider's official usage page, so your quota never runs out unnoticed.",
+"OpenAI 用量頁 ↗":"OpenAI Usage ↗"
+};
+var ENP = [
+ [/^(\d+) 篇文獻$/, "$1 sources"],
+ [/^(\d+) 篇論文$/, "$1 papers"],
+ [/^(\d+) 個連結$/, "$1 links"],
+ [/^(\d+) 則訊息$/, "$1 messages"],
+ [/^對話紀錄（(\d+)）$/, "Chat History ($1)"],
+ [/^匯出已選（(\d+)）$/, "Export Selected ($1)"],
+ [/^被引用 (\d+) 次（Crossref）$/, "Cited $1 times (Crossref)"],
+ [/^標記與筆記（(\d+)）$/, "Marks & Notes ($1)"],
+ [/^劃線／標註（(\d+)）$/, "Highlights / Annotations ($1)"],
+ [/^第 (\d+) 頁$/, "Page $1"],
+ [/^(\d+) 分鐘前$/, "$1 min ago"],
+ [/^(\d+) 小時前$/, "$1 h ago"],
+ [/^(\d{4})年(\d{1,2})月(\d{1,2})日$/, function(m,y,mo,d){ return fmtDateEn(+y,+mo,+d); }],
+ [/^已讀 (\d+)% · (.+)$/, function(m,p,s){ return "Read "+p+"% · "+trStr(s); }],
+ [/^進度 (\d+)% · (.+) · 筆記 (\d+) 則 · 劃線 (\d+) 處$/, function(m,p,s,n,a){ return "Progress "+p+"% · "+trStr(s)+" · "+n+" notes · "+a+" highlights"; }],
+ [/^(\d+) 則筆記 · (\d+) 處劃線$/, "$1 notes · $2 highlights"],
+ [/^筆記 (\d+) 則$/, "$1 notes"],
+ [/^將傳送 (\d+) 篇 · 約 ([\d,]+) 字(（.+）)?$/, function(m,n,c,x){ return "Will send "+n+" sources · about "+c+" characters"+(x? " (long content trimmed to the start of each paper)" : ""); }],
+ [/^AI 回答 · 根據 (\d+) 篇文獻$/, "AI Answer · Based on $1 sources"],
+ [/^(\d+) 篇論文 · 表格一覽。.*$/, function(m,n){ return n+" papers · Table overview. Click any row to show its details in the panel on the All Sources page."; }],
+ [/^譯文（(.+)）$/, function(m,l){ return "Translation ("+trStr(l)+")"; }],
+ [/^AI 翻譯 · (.*) → (.+)$/, function(m,a,b){ return "AI Translation · "+trStr(a)+" → "+trStr(b); }],
+ [/^上移 (.+)$/, "Move up: $1"],
+ [/^下移 (.+)$/, "Move down: $1"],
+ [/^存取日期 (\d{4}-\d{2}-\d{2})$/, "Accessed $1"],
+ [/^(.+) · (\d+) 則訊息( · 進行中)?$/, function(m,d,n,act){ return trStr(d)+" · "+n+" messages"+(act? " · Active" : ""); }],
+ [/^(\d+) 次 · ([\d,]+) tokens$/, "$1 calls · $2 tokens"],
+ [/^(\d+) 次$/, "$1 calls"],
+ [/^(.+?) · 入 ([\d,]+) \/ 出 ([\d,]+) tokens$/, "$1 · In $2 / Out $3 tokens"],
+ [/^(\d+\/\d+ \d{2}:\d{2}) · (.+?) · (.+)$/, function(m,w,p,k){ return w+" · "+p+" · "+trStr(k); }],
+ [/^已刪除資料夾「(.+)」，入面文獻已移出資料夾。$/, "Folder “$1” was deleted; its sources were moved out of the folder."],
+ [/^已將文獻移至資料夾「(.+)」。$/, "Source moved to folder “$1”."],
+ [/^已建立資料夾「(.+)」。.*$/, "Folder “$1” created. Use the folder dropdown on a source card, or the edit form, to file sources into it."],
+ [/^已存為「(.+)」的筆記。$/, "Saved as a note on “$1”."],
+ [/^回答失敗：(.+?) 請喺「AI 設定」檢查金鑰與模型名稱，或稍後再試。$/, function(m,e){ return "Answer failed: "+e+" Check your key and model name in AI Settings, or try again later."; }],
+ [/^摘要失敗：(.+)$/, "Summary failed: $1"],
+ [/^翻譯失敗：(.+?)。請在「AI 翻譯設定」檢查金鑰與模型名稱。$/, function(m,e){ return "Translation failed: "+e+". Check your key and model name in AI Settings."; }],
+ [/^連接失敗：(.+)$/, "Connection failed: $1"]
+];
+Object.assign(EN, {
+"⌄ 工具列":"⌄ Toolbar","顯示頂部搜尋欄、標題工具列同 PDF 工具列":"Show the top search bar, title toolbar and PDF toolbar","收起工具列 ⌃":"Hide Toolbar ⌃","收起頂部搜尋欄、標題工具列同 PDF 工具列，騰出更多閱讀空間":"Hide the top bars to make more room for reading",
+"← 返回列表":"← Back to List","在本文搜尋關鍵字":"Search within this text","上一個":"Previous","下一個":"Next",
+"複製首次註腳":"Copy First Footnote","複製後續註腳":"Copy Subsequent Footnote","複製 APA":"Copy APA","譯 翻譯全文":"Translate Full Text","摘 AI 摘要":"AI Summary","💬 問 AI":"💬 Ask AI","↩ 復原":"↩ Undo",
+"復原上一步新增嘅標註或筆記（Ctrl/⌘+Z）":"Undo the last mark or note added (Ctrl/⌘+Z)","⭱ 更換 PDF":"⭱ Replace PDF","⭱ 上載 PDF":"⭱ Upload PDF","⭳ 自動抓取 PDF":"⭳ Fetch PDF",
+"PDF 原稿僅存於今個工作階段":"PDF kept for this session only","原文連結 ↗":"Original Link ↗",
+"上一頁":"Prev","下一頁":"Next","頁碼":"Page number","縮小":"Zoom Out","放大":"Zoom In","適合寬度":"Fit Width",
+"搜尋原稿關鍵字":"Search the PDF","喺 PDF 原稿全文搜尋關鍵字（Ctrl/⌘+F）":"Search the whole PDF (Ctrl/⌘+F)","上一個結果":"Previous result","下一個結果":"Next result",
+"✏️ 筆":"✏️ Pen","畫筆：喺原稿頁面自由繪畫":"Pen: draw freely on the page","底線工具：開啟後選取文字即自動加底線":"Underline tool: when on, selected text is underlined automatically","標註顏色":"Annotation colour",
+"紅":"Red","藍":"Blue","綠":"Green","橙":"Orange","紅色":"Red","藍色":"Blue","綠色":"Green","橙色":"Orange","正在載入 PDF 原稿…":"Loading PDF…",
+"AI 摘要":"AI Summary","正在生成摘要…":"Generating summary…","複製摘要":"Copy Summary","清除":"Clear",
+"新增標記筆記":"New Marked Note","新增一般筆記":"New Note","＋ 新增一般筆記":"＋ New Note","儲存後選取嗰段會喺原文自動標亮，並可按「跳至原文」返去呢段":"After saving, the selected passage is highlighted in the text; use “Jump to Source” to go back to it",
+"刪筆記":"Delete Note","刪標註":"Delete Mark","只刪除筆記":"Delete only the note","只刪除標註":"Delete only the mark","✏️ 筆跡":"✏️ Pen",
+"↗ 跳至原文":"↗ Jump to Source","跳返去原文選取位置":"Jump back to the selected passage","撳一下跳返去原文呢段":"Click to jump back to this passage","前往該頁":"Go to Page","前往標註所在頁":"Go to the page with this mark","撳一下前往該頁":"Click to go to that page",
+"顏色":"Colour","＋ 筆記":"＋ Note","為呢個標註寫筆記":"Write a note for this mark","修改呢則筆記內容":"Edit this note","· 已編輯":"· Edited",
+"尚無標記與筆記。在左側選取文字，再按「＋ 標記筆記」，即可喺呢度直接輸入筆記；PDF 原稿可用工具列嘅「✏️ 筆」繪畫，或開「底線」後選取文字加底線，標註會同筆記合併喺同一張卡顯示。儲存後按卡上嘅「↗ 跳至原文」即可跳返去原文位置。亦可按下方按鈕新增一般筆記。":"No marks or notes yet. Select text on the left and click “＋ Mark Note” to type a note here. For PDFs, draw with the toolbar “✏️ Pen”, or turn on “Underline” and select text; marks and notes are combined on the same card. After saving, use “↗ Jump to Source” on a card to jump back. You can also add a plain note with the button below.",
+"＋ 標記筆記":"＋ Mark Note","譯 AI 翻譯選取":"Translate Selection","摘 AI 摘要選取":"Summarise Selection","底線：":"Underline:","紅色底線":"Red underline","藍色底線":"Blue underline","綠色底線":"Green underline","橙色底線":"Orange underline",
+"拖拉調整筆記欄寬度":"Drag to resize the notes panel",
+"新增文獻":"Add Source","編輯文獻":"Edit Source","智能識別：貼上連結、DOI 或 ISBN":"Smart Detect: Paste a Link, DOI or ISBN","貼上網頁連結、DOI 或 ISBN，按「智能識別」自動擷取":"Paste a web link, DOI or ISBN, then click Smart Detect","智能識別":"Smart Detect",
+"貼上後會自動識別。支援：一般網頁（讀取 citation／Open Graph 標籤）、國立國會圖書館數位典藏 dl.ndl.go.jp（經 NDL Search）、DOI（Crossref，連不到時自動改用 OpenAlex／Semantic Scholar 後備來源，再連不到會經後備通道重試）、ISBN（Google Books／Open Library）。擷取到的資料會填入下方表格並以底色標示，請核對修正後再儲存。識別到 DOI 後，會同時自動嘗試抓取該文獻的開放取用 PDF（見下方狀態）。":"Pasting auto-detects the input. Supported: regular web pages (citation / Open Graph tags), the National Diet Library Digital Collections dl.ndl.go.jp (via NDL Search), DOIs (Crossref, falling back to OpenAlex / Semantic Scholar, then a relay channel), and ISBNs (Google Books / Open Library). Detected details fill the form below, highlighted — please check and fix them before saving. When a DOI is detected, the open-access PDF is fetched automatically (see the status below).",
+"⭳ 以 DOI 自動抓取 PDF":"⭳ Fetch PDF by DOI","向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 等開放取用來源尋找合法公開的 PDF，找到會直接下載並存入文獻（按「儲存文獻」後保存）。只有開放取用（Open Access）版本才可自動抓取；付費牆後的出版社版本無法自動下載，會提示你經圖書館／原文連結取得後再上載。":"Searches Unpaywall, OpenAlex, Semantic Scholar and Europe PMC for a legally public PDF; if found, it is downloaded and attached (saved when you click “Save Source”). Only open-access versions can be fetched automatically; paywalled publisher versions cannot — you will be prompted to get the PDF via your library or the original link and upload it.",
+"上載 PDF（自動辨識）":"Upload PDF (Auto-Detect)","尚未上載 PDF。":"No PDF uploaded yet.",
+"上載後會自動辨識：讀取 PDF metadata 同頭幾頁文字，搵 DOI／ISBN／題名／作者。有 DOI 會自動向 Crossref／OpenAlex 查書目資料填入下方表格；冇 DOI 就用 PDF 題名 metadata 同第一頁文字建議題名／作者。辨識到的欄位會以底色標示，請核對修正後再儲存。PDF 原稿亦會一併保存：閱讀器會以 pdf.js 直接顯示原稿版面、字體、圖片與分頁，同時擷取全文供搜尋、標記與翻譯；掃描 PDF 無文字層時仍可直接閱讀原稿，但無法擷取文字或辨識。":"Uploads are auto-detected: the PDF metadata and first pages are read for a DOI / ISBN / title / authors. With a DOI, bibliographic details are looked up via Crossref / OpenAlex and filled in below; without one, the PDF title metadata and first-page text suggest a title and authors. Detected fields are highlighted — check and fix before saving. The original PDF is saved too: the reader shows the original layout, fonts, images and pagination via pdf.js, and extracts the full text for search, marking and translation. Scanned PDFs without a text layer can still be read, but text cannot be extracted or detected.",
+"題名 *":"Title *","類型":"Type","期刊論文":"Journal Article","書籍":"Book","書籍章節":"Book Chapter","檔案":"Archive","報紙":"Newspaper","報告":"Report","學位論文":"Thesis","網頁":"Webpage","其他":"Other",
+"作者／編者":"Author / Editor","姓氏, 名字；編者可寫「○○ 編」；多位以分號分隔":"Last name, First name; separate multiple authors with semicolons","出處（期刊／書名／檔案系列）":"Source (Journal / Book / Archive Series)","期刊名、書名或檔案編號":"Journal, book title or archive reference","出版社／館藏機構":"Publisher / Holding Institution","連結 URL":"URL","DOI（選填）":"DOI (Optional)",
+"書籍、檔案、報紙與網頁通常沒有 DOI，留空即可：貼上連結（例如國立國會圖書館數位典藏、檔案館線上目錄）再填題名、作者／編者、出版社與年份即可入庫；網上來源建議填存取日期。":"Books, archives, newspapers and webpages usually have no DOI — leave it blank. Paste the link (e.g. the National Diet Library Digital Collections or an archive catalogue), then fill in the title, author/editor, publisher and year. For online sources, adding an access date is recommended.",
+"標籤（以逗號分隔）":"Tags (Comma-Separated)","城市史, 口述歷史, 待精讀":"Urban History, Oral History, To Read Closely","以逗號分隔，例如：城市史, 口述歷史, 待精讀":"Separate with commas, e.g. Urban History, Oral History, To Read Closely",
+"可手動填寫，或按下方「生成摘要」自動取得／生成":"Type it in, or use “Generate Abstract” below to fetch / generate one","✦ 生成摘要":"✦ Generate Abstract",
+"有 DOI 時先向 OpenAlex／Semantic Scholar 查公開摘要（Crossref 多數無摘要）；查不到才用你的 AI 金鑰根據全文／PDF 文字生成。生成後會填入上方欄位，請核對修改後再儲存。":"With a DOI, public abstracts are checked first on OpenAlex / Semantic Scholar (Crossref rarely has them); only if none is found does your AI key generate one from the full text / PDF text. The result fills the field above — check and edit before saving.",
+"全文（供閱讀器搜尋與標記）":"Full Text (For Reader Search & Marking)","貼上全文，或用上方「上載 PDF」自動擷取文字層":"Paste the full text, or upload a PDF above to extract the text layer","可直接貼上文字，或用上方「上載 PDF」自動擷取。":"Paste text directly, or use “Upload PDF” above to extract it.",
+"閱讀進度（%）":"Reading Progress (%)","選項":"Options","取消":"Cancel","儲存文獻":"Save Source",
+"新增資料庫連結":"Add Database Link","編輯連結":"Edit Link","名稱 *":"Name *","網址 *":"URL *","備註":"Note","例如 香港舊報紙（香港公共圖書館）":"e.g. Hong Kong Old Newspapers (HKPL)","例如 需圖書館證登入":"e.g. Library card login required","儲存連結":"Save Link",
+"NotebookLM 無公開匯入 API。以下方式毋須逐篇重新上載：":"NotebookLM has no public import API. These methods avoid re-uploading paper by paper:",
+"下載合併文字檔，直接在 NotebookLM 新增來源時上載該檔；或":"Download the merged text file and upload it when adding a source in NotebookLM; or",
+"把檔案存入 Google Drive 私人資料夾，在 NotebookLM 選「Google Drive」加入；或":"Save the file to a private Google Drive folder and add it in NotebookLM via “Google Drive”; or",
+"複製下方清單（題名＋連結），在 NotebookLM 以「網站連結」逐項加入。":"Copy the list below (titles + links) and add each item in NotebookLM as a “Website link”.",
+"複製清單":"Copy List","下載合併文字檔":"Download Merged Text File","開啟 NotebookLM ↗":"Open NotebookLM ↗",
+"Chicago（書目）":"Chicago (Bibliography)","APA 7th（參考文獻表）":"APA 7th (Reference List)","Chicago 註腳（首次引用）":"Chicago Footnote (First Citation)","Chicago 註腳（後續引用・簡式）":"Chicago Footnote (Subsequent · Short)","BibTeX":"BibTeX",
+"複製 Chicago":"Copy Chicago","複製 APA":"Copy APA","複製註腳（首次）":"Copy Footnote (First)","複製註腳（後續）":"Copy Footnote (Subsequent)","複製 BibTeX":"Copy BibTeX","下載 .bib":"Download .bib",
+"匯出引用（Chicago 註腳／APA 參考文獻表）":"Export Citations (Chicago Footnotes / APA Reference List)",
+"勾選要匯出的文獻。Chicago 部分每篇列出首次引用的完整註腳與後續引用的簡式註腳，複製後可直接貼入論文，再補上頁碼；APA 部分按 APA 7th 格式列出參考文獻表（按作者姓氏字母順序排列），可一併複製或下載。":"Tick the sources to export. The Chicago section lists, for each source, the full first-citation footnote and the short subsequent footnote — copy and paste into your paper, then add page numbers. The APA section lists an APA 7th reference list (sorted by author surname) to copy or download.",
+"註腳預覽（Chicago）":"Footnote Preview (Chicago)","參考文獻表預覽（APA 7th）":"Reference List Preview (APA 7th)","下載註腳 .txt":"Download Footnotes .txt","複製註腳":"Copy Footnotes","下載 APA .txt":"Download APA .txt","複製 APA 參考文獻表":"Copy APA Reference List",
+"AI 設定（連結自己的 AI）":"AI Settings (Connect Your Own AI)",
+"你的 API 金鑰只會存在這個瀏覽器":"Your API key stays in this browser",
+"AI 服務商":"AI Provider","API 金鑰":"API Key","貼上你的 API 金鑰":"Paste your API key","模型":"Model","翻譯目標語言":"Translation Target Language",
+"繁體中文":"Traditional Chinese","簡體中文":"Simplified Chinese","日本語":"Japanese","한국어":"Korean",
+"可自行輸入其他模型名稱。OpenRouter 要揀名稱帶「:free」嘅模型先係免費。":"You can type another model name. On OpenRouter, only models with “:free” in the name are free.",
+"回答長度／思考深度（慳 token）":"Answer Length / Depth (Save Tokens)","簡短：只講重點，最慳 token":"Brief: key points only, fewest tokens","標準：長短適中":"Standard: moderate length","詳細：深入分析，用多啲 token":"Detailed: in-depth analysis, uses more tokens",
+"套用於「AI 對話」、「AI 摘要」同表單「生成摘要」：簡短會限制 AI 輸出長度，問簡單問題時唔使浪費額度；翻譯唔受影響（譯文要完整，唔會截短）。亦可喺「AI 對話」頁即時切換。":"Applies to AI Chat, AI Summary and the form's Generate Abstract: Brief caps the AI's output length so simple questions don't waste quota. Translation is unaffected (translations must be complete and are never cut short). You can also switch instantly on the AI Chat page.",
+"清除金鑰":"Clear Key","測試連接":"Test Connection","儲存設定":"Save Settings",
+"AI 翻譯":"AI Translation","複製譯文":"Copy Translation","存為筆記":"Save as Note","關閉":"Close","原文":"Original",
+"已刪除文獻。":"Source deleted.","筆記已儲存。":"Note saved.","筆記已更新。":"Note updated.","已刪除筆記。":"Note deleted.","已刪除標註。":"Mark deleted.",
+"已加入文獻庫。":"Added to your library.","已更新文獻。":"Source updated.","連結已儲存。":"Link saved.","已刪除連結。":"Link deleted.","已調整連結順序。":"Link order updated.",
+"請填寫題名。":"Please enter a title.","請填寫名稱與網址。":"Please enter a name and a URL.","已有同名資料夾。":"A folder with this name already exists.",
+"已將文獻移出資料夾。":"Source moved out of the folder.","已清除對話。":"Chat cleared.","已開新對話。舊對話喺「對話紀錄」隨時開返。":"New chat started. Past chats are under Chat History.","已刪除該段對話紀錄。":"Chat deleted.",
+"回答長度：簡短（最慳 token）。":"Answer length: Brief (fewest tokens).","回答長度：詳細（會用多啲 token）。":"Answer length: Detailed (uses more tokens).","回答長度：標準。":"Answer length: Standard.",
+"引用已複製（Chicago 書目格式），可直接貼入文件。":"Citation copied (Chicago bibliography format) — paste it straight into your document.",
+"首次註腳已複製，可直接貼入論文再補頁碼。":"First footnote copied — paste it into your paper and add the page number.","後續註腳（簡式）已複製。":"Subsequent footnote (short form) copied.","APA 7th 參考文獻已複製。":"APA 7th reference copied.",
+"Chicago 引用已複製。":"Chicago citation copied.","APA 7th 參考文獻表已複製。":"APA 7th reference list copied.","BibTeX 已複製。":"BibTeX copied.","註腳已複製，可直接貼入論文再補頁碼。":"Footnotes copied — paste them into your paper and add page numbers.",
+"清單已複製，可貼入 NotebookLM。":"List copied — paste it into NotebookLM.","已下載合併文字檔。":"Merged text file downloaded.",
+"備份已下載（含 PDF 原稿），請妥善保存。":"Backup downloaded (PDFs included). Keep it somewhere safe.","備份已匯入。":"Backup imported.","匯入失敗：檔案格式不正確。":"Import failed: the file format is not valid.",
+"AI 設定已儲存，金鑰只存於此瀏覽器。":"AI settings saved. Your key is stored only in this browser.",
+"譯文已複製。":"Translation copied.","譯文已存為筆記。":"Translation saved as a note.","摘要已複製。":"Summary copied.","摘要已存為筆記。":"Summary saved as a note.","回答已複製。":"Answer copied.",
+"請先寫低筆記內容。":"Please write the note first.","請先寫下筆記內容。":"Please write the note first.","筆記內容唔可以係空白；如要移除請按刪除。":"A note cannot be blank; use Delete to remove it.",
+"提問範圍內未有文獻，請先加入文獻或調整範圍。":"No sources in the selected scope. Add sources or adjust the scope first.","未能整理所選文獻內容，請調整範圍再試。":"Could not prepare the selected sources. Adjust the scope and try again.",
+"尚未設定 AI 金鑰，先貼上你自己的金鑰（OpenRouter／Groq 有免費金鑰，唔使錢）。":"No AI key yet. Paste your own key first (OpenRouter / Groq offer free keys).",
+"此文獻沒有 DOI，無法向 Crossref 檢查。":"This source has no DOI, so Crossref cannot be checked.","正在向 Crossref 檢查…":"Checking with Crossref…",
+"此文獻尚未加入全文或摘要，無法翻譯。請先在「編輯」貼上全文。":"This source has no full text or abstract yet, so it cannot be translated. Paste the full text in Edit first.",
+"此文獻尚未加入全文或摘要，無法生成摘要。請先上載 PDF 或貼上全文。":"This source has no full text or abstract yet, so no summary can be generated. Upload a PDF or paste the full text first.",
+"沒有可翻譯的文字。":"There is no text to translate.","尚無譯文可複製。":"No translation to copy yet.","尚無譯文可儲存。":"No translation to save yet.","譯文已經儲存到筆記欄。":"The translation is already saved in the notes panel.","請先開啟一篇文獻再儲存譯文。":"Open a source first, then save the translation.",
+"請至少選取一篇。":"Select at least one source.","請先勾選至少一篇文獻。":"Tick at least one source first.","文獻庫是空的，沒有可匯出的文獻。":"Your library is empty — there is nothing to export.",
+"儲存空間不足，請匯出備份並刪除部分全文。":"Storage is full. Export a backup and delete some full texts.",
+"畫筆已開啟：喺原稿頁面上拖動即可繪畫，再按一次「筆」關閉。":"Pen on: drag on the page to draw. Click “Pen” again to turn it off.","底線工具已開啟：選取原稿文字即自動加底線，再按一次「底線」關閉。":"Underline tool on: selecting text underlines it automatically. Click “Underline” again to turn it off.",
+"已加底線，而家可以喺右欄直接輸入筆記。":"Underline added — you can now type a note in the right panel.",
+"PDF 原稿請用上方工具列嘅「底線」工具：開啟後選取文字即自動加底線。":"For PDFs, use the “Underline” tool in the toolbar above: turn it on, then select text to underline it.",
+"冇可以復原嘅操作。":"Nothing to undo.","呢則筆記冇連結原文位置。":"This note is not linked to a passage.","未能跳至原文位置。":"Could not jump to the source passage.",
+"此文獻沒有 DOI，未能自動抓取 PDF。":"This source has no DOI, so its PDF cannot be fetched automatically.","正在抓取 PDF…":"Fetching PDF…",
+"正在讀取 PDF 並自動辨識…":"Reading the PDF and auto-detecting…",
+"PDF 讀取失敗，請改為在「編輯」貼上文字。":"Could not read the PDF. Paste the text in Edit instead.",
+"原稿檔案不在此瀏覽器（儲存可能已被清除），請重新上載 PDF。":"The PDF file is not in this browser (storage may have been cleared). Please upload the PDF again.",
+"已打開閱讀器，請按上方「翻譯全文」或選取文字翻譯；譯文會自動存入筆記欄。":"Reader opened. Use “Translate Full Text” above, or select text to translate; translations are saved to the notes panel automatically.",
+"此文獻已存有全文；再上載 PDF 會擷取文字附加於全文之後。":"This source already has full text; uploading another PDF appends its extracted text.",
+"剛剛加入":"Just added","未記錄":"Not recorded","未曾打開":"Never opened","剛剛":"Just now"
+});
+Object.assign(EN, {
+"左欄「AI 對話」：揀提問範圍（目前列表／全部文獻／自選文獻／單篇），輸入問題後，AI 會根據所選文獻的題名、摘要、筆記與全文節錄回答，並以 [1]、[2] 標示引用來源；亦可用頁面上的快捷問題（總結重點、共通點與分歧、分類整理、研究缺口、文獻回顧大綱）。在「全部文獻」詳情欄按「問 AI（以此篇提問）」或在閱讀器按「問 AI」，會直接以該篇為範圍開啟對話。範圍只有單篇時，回答下方可按「存為呢篇嘅筆記」保存。對話紀錄保存於本瀏覽器（唔會寫入備份），可隨時開新對話，舊對話喺「對話紀錄」開返；頁面可揀「回答長度」（簡短／標準／詳細）控制 token 用量。提問時所選文獻內容會傳送給你自選的 AI 服務商，費用按你的帳戶計算。":"“AI Chat” in the sidebar: pick a scope (current list / all sources / your pick / single paper) and ask. The AI answers from the selected sources' titles, abstracts, notes and full-text excerpts, marking citations as [1], [2]; quick questions are provided (key points, common ground and disagreements, organising by theme, research gaps, a literature review outline). “Ask AI (About This Paper)” in the All Sources details panel, or “Ask AI” in the reader, opens a chat scoped to that paper. With a single-paper scope, an answer can be saved as a note on that paper. Chat history is kept in this browser (never in backups): start a new chat any time and reopen past ones under Chat History. Use Answer Length (Brief / Standard / Detailed) on the page to control token use. Asking sends the selected sources' content to your chosen AI provider; charges follow your account.",
+"正在測試連接…":"Testing the connection…","請先貼上 API 金鑰。":"Paste an API key first.","未輸入入金鑰，翻譯功能尚未啟用。":"No key entered; the AI features are not enabled yet.","金鑰已從此瀏覽器清除。":"The key has been cleared from this browser.",
+"連接成功：金鑰有效，所選模型可用。設定已儲存。":"Connected: the key is valid and the selected model is available. Settings saved.",
+"正在翻譯…":"Translating…","已儲存到筆記欄":"Saved to Notes","此 PDF 無文字層（可能是掃描檔），無法自動擷取文字或辨識；PDF 原稿會於按「儲存文獻」後一併保存，閱讀器可直接顯示原稿版面。":"This PDF has no text layer (probably a scan), so text cannot be extracted or detected. The original will still be saved when you click “Save Source”, and the reader can display it directly.",
+"無法識別：請貼上完整連結（https://…）、DOI 或 ISBN。":"Could not recognise the input: paste a full link (https://…), a DOI or an ISBN.",
+"PDF 擷取失敗，請改為貼上文字。":"PDF extraction failed. Paste the text instead."
+});
+var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. All data is stored only in this browser.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. Back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top of the sidebar; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library).\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- The All Sources page has a details panel on the right; the Paper List page is a table (title, author, year, source, status, progress).\n- Organise with folders, tags, pins, stars and reading progress.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are kept in this browser under Chat History (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export & Backup\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk.\n- Export to NotebookLM as a merged text file. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n\n## Limitations\n\n- No server or accounts: data lives only in this browser. Clearing browser data loses it — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
+function trNorm(s){ return String(s==null?"":s).replace(/\s+/g," ").trim(); }
+function trStr(s){
+  if(uiLang!=="en" || s==null) return s;
+  var str=String(s);
+  var lead=(str.match(/^\s*/) || [""])[0], tail=(str.match(/\s*$/) || [""])[0];
+  var core=trNorm(str);
+  if(!core) return s;
+  var out=null;
+  if(Object.prototype.hasOwnProperty.call(EN, core)) out=EN[core];
+  else{
+    for(var i=0;i<ENP.length;i++){ if(ENP[i][0].test(core)){ out=core.replace(ENP[i][0], ENP[i][1]); break; } }
+  }
+  if(out==null){
+    var f=core.replace(/(\d{4})年(\d{1,2})月(\d{1,2})日/g, function(m,y,mo,d){ return fmtDateEn(+y,+mo,+d); })
+              .replace(/(\d+) 分鐘前/g, "$1 min ago").replace(/(\d+) 小時前/g, "$1 h ago")
+              .replace(/ · 上次打開 /g, " · Last opened ").replace(/ · 存取日期 /g, " · Accessed ")
+              .replace(/剛剛加入/g, "Just added").replace(/未曾打開/g, "Never opened").replace(/未記錄/g, "Not recorded").replace(/剛剛/g, "just now");
+    if(f!==core) out=f;
+  }
+  return out==null? s : lead+out+tail;
+}
+var i18nOrigText=new WeakMap(), i18nOrigAttr=new WeakMap();
+var I18N_ATTRS=["placeholder","title","aria-label","data-label"];
+var I18N_SKIP="script,style,textarea,.textLayer,#pdfPages,#readerBody,blockquote,.ntext,.ql-name,.ql-note,.tag-chip,.mini-tag,.card-title,.card-abs,.detail-title,.detail-abstract,.pt-title,.cite-box,#fnPreview,#apaPreview,.trans-col,#exportList,#fnList,.col-item,.msg-bubble";
+var I18N_INNER_OK=".msg-role,.msg-actions,.trans-col-head";
+function i18nText(node){
+  var v=node.nodeValue; if(v==null) return;
+  if(uiLang==="en"){
+    var t=trStr(v);
+    if(t!==v){ if(!i18nOrigText.has(node)) i18nOrigText.set(node, v); node.nodeValue=t; }
+  } else if(i18nOrigText.has(node)){
+    node.nodeValue=i18nOrigText.get(node); i18nOrigText.delete(node);
+  }
+}
+function i18nEl(el){
+  var store=i18nOrigAttr.get(el);
+  I18N_ATTRS.forEach(function(a){
+    if(!el.hasAttribute(a)) return;
+    var cur=el.getAttribute(a);
+    if(uiLang==="en"){
+      var t=trStr(cur);
+      if(t!==cur){ if(!store) store={}; if(!(a in store)) store[a]=cur; el.setAttribute(a, t); }
+    } else if(store && (a in store)){ el.setAttribute(a, store[a]); delete store[a]; }
+  });
+  if(store) i18nOrigAttr.set(el, store);
+  if(el.tagName==="OPTION" && uiLang==="en" && !el.hasAttribute("value")){
+    /* 選項文字會被翻譯，先將 value 釘死為中文原文，確保篩選／儲存邏輯唔受影響 */
+    el.setAttribute("value", el.textContent);
+  }
+  if(el.hasAttribute("data-quick")){
+    var q=el.getAttribute("data-quick");
+    var st2=i18nOrigAttr.get(el)||{};
+    if(uiLang==="en"){ var tq=trStr(q); if(tq!==q){ if(!("data-quick" in st2)) st2["data-quick"]=q; el.setAttribute("data-quick", tq); } }
+    else if("data-quick" in st2){ el.setAttribute("data-quick", st2["data-quick"]); delete st2["data-quick"]; }
+    i18nOrigAttr.set(el, st2);
+  }
+}
+function applyI18n(root){
+  if(!root) return;
+  if(root.nodeType===3){ i18nText(root); return; }
+  if(root.nodeType!==1) return;
+  var tw=document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT, {
+    acceptNode: function(n){
+      var el = n.nodeType===1? n : n.parentElement;
+      if(!el) return NodeFilter.FILTER_REJECT;
+      var inner = el.closest(I18N_INNER_OK);
+      var skip = el.closest(I18N_SKIP);
+      if(skip && !(inner && skip.contains(inner))){
+        if(n.nodeType===1 && n.querySelector && n.querySelector(I18N_INNER_OK)) return NodeFilter.FILTER_ACCEPT;
+        return NodeFilter.FILTER_REJECT;
+      }
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  var nodes=[], n;
+  while((n=tw.nextNode())) nodes.push(n);
+  nodes.forEach(function(x){ if(x.nodeType===1) i18nEl(x); else i18nText(x); });
+}
+var i18nObs=null;
+function startI18nObserver(){
+  if(i18nObs || uiLang!=="en" || !window.MutationObserver) return;
+  i18nObs=new MutationObserver(function(muts){
+    var roots=[];
+    muts.forEach(function(m){
+      if(m.type==="characterData" && m.target && m.target.parentElement) roots.push(m.target.parentElement);
+      if(m.addedNodes) m.addedNodes.forEach(function(n){ roots.push(n); });
+    });
+    roots.forEach(function(r){ if(r && r.nodeType) applyI18n(r); });
+  });
+  i18nObs.observe(document.body, {childList:true, subtree:true, characterData:true});
+}
+function setUiLang(l){
+  uiLang = (l==="en")? "en" : "zh";
+  try{ localStorage.setItem(UI_LANG_KEY, uiLang); }catch(e){}
+  document.documentElement.lang = uiLang==="en"? "en" : "zh-Hant";
+  document.title = uiLang==="en"? "PaperEase — Research Library" : "PaperEase — 研究文獻庫";
+  var bz=document.getElementById("langZh"), be=document.getElementById("langEn");
+  if(bz) bz.classList.toggle("on", uiLang==="zh");
+  if(be) be.classList.toggle("on", uiLang==="en");
+  if(uiLang==="en"){
+    render();
+    applyI18n(document.body);
+    startI18nObserver();
+    toast("Interface language: English. The All Sources page now uses Times New Roman.");
+  } else {
+    if(i18nObs){ i18nObs.disconnect(); i18nObs=null; }
+    applyI18n(document.body);
+    render();
+    toast("介面語言：繁體中文。");
+  }
+}
 
 /* ================= Sidebar ================= */
 function renderSidebar(){
@@ -984,7 +1379,7 @@ function renderSidebar(){
   cl.innerHTML = (state.collections.map(function(c){
     var n = state.items.filter(function(i){return i.collection===c;}).length;
     return '<button class="nav-item col-item'+(ui.collection===c?" active":"")+'" data-col="'+esc(c)+'"><span class="ic">📁</span>'+esc(c)+'<span class="cnt">'+n+'</span><span class="del" data-delcol="'+esc(c)+'" title="刪除資料夾（入面文獻會移出資料夾）">✕</span></button>';
-  }).join("") || '<div style="padding:4px 12px;font-size:12.5px;color:var(--text3)">尚未建立資料夾。按「＋ 新增資料夾」按主題整理文獻，例如：日佔時期、教育、婦女。未放入資料夾的文獻會直接顯示於「全部文獻」。</div>');
+  }).join("") || '<div style="padding:4px 12px;font-size:12.5px;color:var(--text3)">尚未建立資料夾。按「＋ 新增資料夾」按主題整理文獻，例如：城市史、口述歷史、教育史。未放入資料夾的文獻會直接顯示於「全部文獻」。</div>');
   cl.querySelectorAll("[data-col]").forEach(function(b){
     b.addEventListener("click", function(e){
       var del = e.target.closest("[data-delcol]");
@@ -1170,7 +1565,8 @@ function bindLibrary(root){
 /* ================= 文獻庫詳情欄（全部文獻頁） =================
    詳情欄是「全部文獻」頁的一部分：右邊常駐顯示，預設顯示第一篇，
    按任何一篇文獻卡片（或卡片上的「詳情」掣）即切換到該篇。
-   內容與操作同原本論文詳情欄：開始閱讀、抓取／打開 PDF、複製引用、
+   內容與操作：開始閱讀（有原稿會直接喺閱讀器顯示原 PDF，唔再另設
+   「打開原 PDF」掣；未有原稿時先顯示抓取 PDF／開啟原文連結掣）、複製引用、
    引用格式、編輯、查撤稿、星標、書目資料、翻譯狀態、摘要、筆記與劃線。 */
 function selectLibraryPaper(id){
   if(!itemById(id)) return;
@@ -1191,7 +1587,7 @@ function libraryDetailsHtml(it){
     + '<div class="detail-panel-head"><h2>論文詳情</h2><span class="detail-head-btns"><button class="detail-star'+(it.starred?" on":"")+'" id="btnLibStar" title="星標" aria-label="星標">'+(it.starred?"★":"☆")+'</button><button class="detail-hide" id="btnLibHide" title="收起論文詳情欄，列表佔滿全闊" aria-label="收起論文詳情欄">✕</button></span></div>'
     + '<div class="detail-actions">'
     + '<button class="btn primary" id="btnLibRead">▷ 開始閱讀</button>'
-    + '<button class="btn" id="btnLibPdf">'+(hasPdfSource(it)?"打開原 PDF":(it.doi?"⭳ 自動抓取 PDF（以 DOI）":"打開原 PDF（未上載）"))+'</button>'
+    + (hasPdfSource(it) ? "" : (it.doi ? '<button class="btn" id="btnLibPdf">⭳ 自動抓取 PDF（以 DOI）</button>' : (it.url ? '<button class="btn" id="btnLibPdf">↗ 開啟原文連結</button>' : "")))
     + '<div class="detail-actions-row"><button class="btn" id="btnLibCopyCite">複製引用</button><button class="btn" id="btnLibCiteBox">引用格式</button><button class="btn" id="btnLibEdit">編輯</button></div>'
     + '<button class="btn" id="btnLibCheck">查撤稿</button>'
     + '<button class="btn" id="btnLibChat">💬 問 AI（以此篇提問）</button>'
@@ -1249,10 +1645,8 @@ function bindLibraryDetails(root, it){
   function qa(s){ return root.querySelectorAll(s); }
   var br=q("#btnLibRead"); if(br) br.addEventListener("click", function(){ openReader(it.id); });
   var bp=q("#btnLibPdf"); if(bp) bp.addEventListener("click", function(){
-    if(hasPdfSource(it)){ openReader(it.id); return; }
     if(it.doi){ fetchPdfForItem(it, bp); return; }
     if(it.url){ window.open(it.url, "_blank", "noopener"); return; }
-    toast("此文獻尚未上載原 PDF，亦未填連結。按「開始閱讀」後可用「上載 PDF」加入原稿。");
   });
   var bc=q("#btnLibCopyCite"); if(bc) bc.addEventListener("click", function(){ copyText(chicago(it), "引用已複製（Chicago 書目格式），可直接貼入文件。"); });
   var bx=q("#btnLibCiteBox"); if(bx) bx.addEventListener("click", function(){ openCite(it.id); });
@@ -1403,8 +1797,62 @@ function bindPapersFilters(root){
 /* ================= AI 對話（NotebookLM 式，BYOK 同一金鑰） =================
    用左欄「AI 設定」同一條金鑰。提問範圍可揀：目前列表（跟篩選／搜尋）、
    全部文獻、自選文獻、單篇。送出時只將範圍內文獻的題名／作者／年份／
-   出處／標籤／摘要／筆記／全文節錄傳給用戶自選的 AI 服務商；對話內容
-   只保留喺今個工作階段的記憶體（ui.chatMessages），唔寫入文獻庫備份。 */
+   出處／標籤／摘要／筆記／全文節錄傳給用戶自選的 AI 服務商。
+   對話紀錄：可以開新對話，舊對話保留低隨時開返（見下方 chatStore）。
+   紀錄同金鑰一樣只存於本瀏覽器自己的 localStorage，唔寫入文獻庫備份。 */
+/* ================= 對話紀錄（新對話／舊對話） ================= */
+var CHATS_KEY = "paperease-chats-v1";
+var chatStore = loadChats();
+function loadChats(){
+  try{ var raw=localStorage.getItem(CHATS_KEY); if(raw){ var d=JSON.parse(raw); if(d && d.convs) return d; } }catch(e){}
+  return { convs:[], activeId:null };
+}
+function saveChats(){ try{ localStorage.setItem(CHATS_KEY, JSON.stringify(chatStore)); }catch(e){} }
+function activeConv(){
+  for(var i=0;i<chatStore.convs.length;i++) if(chatStore.convs[i].id===chatStore.activeId) return chatStore.convs[i];
+  return null;
+}
+function ensureActiveConv(){
+  var c=activeConv();
+  if(c) return c;
+  c={ id:uid(), title:"", createdAt:Date.now(), updatedAt:Date.now(), scope:ui.chatScope, singleId:ui.chatSingleId, messages:[] };
+  chatStore.convs.unshift(c); chatStore.activeId=c.id; saveChats();
+  return c;
+}
+function syncActiveConv(){
+  if(!ui.chatMessages.length && !activeConv()) return;
+  var c=ensureActiveConv();
+  c.messages=ui.chatMessages;
+  c.scope=ui.chatScope; c.singleId=ui.chatSingleId;
+  c.updatedAt=Date.now();
+  var firstUser=null;
+  ui.chatMessages.forEach(function(m){ if(!firstUser && m.role==="user") firstUser=m; });
+  c.title= firstUser? String(firstUser.text||"").slice(0,40) : "";
+  saveChats();
+}
+function startNewChat(){
+  syncActiveConv();
+  var c={ id:uid(), title:"", createdAt:Date.now(), updatedAt:Date.now(), scope:ui.chatScope, singleId:ui.chatSingleId, messages:[] };
+  chatStore.convs.unshift(c); chatStore.activeId=c.id;
+  ui.chatMessages=[]; ui.chatHistOpen=false; saveChats(); render();
+  toast("已開新對話。舊對話喺「對話紀錄」隨時開返。");
+}
+function openChatConv(id){
+  syncActiveConv();
+  var c=null; chatStore.convs.forEach(function(x){ if(x.id===id) c=x; });
+  if(!c) return;
+  chatStore.activeId=c.id;
+  ui.chatMessages=c.messages||[];
+  if(c.scope) ui.chatScope=c.scope;
+  ui.chatSingleId=c.singleId||null;
+  ui.chatHistOpen=false;
+  saveChats(); render();
+}
+function deleteChatConv(id){
+  chatStore.convs=chatStore.convs.filter(function(x){ return x.id!==id; });
+  if(chatStore.activeId===id){ chatStore.activeId=null; ui.chatMessages=[]; }
+  saveChats(); render(); toast("已刪除該段對話紀錄。");
+}
 var CHAT_CTX_BUDGET = 26000;   /* 傳送給 AI 的來源內容總字數上限 */
 var CHAT_PER_ITEM = 3200;      /* 每篇全文＋筆記節錄上限 */
 function chatScopeItems(){
@@ -1448,9 +1896,18 @@ function chatPrompt(question, ctx){
   var hist = ui.chatMessages.filter(function(m){ return m.role==="user" || m.role==="ai"; }).slice(-6).map(function(m){
     return (m.role==="user"? "使用者：" : "AI：")+String(m.text||"").slice(0,1500);
   }).join("\n\n");
+  var langLine = uiLang==="en"
+    ? "・Reply in English (unless the user asks in another language — then match the user's language).\n"
+    : "・以繁體中文回答（除非使用者用其他語言提問，就跟返該語言）。\n";
+  var depthLine = (ai.depth==="brief")
+    ? (uiLang==="en" ? "・Length: be brief — keep the answer within about 120 words, key points only, no elaboration. This saves tokens.\n" : "・長度：簡短——成個回答控制喺約 150 字內，只講最關鍵重點，唔好展開，慳 token。\n")
+    : (ai.depth==="deep")
+    ? (uiLang==="en" ? "・Length: be thorough — compare the sources one by one and analyse in depth; do not cut short.\n" : "・長度：詳細——逐篇對照、深入分析，唔使刻意縮短。\n")
+    : (uiLang==="en" ? "・Length: moderate — about 250–450 words, focused and organised.\n" : "・長度：適中——約 300–600 字，重點清晰、有組織。\n");
   return "你是一個學術研究助理，正在協助一位歷史研究者使用佢自己的文獻庫。請只根據下方提供的來源內容回答；來源無提及的，不要當作事實陳述，要講明「所選文獻未有提及」。\n"
     + "回答要求：\n"
-    + "・以繁體中文回答（除非使用者用其他語言提問，就跟返該語言）。\n"
+    + langLine
+    + depthLine
     + "・引用來源時用方括號編號標示，例如 [1]、[2]，編號對應下方來源清單順序。\n"
     + "・涉及比較、共通點或分歧時，逐篇對照，不要混為一談。\n"
     + "・保持學術語氣，準確保留人名、年份、地名與術語；不要捏造頁碼或引文。\n"
@@ -1487,7 +1944,21 @@ function renderChat(){
         : "")
     + '<span class="chat-ctx-info'+(ctx.truncated?" warn":"")+'">將傳送 '+ctx.count+' 篇 · 約 '+ctx.chars.toLocaleString()+' 字'+(ctx.truncated?"（內容較長，已節錄每篇開頭部分）":"")+'</span>'
     + (ui.chatMessages.length? '<button class="btn small" id="btnChatClear" style="margin-left:auto">清除對話</button>' : "")
-    + '</div>';
+    + '</div>'
+    + '<div class="scope-row" style="margin-top:8px"><button class="btn small" id="btnChatNew">＋ 新對話</button>'
+    + '<button class="btn small" id="btnChatHist" aria-expanded="'+(ui.chatHistOpen?"true":"false")+'">對話紀錄（'+chatStore.convs.length+'）</button>'
+    + '<span class="scope-label" style="margin-left:10px">回答長度</span><span class="depth-seg" role="group" aria-label="回答長度">'
+    + [["brief","簡短"],["standard","標準"],["deep","詳細"]].map(function(d){ return '<button data-depth="'+d[0]+'"'+((ai.depth||"standard")===d[0]?' class="on"':"")+'>'+d[1]+'</button>'; }).join("")
+    + '</span><span class="chat-ctx-info">簡短最慳 token；詳細會用多啲額度</span></div>';
+  if(ui.chatHistOpen){
+    var convsSorted=chatStore.convs.slice().sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0); });
+    html+='<div class="chat-pick" id="chatHistList">'
+      + (convsSorted.length? convsSorted.map(function(c){
+          var n=(c.messages||[]).length;
+          return '<div class="chat-pick-row" data-conv="'+c.id+'" style="cursor:pointer;align-items:center'+(c.id===chatStore.activeId?";background:var(--sidebar-active)":"")+'"><span class="t">'+esc(c.title||"新對話")+'<div class="m">'+fmtLastRead(c.updatedAt)+' · '+n+' 則訊息'+(c.id===chatStore.activeId?" · 進行中":"")+'</div></span><button class="mini-btn" data-convdel="'+c.id+'" style="margin-left:auto">刪除</button></div>';
+        }).join("") : '<div style="padding:14px;font-size:13px;color:var(--text3)">尚無對話紀錄。</div>')
+      + '</div>';
+  }
   if(ui.chatScope==="pick"){
     html+='<div class="chat-pick" id="chatPickList">'
       + (state.items.length? state.items.map(function(i){
@@ -1500,7 +1971,7 @@ function renderChat(){
     + '</div></div>'
     + '<div class="chat-msgs" id="chatMsgs"><div class="chat-msgs-inner" id="chatMsgsInner"></div></div>'
     + '<div class="chat-inputbar"><div class="chat-input-inner"><div class="chat-input-row">'
-    + '<textarea id="chatInput" rows="2" placeholder="輸入問題，例如：呢幾篇講日佔教育有咩共通點？（Enter 傳送，Shift+Enter 換行）" aria-label="輸入問題"></textarea>'
+    + '<textarea id="chatInput" rows="2" placeholder="輸入問題，例如：呢幾篇有咩共通點同分歧？（Enter 傳送，Shift+Enter 換行）" aria-label="輸入問題"></textarea>'
     + '<button class="btn primary" id="btnChatSend"'+(ui.chatBusy?" disabled":"")+'>'+(ui.chatBusy?"傳送中…":"傳送")+'</button>'
     + '</div><div class="chat-input-hint">提問會將上方範圍內的文獻內容（題名、摘要、筆記、全文節錄）傳送給你自選的 AI 服務商作答，費用按你的帳戶計算。AI 回答可能有誤，引用前請對照原文核實。</div></div></div>';
   root.innerHTML=html;
@@ -1548,17 +2019,20 @@ function sendChat(question){
   var scopeLabel = ctx.count+" 篇文獻";
   var prompt = chatPrompt(question, ctx);
   ui.chatMessages.push({ role:"user", text:question });
+  syncActiveConv();
   ui.chatBusy=true;
   var ta=document.getElementById("chatInput"); if(ta) ta.value="";
   var sendBtn=document.getElementById("btnChatSend"); if(sendBtn){ sendBtn.disabled=true; sendBtn.textContent="傳送中…"; }
   renderChatMessages();
-  aiCallRaw(prompt).then(function(out){
+  aiCallRaw(prompt, "對話").then(function(out){
     ui.chatBusy=false;
     ui.chatMessages.push({ role:"ai", text:String(out||"").trim()||"AI 沒有回傳內容。", q:question, scopeLabel:scopeLabel });
+    syncActiveConv();
     if(ui.view==="chat"){ renderChatMessages(); var b=document.getElementById("btnChatSend"); if(b){ b.disabled=false; b.textContent="傳送"; } var t=document.getElementById("chatInput"); if(t) t.focus(); }
   }).catch(function(err){
     ui.chatBusy=false;
     ui.chatMessages.push({ role:"err", text:"回答失敗："+(err && err.message? err.message : "請稍後再試。")+" 請喺「AI 設定」檢查金鑰與模型名稱，或稍後再試。" });
+    syncActiveConv();
     if(ui.view==="chat"){ renderChatMessages(); var b2=document.getElementById("btnChatSend"); if(b2){ b2.disabled=false; b2.textContent="傳送"; } }
   });
 }
@@ -1576,7 +2050,23 @@ function bindChat(root){
     render();
   }); });
   root.querySelectorAll("[data-quick]").forEach(function(b){ b.addEventListener("click", function(){ sendChat(b.getAttribute("data-quick")); }); });
-  var clear=document.getElementById("btnChatClear"); if(clear) clear.addEventListener("click", function(){ ui.chatMessages=[]; render(); toast("已清除對話。"); });
+  var clear=document.getElementById("btnChatClear"); if(clear) clear.addEventListener("click", function(){
+    ui.chatMessages=[];
+    var ac=activeConv();
+    if(ac){ chatStore.convs=chatStore.convs.filter(function(x){ return x.id!==ac.id; }); chatStore.activeId=null; saveChats(); }
+    render(); toast("已清除對話。");
+  });
+  var bn=document.getElementById("btnChatNew"); if(bn) bn.addEventListener("click", startNewChat);
+  var bh=document.getElementById("btnChatHist"); if(bh) bh.addEventListener("click", function(){ ui.chatHistOpen=!ui.chatHistOpen; render(); });
+  root.querySelectorAll("[data-conv]").forEach(function(row){ row.addEventListener("click", function(e){
+    if(e.target.closest("[data-convdel]")) return;
+    openChatConv(row.getAttribute("data-conv"));
+  }); });
+  root.querySelectorAll("[data-convdel]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); deleteChatConv(b.getAttribute("data-convdel")); }); });
+  root.querySelectorAll("[data-depth]").forEach(function(b){ b.addEventListener("click", function(){
+    ai.depth=b.getAttribute("data-depth"); saveAi(); render();
+    toast(ai.depth==="brief"? "回答長度：簡短（最慳 token）。" : ai.depth==="deep"? "回答長度：詳細（會用多啲 token）。" : "回答長度：標準。");
+  }); });
   var send=document.getElementById("btnChatSend"); if(send) send.addEventListener("click", function(){ var ta=document.getElementById("chatInput"); sendChat(ta? ta.value : ""); });
   var ta=document.getElementById("chatInput");
   if(ta){
@@ -1770,7 +2260,7 @@ function notesPanelHtml(it){
       + (a ? '<span class="anno-edit" style="margin-top:0"><label>顏色 <select data-annocolor="'+a.id+'">'+ANNO_COLORS.map(function(c){ return '<option value="'+c.v+'"'+(a.color===c.v?" selected":"")+'>'+c.n+'</option>'; }).join("")+'</select></label></span>' : "")
       + (a&&!n ? '<button class="mini-btn" data-annonote="'+a.id+'" title="為呢個標註寫筆記">＋ 筆記</button>' : "")
       + (!a&&page ? '<span class="note-page-tag">第 '+page+' 頁</span>' : "")
-      + '<span style="color:var(--text3);font-size:11.5px;margin-left:auto">'+new Date(when).toLocaleDateString("zh-HK")+(n&&n.editedAt?' · 已編輯':'')+'</span></div>';
+      + '<span style="color:var(--text3);font-size:11.5px;margin-left:auto">'+new Date(when).toLocaleDateString(uiLang==="en"?"en-GB":"zh-HK")+(n&&n.editedAt?' · 已編輯':'')+'</span></div>';
     return '<div class="note-item">'+delHtml+headHtml+quoteHtml
       + (n ? (n.text ? '<div class="ntext">'+esc(n.text)+'</div>' : '<div class="ntext" style="color:var(--text3)">（未有筆記文字，按「✎ 編輯」補充）</div>') : "")
       + actionsHtml+'</div>';
@@ -3079,12 +3569,61 @@ var ai = loadAi();
 var transState = { pairs:[], itemId:null };
 function loadAi(){
   try{ var raw=localStorage.getItem(AI_KEY); if(raw){ var d=JSON.parse(raw); if(d) return d; } }catch(e){}
-  return { provider:"gemini", key:"", model:"", lang:"繁體中文" };
+  return { provider:"gemini", key:"", model:"", lang:"繁體中文", depth:"standard" };
 }
 function saveAi(){ try{ localStorage.setItem(AI_KEY, JSON.stringify(ai)); }catch(e){} renderAiStatus(); }
 function renderAiStatus(){
   var el=document.getElementById("aiStatus");
   if(el){ el.textContent = ai.key ? "已連結" : "未設定"; el.classList.toggle("on", !!ai.key); }
+  renderAiUsageBadge();
+}
+/* ================= AI 使用統計（本機） =================
+   每次 AI 呼叫成功後記低：時間、服務商、模型、功能（翻譯／摘要／
+   對話／測試）同服務商回傳嘅 token 用量（有先記）。只存於本機
+   localStorage（paperease-ai-usage-v1），唔入備份；「工具與設定 →
+   AI 使用額度」可睇返本月／總用量，並連去服務商官方用量頁對數。 */
+var USAGE_KEY="paperease-ai-usage-v1";
+var aiUsage=loadAiUsage();
+function loadAiUsage(){ try{ var raw=localStorage.getItem(USAGE_KEY); if(raw){ var d=JSON.parse(raw); if(d && d.records) return d; } }catch(e){} return { records:[] }; }
+function saveAiUsage(){ try{ localStorage.setItem(USAGE_KEY, JSON.stringify(aiUsage)); }catch(e){} }
+function recordAiUse(provider, model, kind, inTok, outTok){
+  aiUsage.records.push({ t:Date.now(), p:provider, m:model||"", k:kind||"AI", i:(typeof inTok==="number"? inTok : null), o:(typeof outTok==="number"? outTok : null) });
+  if(aiUsage.records.length>800) aiUsage.records=aiUsage.records.slice(-800);
+  saveAiUsage(); renderAiUsageBadge();
+}
+function renderAiUsageBadge(){
+  var el=document.getElementById("aiUsageCnt"); if(!el) return;
+  var now=new Date(), n=0;
+  aiUsage.records.forEach(function(r){ var d=new Date(r.t); if(d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth()) n++; });
+  el.textContent= n? (uiLang==="en"? n+" this month" : "本月 "+n+" 次") : "";
+}
+function openAiUsage(){ renderAiUsage(); openOverlay("usageOverlay"); }
+function renderAiUsage(){
+  var recs=aiUsage.records;
+  var now=new Date();
+  function isMonth(r){ var d=new Date(r.t); return d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth(); }
+  var month=recs.filter(isMonth);
+  function sumTok(list, key){ var s=0, has=false; list.forEach(function(r){ if(typeof r[key]==="number"){ s+=r[key]; has=true; } }); return has? s.toLocaleString() : "—"; }
+  document.getElementById("usageGrid").innerHTML=
+    '<div class="usage-stat"><div class="v">'+month.length+'</div><div class="k">本月呼叫次數</div></div>'
+    + '<div class="usage-stat"><div class="v">'+recs.length+'</div><div class="k">總呼叫次數</div></div>'
+    + '<div class="usage-stat"><div class="v">'+sumTok(month,"i")+'</div><div class="k">本月輸入 tokens</div></div>'
+    + '<div class="usage-stat"><div class="v">'+sumTok(month,"o")+'</div><div class="k">本月輸出 tokens</div></div>';
+  var kinds={};
+  recs.forEach(function(r){ var k=r.k||"AI"; if(!kinds[k]) kinds[k]={n:0,i:0,o:0,has:false}; kinds[k].n++; if(typeof r.i==="number"){ kinds[k].i+=r.i; kinds[k].has=true; } if(typeof r.o==="number"){ kinds[k].o+=r.o; kinds[k].has=true; } });
+  var kindNames=Object.keys(kinds);
+  document.getElementById("usageByKind").innerHTML= kindNames.length? kindNames.map(function(k){
+    var v=kinds[k];
+    return '<div class="row"><span>'+esc(k)+'</span><span>'+v.n+' 次'+(v.has? ' · '+(v.i+v.o).toLocaleString()+' tokens':"")+'</span></div>';
+  }).join("") : '<div class="row"><span>尚無紀錄</span><span></span></div>';
+  var recent=recs.slice(-8).reverse();
+  document.getElementById("usageRecent").innerHTML= recent.length? recent.map(function(r){
+    var d=new Date(r.t);
+    var when=(d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+    var tok=(typeof r.i==="number"||typeof r.o==="number")? ' · 入 '+(r.i||0).toLocaleString()+' / 出 '+(r.o||0).toLocaleString()+' tokens' : "";
+    return '<div class="row"><span>'+when+' · '+esc(AI_PROVIDER_NAME[r.p]||r.p)+' · '+esc(r.k||"AI")+'</span><span>'+esc(r.m||"")+tok+'</span></div>';
+  }).join("") : '<div class="row"><span>尚無紀錄。用 AI 翻譯、摘要或對話之後，呢度會即時更新。</span><span></span></div>';
+  var st=document.getElementById("usageStatus"); if(st){ st.textContent=""; st.className="status-line"; }
 }
 function aiReady(){
   if(ai.key) return true;
@@ -3121,21 +3660,25 @@ function aiApiError(status, msg){
   }
   return new Error(msg || ("HTTP "+status));
 }
-function callGemini(text, rawPrompt){
+function callGemini(text, rawPrompt, opts){
   var model = ai.model || AI_DEFAULT_MODEL.gemini;
   /* Key goes in the ?key= query parameter, as Google instructs for this
      key type. Sending it as an x-goog-api-key header makes the browser
      run a CORS preflight that fails with "Failed to fetch". */
   var url = "https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(ai.key);
+  var gc = { temperature:0.2 };
+  if(opts && opts.maxTokens) gc.maxOutputTokens = opts.maxTokens;
   return fetch(url, {
     method:"POST", headers:{"Content-Type":"application/json"},
-    body: JSON.stringify({ contents:[{ parts:[{ text: rawPrompt || aiPrompt(text) }] }], generationConfig:{ temperature:0.2 } })
+    body: JSON.stringify({ contents:[{ parts:[{ text: rawPrompt || aiPrompt(text) }] }], generationConfig: gc })
   }).then(function(r){
     return r.json().catch(function(){ return {}; }).then(function(j){
       if(!r.ok) throw aiApiError(r.status, j.error && j.error.message);
       var c = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
       var out = (c||[]).map(function(p){ return p.text||""; }).join("").trim();
       if(!out) throw new Error("AI 沒有回傳譯文。");
+      var um = j.usageMetadata || {};
+      recordAiUse("gemini", model, opts && opts.kind, um.promptTokenCount, um.candidatesTokenCount);
       return out;
     });
   }).catch(function(e){
@@ -3149,7 +3692,7 @@ function callGemini(text, rawPrompt){
    Groq) have no equivalent free endpoint, so they keep the one-line
    translation test. */
 function testAiConnection(){
-  if(aiIsChatApi()) return aiTranslateChunk("Scholarly research requires careful reading.");
+  if(aiIsChatApi()) return aiTranslateChunk("Scholarly research requires careful reading.", "測試連接");
   var url = "https://generativelanguage.googleapis.com/v1beta/models?key="+encodeURIComponent(ai.key);
   return fetch(url).then(function(r){
     return r.json().catch(function(){ return {}; }).then(function(j){
@@ -3158,6 +3701,7 @@ function testAiConnection(){
       var model = ai.model || AI_DEFAULT_MODEL.gemini;
       if(names.length && names.indexOf(model)<0)
         throw new Error("金鑰有效，但模型「"+model+"」唔喺呢條金鑰可用嘅模型清單入面。可用嘅包括："+names.slice(0,6).join("、")+"。請改用清單入面嘅模型名稱。");
+      recordAiUse("gemini", model, "測試連接", null, null);
       return "OK";
     });
   }).catch(function(e){
@@ -3165,20 +3709,24 @@ function testAiConnection(){
     throw e;
   });
 }
-function callOpenAI(text, rawPrompt){
+function callOpenAI(text, rawPrompt, opts){
   var model = ai.model || AI_DEFAULT_MODEL[ai.provider] || AI_DEFAULT_MODEL.openai;
   var msgs = rawPrompt? [{ role:"user", content: rawPrompt }] : [
       { role:"system", content:"You are a professional academic translator. Output ONLY the translation, preserving names, dates, citations and paragraph breaks." },
       { role:"user", content:"Translate the following text into "+(ai.lang||"繁體中文")+":\n\n"+text }
     ];
+  var reqBody = { model:model, temperature:0.2, messages: msgs };
+  if(opts && opts.maxTokens) reqBody.max_tokens = opts.maxTokens;
   return fetch(aiChatBase()+"/chat/completions", {
     method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+ai.key},
-    body: JSON.stringify({ model:model, temperature:0.2, messages: msgs })
+    body: JSON.stringify(reqBody)
   }).then(function(r){
     return r.json().catch(function(){ return {}; }).then(function(j){
       if(!r.ok) throw aiApiError(r.status, j.error && j.error.message);
       var out = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
       if(!out) throw new Error("AI 沒有回傳譯文。");
+      var u = j.usage || {};
+      recordAiUse(ai.provider, model, opts && opts.kind, u.prompt_tokens, u.completion_tokens);
       return out.trim();
     });
   }).catch(function(e){
@@ -3186,17 +3734,22 @@ function callOpenAI(text, rawPrompt){
     throw e;
   });
 }
-function aiTranslateChunk(text){
-  return aiIsChatApi() ? callOpenAI(text) : callGemini(text);
+function aiTranslateChunk(text, kind){
+  /* 翻譯唔設輸出上限：譯文要完整，截短會爛尾。「回答長度」只套用於對話／摘要。 */
+  return aiIsChatApi() ? callOpenAI(text, null, {kind:kind||"翻譯"}) : callGemini(text, null, {kind:kind||"翻譯"});
 }
 /* ================= AI summary (BYOK, same key as translation) ================= */
-function aiCallRaw(promptText){
-  return aiIsChatApi() ? callOpenAI("", promptText) : callGemini("", promptText);
+function aiCallRaw(promptText, kind){
+  /* 「回答長度／思考深度」：簡短 400 / 標準 1200 / 詳細 3500 輸出 tokens 上限，
+     問簡單問題時唔會無知無覺用多咗額度。 */
+  var cap = ai.depth==="brief"? 400 : ai.depth==="deep"? 3500 : 1200;
+  var opts = { kind: kind||"AI", maxTokens: cap };
+  return aiIsChatApi() ? callOpenAI("", promptText, opts) : callGemini("", promptText, opts);
 }
 var summaryState = { itemId:null, text:"", loading:false };
 function summaryPrompt(it, text){
   return "You are an academic research assistant. Summarise the following source for a history researcher. "
-    + "Reply in Traditional Chinese (繁體中文), whatever the source language is. "
+    + (uiLang==="en" ? "Reply in English, whatever the source language is. " : "Reply in Traditional Chinese (繁體中文), whatever the source language is. ")
     + "Use exactly this structure:\n重點：\n・(3 to 5 key points, one line each)\n\n摘要：\n(one short paragraph of about 120-200 Chinese characters)\n"
     + "Base everything only on the text provided; keep names, dates and key terms accurate; do not add information that is not in the text.\n\n"
     + "Title: "+(it.title||"")+"\n\nText:\n"+text;
@@ -3209,7 +3762,7 @@ function startSummary(text){
   if(!text){ toast("此文獻尚未加入全文或摘要，無法生成摘要。請先上載 PDF 或貼上全文。"); return; }
   summaryState={ itemId:it.id, text:"", loading:true };
   renderReader();
-  aiCallRaw(summaryPrompt(it, text.slice(0,12000))).then(function(out){
+  aiCallRaw(summaryPrompt(it, text.slice(0,12000)), "AI 摘要").then(function(out){
     summaryState={ itemId:it.id, text:out, loading:false };
     if(ui.readerId===it.id) renderReader();
   }).catch(function(err){
@@ -3300,6 +3853,7 @@ function openAiSettings(){
   document.getElementById("aiModel").placeholder = AI_DEFAULT_MODEL[ai.provider||"gemini"];
   document.getElementById("aiKeyHint").textContent = AI_KEY_HINTS[ai.provider||"gemini"] || "";
   document.getElementById("aiLang").value = ai.lang || "繁體中文";
+  document.getElementById("aiDepth").value = ai.depth || "standard";
   var st=document.getElementById("aiStatusLine"); st.textContent=""; st.className="status-line";
   openOverlay("aiOverlay");
 }
@@ -3767,7 +4321,7 @@ function generateAbstractWithAi(){
     +"Cover the topic or research question, the sources or method, the main findings or argument, and the significance. "
     +"Do not invent information that is not in the text. Do not add headings, do not start with 'Abstract:' or '摘要：', output ONLY the abstract paragraph(s).\n\n"
     +(title? "Title: "+title+"\n":"")+(authors? "Authors: "+authors+"\n":"")+"\nText:\n"+excerpt;
-  return aiCallRaw(prompt);
+  return aiCallRaw(prompt, "AI 摘要");
 }
 function generateAbstractForForm(){
   var btn=document.getElementById("btnGenAbstract");
@@ -4736,6 +5290,11 @@ document.getElementById("sbFootToggle").addEventListener("click", function(){
   this.setAttribute("aria-expanded", collapsed ? "false" : "true");
 });
 document.getElementById("btnAiSettings").addEventListener("click", openAiSettings);
+document.getElementById("btnAiUsage").addEventListener("click", function(){ closeSidebarMobile(); openAiUsage(); });
+document.getElementById("btnUsageClear").addEventListener("click", function(){
+  aiUsage.records=[]; saveAiUsage(); renderAiUsage(); renderAiUsageBadge();
+  var st=document.getElementById("usageStatus"); if(st){ st.textContent="已清除本機統計。"; st.className="status-line good"; }
+});
 document.getElementById("aiProvider").addEventListener("change", function(){
   document.getElementById("aiModel").placeholder = AI_DEFAULT_MODEL[this.value] || "";
   document.getElementById("aiKeyHint").textContent = AI_KEY_HINTS[this.value] || "";
@@ -4745,6 +5304,7 @@ document.getElementById("btnAiSave").addEventListener("click", function(){
   ai.key = document.getElementById("aiKey").value.trim();
   ai.model = document.getElementById("aiModel").value.trim();
   ai.lang = document.getElementById("aiLang").value;
+  ai.depth = document.getElementById("aiDepth").value;
   saveAi();
   var st=document.getElementById("aiStatusLine");
   if(!ai.key){ st.textContent="未輸入入金鑰，翻譯功能尚未啟用。"; st.className="status-line err"; return; }
@@ -4760,6 +5320,7 @@ document.getElementById("btnAiTest").addEventListener("click", function(){
   if(!key){ st.textContent="請先貼上 API 金鑰。"; st.className="status-line err"; return; }
   ai.provider=document.getElementById("aiProvider").value; ai.key=key;
   ai.model=document.getElementById("aiModel").value.trim(); ai.lang=document.getElementById("aiLang").value;
+  ai.depth=document.getElementById("aiDepth").value;
   st.textContent="正在測試連接…"; st.className="status-line";
   testAiConnection().then(function(t){
     saveAi();
@@ -4814,12 +5375,35 @@ document.getElementById("btnSaveTransNote").addEventListener("click", function()
 document.getElementById("btnReadme").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnDlReadme").addEventListener("click", function(){
   var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 「全部文獻」頁右邊設有「論文詳情」欄，按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（題名、作者、年份、出處、狀態、進度），按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
+  md += "\n## 介面語言\n\n- 左欄頂部可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。\n\n## AI 對話與用量\n\n- 「AI 對話」可開新對話，舊對話保存於本瀏覽器（唔入備份），喺「對話紀錄」隨時開返。\n- 可揀「回答長度」（簡短／標準／詳細）控制 token 用量；翻譯不受影響。\n- 左欄「AI 使用額度」顯示本機統計（本月／總次數與 tokens），並連去服務商官方用量頁對數。\n";
+  if(uiLang==="en") md = EN_README_MD;
   download("README.md", md);
 });
 document.addEventListener("keydown", function(e){ if(e.key==="Escape"){ document.querySelectorAll(".overlay.open").forEach(function(o){ o.classList.remove("open"); }); closeSidebarMobile(); } });
 
+/* 啟動時還原上次進行中嘅 AI 對話（紀錄存於本機，唔入備份） */
+(function(){
+  var ac=activeConv();
+  if(ac && (ac.messages||[]).length){
+    ui.chatMessages=ac.messages;
+    if(ac.scope) ui.chatScope=ac.scope;
+    ui.chatSingleId=ac.singleId||null;
+  }
+})();
+
+/* 語言切換 wiring */
+document.getElementById("langZh").addEventListener("click", function(){ if(uiLang!=="zh") setUiLang("zh"); });
+document.getElementById("langEn").addEventListener("click", function(){ if(uiLang!=="en") setUiLang("en"); });
+if(uiLang==="en"){
+  document.documentElement.lang="en";
+  document.title="PaperEase — Research Library";
+  document.getElementById("langZh").classList.remove("on");
+  document.getElementById("langEn").classList.add("on");
+}
+
 render();
 initPdfStorage();
+if(uiLang==="en"){ applyI18n(document.body); startI18nObserver(); }
 </script>
 </body>
 </html>
