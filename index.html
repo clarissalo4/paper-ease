@@ -201,6 +201,8 @@ a{color:inherit}
 .reader-shell.top-collapsed{padding-top:0}
 .reader-shell.top-collapsed #readerTop{display:none}
 .reader-shell.top-collapsed .reader-grid{margin-top:0}
+.reader-shell.top-collapsed .pdf-toolbar{display:none}
+.app.topbar-hidden .topbar{display:none}
 .reader-toprow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .btn-topshow{position:absolute;top:10px;right:14px;z-index:30;display:none;box-shadow:var(--shadow)}
 .reader-shell.top-collapsed .btn-topshow{display:inline-flex}
@@ -1687,7 +1689,7 @@ function renderReader(){
   document.getElementById("mainScroll").classList.add("reader-scroll"); document.getElementById("mainScroll").classList.remove("papers-scroll");
   var bodyText = it.fullText || it.abstract || "";
   var pdfMode = hasPdfSource(it) && ui.pdfFailedFor!==it.id;
-  var html='<div class="reader-shell'+(ui.readerTopHidden?' top-collapsed':'')+'"><button class="btn small btn-topshow" id="btnTopShow" title="顯示頂部工具列">⌄ 工具列</button><div id="readerTop"><div class="reader-toprow"><button class="btn small" id="btnBack">← 返回列表</button><button class="btn small" id="btnTopHide" title="收起頂部工具列，騰出更多閱讀空間">收起工具列 ⌃</button></div>'
+  var html='<div class="reader-shell'+(ui.readerTopHidden?' top-collapsed':'')+'"><button class="btn small btn-topshow" id="btnTopShow" title="顯示頂部搜尋欄、標題工具列同 PDF 工具列">⌄ 工具列</button><div id="readerTop"><div class="reader-toprow"><button class="btn small" id="btnBack">← 返回列表</button><button class="btn small" id="btnTopHide" title="收起頂部搜尋欄、標題工具列同 PDF 工具列，騰出更多閱讀空間">收起工具列 ⌃</button></div>'
    + '<h1 class="reader-title">'+esc(it.title||"（無題名）")+'</h1>'
    + '<div class="reader-meta">'+esc(it.authors||"")+(it.year?' · '+esc(it.year):"")+(it.container?' · '+esc(it.container):"")+(it.publisher?' · '+esc(it.publisher):"")+(it.doi?' · DOI: '+esc(it.doi):"")+(it.accessed?' · 存取日期 '+esc(it.accessed):"")+'</div>'
    + '<div class="reader-head" style="margin-top:14px">'
@@ -1734,11 +1736,13 @@ function renderReader(){
    + '<div class="col-divider" id="colDivider" title="拖拉調整筆記欄寬度" role="separator" aria-orientation="vertical"></div>'
    + '<aside class="notes-panel" id="notesPanel">'+notesPanelHtml(it)+'</aside></div></div>';
   root.innerHTML=html;
+  document.querySelector(".app").classList.toggle("topbar-hidden", !!ui.readerTopHidden);
   document.getElementById("btnBack").addEventListener("click", function(){ ui.readerId=null; render(); });
   function setReaderTopHidden(hide){
     ui.readerTopHidden=hide;
     var shell=document.querySelector(".reader-shell");
     if(shell) shell.classList.toggle("top-collapsed", !!hide);
+    document.querySelector(".app").classList.toggle("topbar-hidden", !!hide);
     if(pdfMode && typeof refitPdfToWidth==="function") setTimeout(refitPdfToWidth, 80);
   }
   document.getElementById("btnTopHide").addEventListener("click", function(){ setReaderTopHidden(true); });
@@ -3744,6 +3748,7 @@ function render(){
   renderSidebar();
   if(ui.readerId && itemById(ui.readerId)){ renderReader(); return; }
   ui.readerId=null;
+  document.querySelector(".app").classList.remove("topbar-hidden");
   if(ui.view==="links") renderLinks(); else if(ui.view==="papers") renderPapers(); else renderLibrary();
 }
 function closeSidebarMobile(){ document.getElementById("sidebar").classList.remove("open"); document.getElementById("scrim").classList.remove("show"); }
