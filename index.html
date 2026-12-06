@@ -401,7 +401,7 @@ a{color:inherit}
   .lib-side{position:static;max-height:none}
 }
 
-/* ---------- 論文列表（表格：編號／筆記編號／第一作者／出版年份／文章題目／文章連結／關鍵字／文章類型／研究方法） ---------- */
+/* ---------- 論文列表（表格：編號／第一作者／出版年份／文章題目／文章連結／關鍵字／文章類型／研究方法） ---------- */
 .papers-table-wrap{flex:1;min-height:0;overflow:auto;padding:4px 18px 30px}
 .papers-table{width:100%;min-width:1060px;border-collapse:collapse;font-size:13.5px}
 .papers-table th{text-align:left;font-size:12px;letter-spacing:.05em;color:var(--text3);font-weight:700;padding:10px 10px;border-bottom:2px solid var(--border2);white-space:nowrap;background:var(--bg)}
@@ -411,7 +411,6 @@ a{color:inherit}
 .papers-table tbody tr.active{background:var(--sidebar-active)}
 .papers-table th.pt-c,.papers-table td.pt-c{text-align:center;white-space:nowrap}
 .papers-table td.pt-num{font-weight:700;color:var(--text2)}
-.papers-table td.pt-note-no{color:var(--text2)}
 .pt-title{font-family:"Noto Serif TC",Georgia,"Times New Roman",serif;font-size:14.5px;font-weight:700;line-height:1.5;min-width:230px}
 .pt-first-author{min-width:110px}
 .pt-kw{min-width:150px;color:var(--text)}
@@ -786,10 +785,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
         <div class="field"><label>作者／編者</label><input id="fAuthors" placeholder="姓氏, 名字；編者可寫「○○ 編」；多位以分號分隔"></div>
         <div class="field"><label>資料夾</label><span class="select-wrap"><select id="fCollection"></select></span></div>
       </div>
-      <div class="field-row" style="grid-template-columns:1fr 2fr">
-        <div class="field"><label>筆記編號</label><input id="fNoteNo" placeholder="例如 19" inputmode="numeric"><div class="hint">對應你筆記／試算表入面嘅編號，顯示喺「論文列表」；冇可留空。</div></div>
-        <div class="field"><label>研究方法</label><input id="fMethod" placeholder="例如 系統性回顧、橫斷面調查、縱貫研究、質性訪談"><div class="hint">顯示喺「論文列表」最右欄，例如：系統性回顧、橫斷面調查（分層隨機抽樣）、縱貫研究（發展軌跡分析）。</div></div>
-      </div>
+      <div class="field"><label>研究方法（自動判定）</label><div class="hint" id="fMethodAuto" style="margin-top:0">系統會按題名、摘要、全文同類型自動判定研究方法，顯示喺「論文列表」同詳情欄，唔使手動填寫。</div></div>
       <div class="field-row3">
         <div class="field"><label>出處（期刊／書名／檔案系列）</label><input id="fContainer" placeholder="期刊名、書名或檔案編號"></div>
         <div class="field"><label>出版社／館藏機構</label><input id="fPublisher"></div>
@@ -948,8 +944,8 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
           <li>頂部搜尋欄可搜尋題名、作者、標籤與筆記內容。</li>
           <li>文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。</li>
           <li>「全部文獻」頁右邊設有「論文詳情」欄：按任何一篇文獻的卡片或「詳情」掣，詳情欄即顯示該篇的詳情與操作（開始閱讀（有原稿會直接在閱讀器顯示原 PDF）、未有原稿時自動抓取 PDF、複製引用、星標、作者／年份／出處／連結／加入日期／翻譯／筆記與劃線數量／摘要），並可直接喺詳情欄寫同改筆記。按詳情欄右上角「✕」可收起詳情欄，文獻列表即佔滿全闊；收起後按列表上方「顯示論文詳情」，或再按任何一篇文獻，即可重新顯示。</li>
-          <li>左欄「論文列表」是表格頁：每行一篇論文，欄位依次係編號、筆記編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法；筆記編號同研究方法喺新增／編輯表單填寫，第一作者自動取作者欄第一位，文章連結自動取連結 URL（冇 URL 就用 DOI 連結），關鍵字即標籤；按任何一行會去「全部文獻」頁顯示該篇詳情，按「連結」會直接開原文。</li>
-          <li>左欄「關係圖」以圖形顯示選取文獻之間的關聯：揀「目前列表／全部文獻／自選文獻」，只有內容／主題相關的文獻會連成線，即有共同標籤（關鍵詞），或題名／摘要有重疊的主題詞彙；同一類型、同一年份、同一作者、同一出處或同一資料夾，一律唔當作關聯。線愈粗代表主題共通點愈多，圓點顏色代表資料夾。按圓點睇單篇的關聯與獨有標籤，按連線睇一對文獻的共通點與差異對比，右欄另有關係總覽（共通點、差異、關聯最強的配對）；圓點可以拖動。關係全部在本機計算，唔使 AI 金鑰；亦可按「問 AI 分析呢批文獻嘅關係」將選取文獻交 AI 對話深入分析。</li>
+          <li>左欄「論文列表」是表格頁：每行一篇論文，欄位依次係編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法；第一作者自動取作者欄第一位，文章連結自動取連結 URL（冇 URL 就用 DOI 連結），關鍵字即標籤；研究方法唔使手動填，系統會按題名、摘要、全文同類型自動判定（例如系統性回顧、問卷調查、深入訪談、檔案／文獻研究），判定唔到會顯示「—」；按任何一行會去「全部文獻」頁顯示該篇詳情，按「連結」會直接開原文。</li>
+          <li>左欄「關係圖」以圖形顯示選取文獻之間的關聯：揀「目前列表／全部文獻／自選文獻」，只有內容／主題相關的文獻會連成線，即有共同標籤（關鍵詞），或題名／摘要有重疊的主題詞彙（判定從嚴：通用學術詞彙同闊領域詞，例如 history、education、social、研究、歷史、教育，會先濾走，普通詞唔當主題共通點；詞彙要加權夠分先算，例如同時出現喺兩篇題名，或有幾個較專門嘅詞重疊）；同一類型、同一年份、同一作者、同一出處或同一資料夾，一律唔當作關聯。線愈粗代表主題共通點愈多，圓點顏色代表資料夾。按圓點睇單篇的關聯與獨有標籤，按連線睇一對文獻的共通點與差異對比，右欄另有關係總覽（共通點、差異、關聯最強的配對）；圓點可以拖動。按標題右邊「收起選取範圍」可以收埋選取範圍同圖例（包括「共同點愈多，線愈粗」嗰行），令圖佔更大空間；再按「顯示選取範圍」即可攞返出嚟。關係全部在本機計算，唔使 AI 金鑰；亦可按「問 AI 分析呢批文獻嘅關係」將選取文獻交 AI 對話深入分析。</li>
         </ul>
       </details>
       <details>
@@ -1165,7 +1161,7 @@ var DEFAULT_LINKS = [
   {id:"dl5", name:"NotebookLM", url:"https://notebooklm.google.com/", note:""}
 ];
 var state = load();
-var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, tagsCollapsed:false, sort:"recent", selectMode:false, selected:{}, readerId:null, paperId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null, editingNoteId:null, editingPaperNoteId:null, libDetailsHidden:false, chatScope:"filtered", chatPick:{}, chatSingleId:null, chatMessages:[], chatBusy:false, graphScope:"filtered", graphPick:{}, graphFocus:null, graphPair:null };
+var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, tagsCollapsed:false, sort:"recent", selectMode:false, selected:{}, readerId:null, paperId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null, editingNoteId:null, editingPaperNoteId:null, libDetailsHidden:false, chatScope:"filtered", chatPick:{}, chatSingleId:null, chatMessages:[], chatBusy:false, graphScope:"filtered", graphPick:{}, graphFocus:null, graphPair:null, graphPanelHidden:false };
 
 function load(){
   try{
@@ -1199,7 +1195,7 @@ function fmtDateEn(y, mo, d){
 var EN = {
 "介面語言":"Language","研究文獻庫":"Research Library","關閉選單":"Close menu","開啟選單":"Open menu",
 "全部文獻":"All Sources","置頂":"Pinned","星標":"Starred","最近閱讀":"Recently Read","閱讀中":"Reading","論文列表":"Paper List","AI 對話":"AI Chat",
-"編號":"No.","筆記編號":"Note No.","第一作者":"First Author","出版年份":"Year Published","文章題目":"Article Title","文章連結":"Article Link","關鍵字":"Keywords","文章類型":"Article Type","研究方法":"Research Method",
+"編號":"No.","第一作者":"First Author","出版年份":"Year Published","文章題目":"Article Title","文章連結":"Article Link","關鍵字":"Keywords","文章類型":"Article Type","研究方法":"Research Method","研究方法（自動判定）":"Research Method (Auto-detected)","系統性回顧／統合分析":"Systematic Review / Meta-analysis","文獻回顧":"Literature Review","口述歷史":"Oral History","隨機對照試驗":"Randomised Controlled Trial","橫斷面調查":"Cross-sectional Survey","縱貫研究":"Longitudinal Study","問卷調查":"Questionnaire Survey","深入訪談":"In-depth Interviews","民族誌／田野調查":"Ethnography / Fieldwork","個案研究":"Case Study","內容／文本分析":"Content / Textual Analysis","檔案／文獻研究":"Archival / Documentary Research","量化／統計分析":"Quantitative / Statistical Analysis","質性研究":"Qualitative Research","比較研究":"Comparative Study","實驗研究":"Experimental Study","觀察研究":"Observational Study","政策／文件分析":"Policy / Document Analysis",
 "例如 19":"e.g. 19","對應你筆記／試算表入面嘅編號，顯示喺「論文列表」；冇可留空。":"The number in your notes / spreadsheet, shown in the Paper List; leave blank if none.","例如 系統性回顧、橫斷面調查、縱貫研究、質性訪談":"e.g. Systematic Review, Cross-Sectional Survey, Longitudinal Study, Qualitative Interviews","顯示喺「論文列表」最右欄，例如：系統性回顧、橫斷面調查（分層隨機抽樣）、縱貫研究（發展軌跡分析）。":"Shown in the rightmost column of the Paper List, e.g. Systematic Review, Cross-Sectional Survey (stratified random sampling), Longitudinal Study (trajectory analysis).",
 "常用資料庫":"Quick Databases","一按開啟 ↗":"Tap to open ↗","管理連結":"Manage Links","資料夾（主題分類）":"Folders (by Topic)","＋ 新增資料夾":"＋ New Folder","建立":"Create",
 "工具與設定":"Tools & Settings","AI 設定（翻譯／對話）":"AI Settings (Translate / Chat)","AI 使用額度":"AI Usage","未設定":"Not Set","已連結":"Connected",
@@ -1212,7 +1208,7 @@ var EN = {
 "全部類型":"All Types","全部狀態":"All Statuses","未讀":"Unread","已讀完":"Finished","已讀":"Read","在讀":"Reading",
 "最近更新":"Recently Updated","題名":"Title","年份（新至舊）":"Year (Newest First)","閱讀進度":"Reading Progress",
 "顯示論文詳情":"Show Details Panel","重新顯示右邊的論文詳情欄":"Show the details panel again",
-"全選本頁":"Select All on Page","匯出已選註腳":"Export Selected Footnotes",
+"全選本頁":"Select All on Page","已選引用":"Selected Citations",
 "文獻庫是空的":"Your Library Is Empty","按右上角「＋ 新增文獻」加入第一篇：貼上連結、DOI 或 ISBN 即可自動識別書目資料，或手動填寫題名、作者與出處。":"Click “＋ Add Source” at the top right to add your first source: paste a link, DOI or ISBN to auto-fill the bibliographic details, or type the title, author and source manually.",
 "沒有符合的文獻":"No Matching Sources","試著清除搜尋或篩選條件。":"Try clearing the search or filters.","清除篩選":"Clear Filters",
 "（無題名）":"(Untitled)","無筆記":"No notes","有 PDF 原稿":"PDF attached","有全文":"Full text","原文連結 ↗":"Original Link ↗",
@@ -1238,7 +1234,7 @@ var EN = {
 "提問範圍":"Ask About","目前列表":"Current List","自選文獻":"Choose Sources","單篇":"Single Paper","選擇單篇文獻":"Choose a paper","輸入問題":"Type your question",
 "根據你揀選的文獻提問，例如比較共通點、總結重點、整理研究缺口。":"Ask questions about the sources you choose — compare common ground, summarise key points, map research gaps.",
 "尚未設定 AI 金鑰":"AI key not set","AI 設定":"AI Settings","清除對話":"Clear Chat",
-"關係圖":"Relations Graph","文獻關係圖":"Source Relations Graph","選取範圍":"Selection","重新排版":"Re-layout","關係總覽":"Relations Overview","共通點":"Common Ground","差異":"Differences",
+"關係圖":"Relations Graph","文獻關係圖":"Source Relations Graph","選取範圍":"Selection","重新排版":"Re-layout","收起選取範圍 ⌃":"Hide Selection ⌃","顯示選取範圍 ⌄":"Show Selection ⌄","關係總覽":"Relations Overview","共通點":"Common Ground","差異":"Differences",
 "共同標籤":"Shared Tags","收起標籤":"Hide Tags","顯示標籤":"Show Tags","題名／摘要共同詞彙":"Shared Title / Abstract Terms","共同作者":"Shared Authors","同一資料夾":"Same Folder","同一出處":"Same Source","同一類型":"Same Type","同一年份":"Same Year",
 "有關聯的文獻":"Related Sources","獨有標籤":"Unique Tags","兩篇對比":"Comparing Two Sources","返回總覽":"Back to Overview","關聯最強的配對":"Strongest Pairs",
 "未有關聯":"No Links","年份跨度":"Year Span","年份":"Year","類型分佈":"Type Mix","閱讀狀態":"Reading Status","資料夾":"Folder","已選文獻":"Selected Sources","組關聯":"Links","篇有連線":"Linked",
@@ -1254,7 +1250,7 @@ var EN = {
 "共同點愈多，線愈粗":"More in common, thicker line","按圓點睇單篇、按連線睇一對對比；拖動圓點可調整位置。":"Click a dot for one source, a line for a pair comparison; drag dots to rearrange.",
 "選取的文獻之間未見內容／主題關聯（共同標籤，或題名／摘要重疊的主題詞彙），所以未有連線。可以為文獻加上標籤／關鍵詞，或者揀其他文獻一齊睇。":"The selected sources show no content / topic link (shared tags, or overlapping topic terms in titles / abstracts), so there are no links. Try adding tags / keywords, or pick a different set.",
 "按圖中的圓點睇單篇詳情，按連線睇一對文獻的對比；「問 AI」會將選取文獻交 AI 對話深入分析關係。":"Click a dot for a single source's details, or a line for a pair comparison; “Ask AI” sends the selected sources to AI Chat for a deeper analysis.",
-"揀選文獻，以圖形睇佢哋之間有冇關聯：只有內容／主題相關先算有關聯，即有共同標籤（關鍵詞），或題名／摘要有重疊的主題詞彙；同一類型、同一年份、同一作者、同一出處或同一資料夾，一律唔當作關聯。線愈粗代表主題共通點愈多。":"See how selected sources relate as a graph: only content / topic links count — sharing tags (keywords), or overlapping topic terms in the title / abstract. Sharing a type, year, author, source or folder alone never counts as a link. The thicker the line, the more topical common ground.","文獻庫尚無文獻。":"No sources in the library yet.",
+"只計內容／主題關聯：共同標籤，或題名／摘要重疊嘅主題詞彙；同類型、年份、作者、出處、資料夾唔算關聯。線愈粗，共通點愈多。":"Only content / topic links count: shared tags, or overlapping topic terms in titles / abstracts. Same type, year, author, source or folder never counts as a link. Thicker line, more in common.","文獻庫尚無文獻。":"No sources in the library yet.",
 "總結呢批文獻嘅重點":"Summarise the key points of these sources","呢批文獻有咩共通點同分歧？":"What do these sources have in common, and where do they disagree?","按主題幫我分類整理呢批文獻":"Organise these sources by theme","呢批文獻有咩研究缺口或未答嘅問題？":"What research gaps or unanswered questions do these sources leave?","幫我寫一段文獻回顧大綱":"Draft a literature review outline from these sources",
 "輸入問題，例如：呢幾篇有咩共通點同分歧？（Enter 傳送，Shift+Enter 換行）":"Type a question, e.g. What do these papers have in common, and where do they disagree? (Enter to send, Shift+Enter for a new line)",
 "傳送":"Send","傳送中…":"Sending…",
@@ -1597,7 +1593,7 @@ function filteredItems(){
   if(ui.status!=="全部狀態") list = list.filter(function(i){return statusOf(i)===ui.status;});
   if(ui.tag) list = list.filter(function(i){return (i.tags||[]).indexOf(ui.tag)>=0;});
   if(q) list = list.filter(function(i){
-    var hay = [i.title,i.authors,i.container,i.collection,i.noteNo||"",i.method||"",(i.tags||[]).join(" "),i.abstract,(i.notes||[]).map(function(n){return n.text+" "+n.quote;}).join(" ")].join(" ").toLowerCase();
+    var hay = [i.title,i.authors,i.container,i.collection,autoMethodOf(i),(i.tags||[]).join(" "),i.abstract,(i.notes||[]).map(function(n){return n.text+" "+n.quote;}).join(" ")].join(" ").toLowerCase();
     return hay.indexOf(q)>=0;
   });
   if(ui.view!=="recent"){
@@ -1651,7 +1647,7 @@ function renderLibrary(){
     + '<option value="year"'+(ui.sort==="year"?" selected":"")+'>年份（新至舊）</option>'
     + '<option value="progress"'+(ui.sort==="progress"?" selected":"")+'>閱讀進度</option></select></span>'
     + (libSel && ui.libDetailsHidden ? '<button class="btn small" id="btnShowLibDetails" title="重新顯示右邊的論文詳情欄">顯示論文詳情</button>' : '')
-    + (ui.selectMode ? '<button class="btn small" id="btnSelAll">全選本頁</button><button class="btn small primary" id="btnSelExport">匯出已選（'+Object.keys(ui.selected).length+'）</button><button class="btn small" id="btnSelFn">匯出已選註腳</button>' : '')
+    + (ui.selectMode ? '<button class="btn small" id="btnSelAll">全選本頁</button><button class="btn small primary" id="btnSelExport">匯出已選（'+Object.keys(ui.selected).length+'）</button><button class="btn small" id="btnSelFn">已選引用</button>' : '')
     + '</div>';
   if(tags.length){
     html += '<div class="tag-head"><button class="tag-toggle" id="btnTagToggle" aria-expanded="'+(ui.tagsCollapsed?"false":"true")+'">'+(ui.tagsCollapsed?"顯示標籤":"收起標籤")+'<span class="tag-cnt">（'+tags.length+'）</span><span class="tag-caret">'+(ui.tagsCollapsed?"▸":"▾")+'</span></button></div>';
@@ -1787,11 +1783,10 @@ function libraryDetailsHtml(it){
     + '<h3 class="detail-title">'+esc(it.title||"（無題名）")+'</h3>'
     + '<div class="detail-authors">'+esc(it.authors||"")+'</div>'
     + '<dl class="detail-dl">'
-    + '<dt>筆記編號</dt><dd>'+esc(it.noteNo||"—")+'</dd>'
     + '<dt>作者</dt><dd>'+esc(it.authors||"—")+'</dd>'
     + '<dt>年份</dt><dd>'+esc(it.year||"—")+'</dd>'
     + '<dt>文章類型</dt><dd>'+esc(it.type||"—")+'</dd>'
-    + '<dt>研究方法</dt><dd>'+esc(it.method||"—")+'</dd>'
+    + '<dt>研究方法</dt><dd>'+esc(autoMethodOf(it)||"—")+'</dd>'
     + '<dt>出處</dt><dd>'+esc(it.container||"—")+'</dd>'
     + '<dt>出版社</dt><dd>'+esc(it.publisher||"—")+'</dd>'
     + '<dt>頁數</dt><dd>'+esc(it.pages||"—")+'</dd>'
@@ -1948,6 +1943,36 @@ function paperLinkOf(it){
   if(it.doi) return "https://doi.org/"+it.doi;
   return "";
 }
+/* 研究方法自動判定：按題名、摘要、全文（節錄）同標籤嘅方法關鍵詞判定，最多取兩項；
+   判定唔到時，類型係「檔案」先當作檔案／文獻研究，其餘回傳空字串（顯示「—」）。 */
+function autoMethodOf(it){
+  var text=[it.title||"", it.abstract||"", (it.fullText||"").slice(0,6000), (it.tags||[]).join(" ")].join("\n").toLowerCase();
+  var rules=[
+    ["系統性回顧／統合分析", /systematic review|meta[- ]?analys|系統性回顧|系統性文獻回顧|統合分析|後設分析/],
+    ["文獻回顧", /literature review|narrative review|文獻回顧|文獻綜述/],
+    ["口述歷史", /oral history|口述歷史|口述史/],
+    ["隨機對照試驗", /randomi[sz]ed controlled|隨機對照|隨機控制試驗/],
+    ["橫斷面調查", /cross[- ]?sectional|橫斷面/],
+    ["縱貫研究", /longitudinal|cohort stud|縱貫|追蹤研究|世代研究/],
+    ["問卷調查", /questionnaire|\bsurvey\b|問卷/],
+    ["深入訪談", /\binterviews?\b|訪談|深度訪談|焦點小組|focus group/],
+    ["民族誌／田野調查", /ethnograph|fieldwork|field work|田野|民族誌|參與觀察|participant observation/],
+    ["個案研究", /case stud|個案研究|案例研究/],
+    ["內容／文本分析", /content analysis|discourse analysis|thematic analysis|內容分析|文本分析|話語分析|論述分析|主題分析/],
+    ["檔案／文獻研究", /archival|檔案|史料|文獻研究/],
+    ["量化／統計分析", /quantitative|regression|statistical analys|量化|統計分析|迴歸分析|結構方程/],
+    ["質性研究", /qualitative|質性|質化/],
+    ["比較研究", /comparative|比較研究|比較分析/],
+    ["實驗研究", /實驗研究|實驗設計|experimental (study|design)/],
+    ["觀察研究", /observational stud|觀察研究|觀察法/],
+    ["政策／文件分析", /policy analysis|政策分析|文件分析/]
+  ];
+  var found=[];
+  for(var k=0;k<rules.length && found.length<2;k++){ if(rules[k][1].test(text)) found.push(rules[k][0]); }
+  if(found.length) return found.join("、");
+  if(it.type==="檔案") return "檔案／文獻研究";
+  return "";
+}
 function renderPapers(){
   var root=document.getElementById("viewRoot");
   root.classList.remove("reader-mode","lib-mode","chat-mode","graph-mode"); root.classList.add("papers-mode");
@@ -1965,20 +1990,19 @@ function renderPapers(){
   } else if(!list.length){
     html+='<div style="padding:28px"><div class="empty"><h2>沒有符合篩選的論文</h2><p>試著清除搜尋或篩選條件。</p><button class="btn" id="btnPapersClear">清除篩選</button></div></div>';
   } else {
-    html+='<div class="papers-table-wrap"><table class="papers-table"><thead><tr><th class="pt-c">編號</th><th class="pt-c">筆記編號</th><th>第一作者</th><th class="pt-c">出版年份</th><th>文章題目</th><th class="pt-c">文章連結</th><th>關鍵字</th><th>文章類型</th><th>研究方法</th></tr></thead><tbody>'
+    html+='<div class="papers-table-wrap"><table class="papers-table"><thead><tr><th class="pt-c">編號</th><th>第一作者</th><th class="pt-c">出版年份</th><th>文章題目</th><th class="pt-c">文章連結</th><th>關鍵字</th><th>文章類型</th><th>研究方法</th></tr></thead><tbody>'
       + list.map(function(it, idx){
           var linkUrl=paperLinkOf(it);
           var kws=(it.tags||[]).filter(Boolean);
           return '<tr data-row="'+it.id+'"'+(ui.paperId===it.id?' class="active"':"")+'>'
             + '<td data-label="編號" class="pt-c pt-num">'+(idx+1)+'</td>'
-            + '<td data-label="筆記編號" class="pt-c pt-note-no">'+(it.noteNo? esc(it.noteNo) : '<span class="pt-dash">—</span>')+'</td>'
             + '<td data-label="第一作者"><span class="pt-first-author">'+esc(firstAuthorOf(it))+'</span></td>'
             + '<td data-label="出版年份" class="pt-c">'+esc(it.year||"—")+'</td>'
             + '<td data-label="文章題目"><div class="pt-title">'+esc(it.title||"（無題名）")+'</div></td>'
             + '<td data-label="文章連結" class="pt-c pt-link">'+(linkUrl? '<a href="'+esc(linkUrl)+'" target="_blank" rel="noopener">連結</a>' : '<span class="pt-dash">—</span>')+'</td>'
             + '<td data-label="關鍵字"><span class="pt-kw">'+(kws.length? esc(kws.join("、")) : '<span class="pt-dash">—</span>')+'</span></td>'
             + '<td data-label="文章類型"><span class="pt-type">'+esc(it.type||"—")+'</span></td>'
-            + '<td data-label="研究方法"><span class="pt-method">'+(it.method? esc(it.method) : '<span class="pt-dash">—</span>')+'</span></td>'
+            + '<td data-label="研究方法"><span class="pt-method">'+(autoMethodOf(it)? esc(autoMethodOf(it)) : '<span class="pt-dash">—</span>')+'</span></td>'
             + '</tr>';
         }).join("")
       + '</tbody></table></div>';
@@ -2306,31 +2330,80 @@ function graphAuthorsOf(it){
   if(!raw) return [];
   return raw.split(/[、；;，&]|\s+and\s+/i).map(function(s){ return s.trim(); }).filter(function(s){ return s.length>=2; });
 }
-/* 內容／主題詞彙：由題名＋摘要抽取。英文取 4 字以上詞彙（濾走通用學術字眼），
-   中文取連續漢字串的三字詞組（兩字短串獨立成段時亦計），只用嚟判斷主題重疊。 */
-var GRAPH_STOPWORDS = {the:1,and:1,for:1,with:1,from:1,this:1,that:1,these:1,those:1,there:1,their:1,they:1,about:1,between:1,among:1,into:1,over:1,under:1,after:1,before:1,being:1,been:1,have:1,has:1,had:1,will:1,would:1,can:1,could:1,study:1,studies:1,research:1,analysis:1,analyses:1,article:1,paper:1,review:1,approach:1,method:1,methods:1,result:1,results:1,using:1,used:1,uses:1,use:1,based:1,also:1,more:1,than:1,then:1,such:1,other:1,others:1,which:1,were:1,was:1,are:1,may:1,its:1,not:1,all:1,any:1,how:1,what:1,when:1,where:1,who:1,why:1,one:1,two:1,three:1,first:1,second:1,new:1};
-function graphContentTerms(it){
-  var text = ((it.title||"")+" "+(it.abstract||"")).toLowerCase();
-  var terms = {};
-  var en = text.match(/[a-z][a-z0-9]{3,}/g) || [];
-  en.forEach(function(w){ if(!GRAPH_STOPWORDS[w]) terms[w]=1; });
-  var runs = text.match(/[㐀-䶿一-鿿]{2,}/g) || [];
+/* 內容／主題詞彙：由題名＋摘要抽取，判定從嚴，普通詞唔當主題共通點。
+   英文：先濾走通用學術詞彙同闊領域詞（history、education、social、development 等），
+   題名詞最短 4 字、摘要詞最短 5 字，並作簡單去複數正規化（girls→girl）。
+   中文：三字詞組唔可以含虛詞（的、了、是、在、與、之…）或通用詞（研究、歷史、教育、
+   政府、政策…）；獨立兩字串要過同一過濾先計。 */
+var GRAPH_STOPWORDS = {the:1,and:1,for:1,with:1,from:1,this:1,that:1,these:1,those:1,there:1,their:1,they:1,about:1,between:1,among:1,into:1,over:1,under:1,after:1,before:1,being:1,been:1,have:1,has:1,had:1,will:1,would:1,can:1,could:1,study:1,studies:1,studied:1,research:1,analysis:1,analyses:1,article:1,paper:1,review:1,approach:1,approaches:1,method:1,methods:1,methodology:1,result:1,results:1,using:1,used:1,uses:1,use:1,based:1,also:1,more:1,than:1,then:1,such:1,other:1,others:1,which:1,were:1,was:1,are:1,may:1,its:1,not:1,all:1,any:1,how:1,what:1,when:1,where:1,who:1,why:1,one:1,two:1,three:1,first:1,second:1,new:1,
+history:1,historical:1,education:1,educational:1,social:1,society:1,societies:1,cultural:1,culture:1,cultures:1,political:1,politics:1,policy:1,policies:1,development:1,developed:1,developing:1,change:1,changes:1,changed:1,changing:1,century:1,centuries:1,period:1,periods:1,modern:1,world:1,national:1,nation:1,nations:1,state:1,states:1,government:1,governments:1,governmental:1,public:1,local:1,general:1,generally:1,important:1,importance:1,role:1,roles:1,part:1,parts:1,process:1,processes:1,system:1,systems:1,case:1,cases:1,example:1,examples:1,issue:1,issues:1,question:1,questions:1,work:1,works:1,working:1,life:1,time:1,times:1,way:1,ways:1,form:1,forms:1,formed:1,early:1,late:1,later:1,long:1,various:1,different:1,particular:1,specific:1,following:1,including:1,includes:1,include:1,included:1,provide:1,provides:1,provided:1,present:1,presents:1,presented:1,consider:1,considered:1,considers:1,examine:1,examines:1,examined:1,explore:1,explores:1,explored:1,discuss:1,discusses:1,discussed:1,argue:1,argues:1,argued:1,focus:1,focuses:1,focused:1,main:1,major:1,significant:1,significance:1,level:1,levels:1,area:1,areas:1,aspect:1,aspects:1,factor:1,factors:1,effect:1,effects:1,impact:1,impacts:1,influence:1,influences:1,influenced:1,relationship:1,relationships:1,relation:1,relations:1,context:1,contexts:1,perspective:1,perspectives:1,overview:1,introduction:1,conclusion:1,chapter:1,book:1,journal:1,volume:1,press:1,university:1,published:1,publication:1,publications:1,author:1,authors:1,editor:1,editors:1,edited:1,theory:1,theories:1,theoretical:1,practice:1,practices:1,experience:1,experiences:1,knowledge:1,understanding:1,meaning:1,meanings:1,nature:1,place:1,places:1,space:1,spaces:1,people:1,group:1,groups:1,individual:1,individuals:1,order:1,power:1,powers:1,control:1,war:1,wars:1,day:1,days:1,year:1,years:1,end:1,ends:1,number:1,numbers:1,point:1,points:1,view:1,views:1,hand:1,hands:1,side:1,sides:1,back:1,made:1,make:1,makes:1,taken:1,takes:1,take:1,given:1,gives:1,give:1,found:1,show:1,shows:1,shown:1,seen:1,see:1,however:1,thus:1,hence:1,within:1,without:1,across:1,through:1,during:1,while:1,often:1,even:1,still:1,yet:1,well:1,much:1,many:1,few:1,less:1,least:1,own:1,same:1,every:1,each:1,both:1,either:1,neither:1,another:1};
+var GRAPH_ZH_FUNC = "的了是在和與及之為被把從到對於是有也都就等們這那其而或但並由以所能可要會個地得著過嗎呢吧啊";
+var GRAPH_ZH_GENERIC = ["研究","歷史","社會","文化","教育","發展","問題","影響","關係","時期","時代","探討","方面","背景","本文","之間","以及","對於","進行","主要","不同","政府","政策","制度","情況","狀況","方法","方式","過程","內容","資料","文獻","學術","論文","全國","各地","地區","當時","其後","其間","先後","分別","相關","有關","一般","一些","各種","多種","大量","部分","全部","整體","實際","實際上","基本上","進一步","近年","當年","多年","長期","初期","晚期","早期","中期"];
+function graphZhOk(s){
+  for(var i=0;i<s.length;i++){ if(GRAPH_ZH_FUNC.indexOf(s.charAt(i))>=0) return false; }
+  for(var k=0;k<GRAPH_ZH_GENERIC.length;k++){ if(s.indexOf(GRAPH_ZH_GENERIC[k])>=0) return false; }
+  return true;
+}
+function graphNormEn(w){ return (w.length>4 && /s$/.test(w) && !/ss$/.test(w) && !/us$/.test(w)) ? w.slice(0,-1) : w; }
+function graphExtractTerms(text, isTitle){
+  var terms={};
+  var low=String(text||"").toLowerCase();
+  var en=low.match(/[a-z][a-z0-9]{3,}/g)||[];
+  en.forEach(function(w){
+    if(GRAPH_STOPWORDS[w]) return;
+    if(!isTitle && w.length<5) return;
+    terms[graphNormEn(w)]=1;
+  });
+  var runs=low.match(/[㐀-䶿一-鿿]{2,}/g)||[];
   runs.forEach(function(run){
-    if(run.length===2){ terms[run]=1; return; }
-    for(var i=0;i<=run.length-3;i++){ terms[run.substr(i,3)]=1; }
+    if(run.length===2){ if(graphZhOk(run)) terms[run]=1; return; }
+    for(var i=0;i<=run.length-3;i++){ var tri=run.substr(i,3); if(graphZhOk(tri)) terms[tri]=1; }
   });
   return terms;
 }
-/* 關聯只計內容／主題：共同標籤（關鍵詞），或題名／摘要有至少兩個重疊的主題詞彙。
+function graphTermSets(it){
+  return { title: graphExtractTerms(it.title||"", true), body: graphExtractTerms(it.abstract||"", false) };
+}
+function graphContentTerms(it){
+  var p=graphTermSets(it), out={};
+  Object.keys(p.title).forEach(function(t){ out[t]=1; });
+  Object.keys(p.body).forEach(function(t){ out[t]=1; });
+  return out;
+}
+/* 詞彙權重：同時出現喺兩篇題名最重（3）；出現喺其中一篇題名次之（英文 6 字以上或
+   中文三字詞 2 分，其餘 1 分）；只喺摘要出現要夠專門先計（英文 8 字以上 2 分、
+   6–7 字 1 分、5 字唔計；中文三字詞 1 分）。 */
+function graphTermWeight(term, inTitleA, inTitleB){
+  var isEn=/^[a-z]/.test(term);
+  if(inTitleA && inTitleB) return 3;
+  if(inTitleA || inTitleB){
+    if(!isEn) return term.length>=3 ? 2 : 1;
+    return term.length>=6 ? 2 : 1;
+  }
+  if(!isEn) return 1;
+  return term.length>=8 ? 2 : (term.length>=6 ? 1 : 0);
+}
+/* 關聯只計內容／主題：共同標籤（關鍵詞），或題名／摘要主題詞彙加權分數達 4 分。
    同一類型、同一年份、共同作者、同一出處、同一資料夾，一律唔當作關聯，唔會連線。 */
 function graphPairRel(a, b){
   var bt = b.tags||[];
   var tags = (a.tags||[]).filter(function(t){ return bt.indexOf(t)>=0; });
-  var ta = graphContentTerms(a), tb = graphContentTerms(b);
-  var terms = Object.keys(ta).filter(function(k){ return tb[k]; });
-  var rel = { a:a.id, b:b.id, tags:tags, terms:terms };
-  rel.termPoints = terms.length>=2 ? terms.length : 0;
-  rel.score = tags.length*3 + Math.min(rel.termPoints, 6);
+  var pa=graphTermSets(a), pb=graphTermSets(b);
+  var seen={}, shared=[];
+  function consider(t){
+    if(seen[t]) return; seen[t]=1;
+    if(!pb.title[t] && !pb.body[t]) return;
+    var w=graphTermWeight(t, !!pa.title[t], !!pb.title[t]);
+    if(w>0) shared.push({t:t, w:w});
+  }
+  Object.keys(pa.title).forEach(consider);
+  Object.keys(pa.body).forEach(consider);
+  shared.sort(function(x,y){ return y.w-x.w; });
+  var termScore=0; shared.forEach(function(s){ termScore+=s.w; });
+  var rel = { a:a.id, b:b.id, tags:tags, terms:shared.map(function(s){ return s.t; }) };
+  rel.termScore = termScore;
+  rel.termPoints = termScore>=4 ? shared.length : 0;
+  rel.score = tags.length*3 + Math.min(termScore, 6);
   rel.points = tags.length + rel.termPoints;
   return rel;
 }
@@ -2339,7 +2412,7 @@ function graphCompute(items){
   items.forEach(function(it){ degree[it.id]=0; });
   for(var i=0;i<items.length;i++) for(var j=i+1;j<items.length;j++){
     var r = graphPairRel(items[i], items[j]);
-    if(r.score>0){ edges.push(r); degree[items[i].id]++; degree[items[j].id]++; }
+    if(r.tags.length || r.termScore>=4){ edges.push(r); degree[items[i].id]++; degree[items[j].id]++; }
   }
   return { edges:edges, degree:degree };
 }
@@ -2524,29 +2597,29 @@ function renderGraph(){
     else { ui.graphPair=null; pairA=pairB=null; }
   }
   var scopes=[["filtered","目前列表"],["all","全部文獻"],["pick","自選文獻"]];
-  var html='<div class="graph-top"><div class="graph-top-row"><h1>文獻關係圖</h1><span class="sub">揀選文獻，以圖形睇佢哋之間有冇關聯：只有內容／主題相關先算有關聯，即有共同標籤（關鍵詞），或題名／摘要有重疊的主題詞彙；同一類型、同一年份、同一作者、同一出處或同一資料夾，一律唔當作關聯。線愈粗代表主題共通點愈多。</span></div>'
-    + '<div class="scope-row"><span class="scope-label">選取範圍</span><span class="scope-seg" role="group" aria-label="選取範圍">'
+  var html='<div class="graph-top"><div class="graph-top-row"><h1>文獻關係圖</h1><span class="sub">只計內容／主題關聯：共同標籤，或題名／摘要重疊嘅主題詞彙；同類型、年份、作者、出處、資料夾唔算關聯。線愈粗，共通點愈多。</span><button class="btn small" id="btnGraphPanelToggle" style="margin-left:auto" aria-expanded="'+(ui.graphPanelHidden?"false":"true")+'">'+(ui.graphPanelHidden?"顯示選取範圍 ⌄":"收起選取範圍 ⌃")+'</button></div>';
+  var panel='<div class="scope-row"><span class="scope-label">選取範圍</span><span class="scope-seg" role="group" aria-label="選取範圍">'
     + scopes.map(function(s){ return '<button data-gscope="'+s[0]+'"'+(ui.graphScope===s[0]?' class="on"':"")+'>'+s[1]+'</button>'; }).join("")
     + '</span><span class="chat-ctx-info">已選取 '+items.length+' 篇文獻</span>'
     + '<button class="btn small" id="btnGraphRelayout" style="margin-left:auto">重新排版</button></div>';
   if(ui.graphScope==="pick"){
-    html+='<div class="chat-pick" id="graphPickList">'
+    panel+='<div class="chat-pick" id="graphPickList">'
       + (state.items.length? state.items.map(function(i){
           return '<label class="chat-pick-row"><input type="checkbox" data-graphpick="'+i.id+'"'+(ui.graphPick[i.id]?" checked":"")+'><span class="t">'+esc(i.title||"（無題名）")+'<div class="m">'+esc(i.authors||"")+(i.year?" · "+esc(i.year):"")+(i.container?" · "+esc(i.container):"")+'</div></span></label>';
         }).join("") : '<div style="padding:14px;font-size:13px;color:var(--text3)">文獻庫尚無文獻。</div>')
       + '</div>';
   }
-  if(capped) html+='<p class="g-note" style="margin-top:8px">文獻較多，圖中只顯示首 40 篇；可用頂部搜尋、篩選或「自選文獻」縮窄範圍。</p>';
+  if(capped) panel+='<p class="g-note" style="margin-top:8px">文獻較多，圖中只顯示首 40 篇；可用頂部搜尋、篩選或「自選文獻」縮窄範圍。</p>';
   var colsPresent = [];
   items.forEach(function(it){ if(it.collection && colsPresent.indexOf(it.collection)<0) colsPresent.push(it.collection); });
   var anyNoCol = items.some(function(it){ return !it.collection; });
   if(items.length>=2 && (colsPresent.length || anyNoCol)){
-    html+='<div class="graph-legend">'
+    panel+='<div class="graph-legend">'
       + colsPresent.map(function(c){ return '<span class="lg-item"><span class="lg-dot" style="background:'+graphColor({collection:c})+'"></span><span class="g-title">'+esc(c)+'</span></span>'; }).join("")
       + (anyNoCol? '<span class="lg-item"><span class="lg-dot" style="background:#9a9a9a"></span>（無資料夾）</span>' : "")
       + '<span class="lg-item"><span class="lg-line"></span>共同點愈多，線愈粗</span></div>';
   }
-  html+='</div>';
+  html+=(ui.graphPanelHidden?"":panel)+'</div>';
   if(!state.items.length){
     html+='<div class="g-empty"><h2>文獻庫是空的</h2><p>按右上角「＋ 新增文獻」加入文獻之後，就可以喺呢度睇文獻之間嘅關係圖。</p></div>';
     root.innerHTML=html; bindGraph(root, [], [], {}); return;
@@ -2605,6 +2678,7 @@ function bindGraph(root, items, edges, degree){
     ui.graphFocus=null; ui.graphPair=null; render();
   }); });
   var rl=document.getElementById("btnGraphRelayout"); if(rl) rl.addEventListener("click", function(){ graphCache.sig=""; render(); });
+  var pt2=document.getElementById("btnGraphPanelToggle"); if(pt2) pt2.addEventListener("click", function(){ ui.graphPanelHidden=!ui.graphPanelHidden; render(); });
   var ai=document.getElementById("btnGraphAi"); if(ai) ai.addEventListener("click", function(){
     graphAskAi(items.map(function(i){ return i.id; }), "呢批文獻之間有咩內容／主題上嘅關聯、共通點同差異？請只按共同主題、題材與論點分析；同一類型、同一年份、同一作者、同一出處或同一資料夾本身唔算關聯，唔好當作有關聯嘅理由。並指出邊幾篇最值得一齊讀。");
   });
@@ -5909,8 +5983,7 @@ function openEdit(id){
   document.getElementById("fYear").value=it?it.year||"":"";
   document.getElementById("fType").value=it?it.type||"期刊論文":"期刊論文";
   document.getElementById("fAuthors").value=it?it.authors||"":"";
-  var fnn=document.getElementById("fNoteNo"); if(fnn) fnn.value=it?it.noteNo||"":"";
-  var fme=document.getElementById("fMethod"); if(fme) fme.value=it?it.method||"":"";
+  var fma=document.getElementById("fMethodAuto"); if(fma) fma.textContent= it? ("目前自動判定："+(autoMethodOf(it)||"未能判定（題名、摘要、全文未有足夠方法線索）")+"。研究方法由系統按題名、摘要、全文同類型自動判定，唔使手動填寫。") : "系統會按題名、摘要、全文同類型自動判定研究方法，顯示喺「論文列表」同詳情欄，唔使手動填寫。";
   document.getElementById("fCollection").value=it? (it.collection||"") : (ui.collection? ui.collection : "");
   document.getElementById("fContainer").value=it?it.container||"":"";
   document.getElementById("fPublisher").value=it?it.publisher||"":"";
@@ -5938,8 +6011,6 @@ function saveItem(){
     year:document.getElementById("fYear").value.trim(),
     type:document.getElementById("fType").value,
     authors:document.getElementById("fAuthors").value.trim(),
-    noteNo:(document.getElementById("fNoteNo")? document.getElementById("fNoteNo").value.trim() : ""),
-    method:(document.getElementById("fMethod")? document.getElementById("fMethod").value.trim() : ""),
     collection:col,
     container:document.getElementById("fContainer").value.trim(),
     publisher:document.getElementById("fPublisher").value.trim(),
@@ -6612,7 +6683,7 @@ document.getElementById("btnSaveTransNote").addEventListener("click", function()
 });
 document.getElementById("btnReadme").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnDlReadme").addEventListener("click", function(){
-  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、JSTOR 穩定連結（先以 10.2307 DOI 向 Crossref／OpenAlex 查詢；擷取唔到時自動填好連結同類型，手動補題名、作者、年份、章節、出處同頁數即可儲存）、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。表單設有「頁數」欄，書籍章節／期刊論文嘅頁數範圍會帶入 Chicago 書目、APA 同 BibTeX 引用。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 直接讀 Google Drive：左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID 授權（drive.readonly 唯讀），可搜尋並下載你 Drive 嘅 PDF、Google 文件同文字檔加入文獻庫；權杖只留喺頁面記憶體，唔入備份。\n- 「全部文獻」頁右邊設有「論文詳情」欄，按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（編號、筆記編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法），筆記編號與研究方法在新增／編輯表單填寫，按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 關鍵詞自動生成：喺表單「標籤／關鍵詞」欄下方或詳情欄按「✦ 自動生成關鍵詞」。原文有「Keywords／關鍵詞」欄優先照抄；否則有 AI 金鑰用 AI 根據題名、摘要、全文生成（用量計入 AI 使用額度，功能名「關鍵詞」），冇金鑰用本機詞頻抽取。生成嘅詞只加埋入現有標籤，唔覆蓋。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。中文文獻自動改跟香港中文大學指引（中大資訊處《大學刊物編輯指引》及中國文化研究所學報體例）：書目、註腳與 APA 中文版用《》／〈〉、全形標點同「第 X 頁」。如要用英文格式引用中文文獻，題名要用返英文：喺編輯表單填「英文題名」後，引用視窗會另外列出用英文題名產生嘅 Chicago／APA 英文版；未填就唔產生英文版，亦唔會自動翻譯。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
+  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、JSTOR 穩定連結（先以 10.2307 DOI 向 Crossref／OpenAlex 查詢；擷取唔到時自動填好連結同類型，手動補題名、作者、年份、章節、出處同頁數即可儲存）、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。表單設有「頁數」欄，書籍章節／期刊論文嘅頁數範圍會帶入 Chicago 書目、APA 同 BibTeX 引用。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 直接讀 Google Drive：左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID 授權（drive.readonly 唯讀），可搜尋並下載你 Drive 嘅 PDF、Google 文件同文字檔加入文獻庫；權杖只留喺頁面記憶體，唔入備份。\n- 「全部文獻」頁右邊設有「論文詳情」欄，按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法），研究方法由系統按題名、摘要、全文同類型自動判定，唔使手動填寫；按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 關鍵詞自動生成：喺表單「標籤／關鍵詞」欄下方或詳情欄按「✦ 自動生成關鍵詞」。原文有「Keywords／關鍵詞」欄優先照抄；否則有 AI 金鑰用 AI 根據題名、摘要、全文生成（用量計入 AI 使用額度，功能名「關鍵詞」），冇金鑰用本機詞頻抽取。生成嘅詞只加埋入現有標籤，唔覆蓋。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。中文文獻自動改跟香港中文大學指引（中大資訊處《大學刊物編輯指引》及中國文化研究所學報體例）：書目、註腳與 APA 中文版用《》／〈〉、全形標點同「第 X 頁」。如要用英文格式引用中文文獻，題名要用返英文：喺編輯表單填「英文題名」後，引用視窗會另外列出用英文題名產生嘅 Chicago／APA 英文版；未填就唔產生英文版，亦唔會自動翻譯。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
   md += "\n## 介面語言\n\n- 右上角可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。\n\n## AI 對話與用量\n\n- 「AI 對話」可開新對話，舊對話保存於本瀏覽器（唔入備份），喺「對話紀錄」隨時開返。\n- 可揀「回答長度」（簡短／標準／詳細）控制 token 用量；翻譯不受影響。\n- 左欄「AI 使用額度」顯示本機統計（本月／總次數與 tokens），並連去服務商官方用量頁對數。\n";
   if(uiLang==="en") md = EN_README_MD;
   download("README.md", md);
