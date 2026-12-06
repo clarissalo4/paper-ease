@@ -728,6 +728,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
       <span class="mobile-brand">PaperEase</span>
       <div class="searchbox"><span class="mag">⌕</span><input id="globalSearch" placeholder="搜尋題名、作者、標籤、筆記…" autocomplete="off"><kbd>Enter</kbd></div>
       <div class="top-actions">
+        <button class="btn" id="btnReadmeTop" title="使用說明"><span aria-hidden="true">?</span>使用說明</button>
         <span class="lang-top"><span class="lang-label">介面語言</span><span class="lang-seg" role="group" aria-label="介面語言 Interface language"><button id="langZh" class="on">繁中</button><button id="langEn">EN</button></span></span>
         <button class="btn" id="btnSelectMode">選取匯出</button>
         <button class="btn primary" id="btnAddTop2">＋ 新增文獻</button>
@@ -943,9 +944,9 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
           <li>關鍵詞可以自動生成：喺新增／編輯表單嘅「標籤／關鍵詞」欄下方，或者「全部文獻」詳情欄嘅「關鍵詞／標籤」部分，按「✦ 自動生成關鍵詞」。原文（摘要／全文）本身有「Keywords／關鍵詞」欄會優先照抄嗰啲詞；冇嘅話，有 AI 金鑰會用你的 AI 根據題名、摘要同全文生成，未設定金鑰就用本機詞頻即時抽取（唔使金鑰、唔傳送任何內容）。生成嘅詞只會加埋入現有標籤，唔會覆蓋：表單入面要核對後先按「儲存文獻」，詳情欄入面會即時儲存。</li>
           <li>頂部搜尋欄可搜尋題名、作者、標籤與筆記內容。</li>
           <li>文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。</li>
-          <li>「全部文獻」頁右邊設有「論文詳情」欄：按任何一篇文獻的卡片或「詳情」掣，詳情欄即顯示該篇的詳情與操作（開始閱讀（有原稿會直接在閱讀器顯示原 PDF）、未有原稿時自動抓取 PDF、複製引用、星標、作者／年份／出處／連結／加入日期／翻譯／筆記與劃線數量／摘要），並可直接喺詳情欄寫同改筆記。按詳情欄右上角「✕」可收起詳情欄，文獻列表即佔滿全闊；收起後按列表上方「顯示論文詳情」，或再按任何一篇文獻，即可重新顯示。</li>
+          <li>「全部文獻」頁右邊設有「論文詳情」欄（預設收起，唔會一入頁就顯示）：按任何一篇文獻的卡片或「詳情」掣，詳情欄即顯示該篇的詳情與操作（開始閱讀（有原稿會直接在閱讀器顯示原 PDF）、未有原稿時自動抓取 PDF、複製引用、星標、作者／年份／出處／連結／加入日期／翻譯／筆記與劃線數量／摘要），並可直接喺詳情欄寫同改筆記。按詳情欄右上角「✕」可收起詳情欄，文獻列表即佔滿全闊；收起後按列表上方「顯示論文詳情」，或再按任何一篇文獻，即可重新顯示。</li>
           <li>左欄「論文列表」是表格頁：每行一篇論文，欄位依次係編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法；第一作者自動取作者欄第一位，文章連結自動取連結 URL（冇 URL 就用 DOI 連結），關鍵字即標籤；研究方法唔使手動填，系統會按題名、摘要、全文同類型自動判定（例如系統性回顧、問卷調查、深入訪談、檔案／文獻研究），判定唔到會顯示「—」；按任何一行會去「全部文獻」頁顯示該篇詳情，按「連結」會直接開原文。</li>
-          <li>左欄「關係圖」以圖形顯示選取文獻之間的關聯：揀「目前列表／全部文獻／自選文獻」，只有內容／主題相關的文獻會連成線，即有共同標籤（關鍵詞），或題名／摘要有重疊的主題詞彙（判定從嚴：通用學術詞彙同闊領域詞，例如 history、education、social、研究、歷史、教育，會先濾走，普通詞唔當主題共通點；詞彙要加權夠分先算，例如同時出現喺兩篇題名，或有幾個較專門嘅詞重疊）；同一類型、同一年份、同一作者、同一出處或同一資料夾，一律唔當作關聯。線愈粗代表主題共通點愈多，圓點顏色代表資料夾。按圓點睇單篇的關聯與獨有標籤，按連線睇一對文獻的共通點與差異對比，右欄另有關係總覽（共通點、差異、關聯最強的配對）；圓點可以拖動。按標題右邊「收起選取範圍」可以收埋選取範圍同圖例（包括「共同點愈多，線愈粗」嗰行），令圖佔更大空間；再按「顯示選取範圍」即可攞返出嚟。關係全部在本機計算，唔使 AI 金鑰；亦可按「問 AI 分析呢批文獻嘅關係」將選取文獻交 AI 對話深入分析。</li>
+          <li>左欄「關係圖」以圖形顯示選取文獻之間的關聯：揀「目前列表／全部文獻／自選文獻」，只有內容／主題相關的文獻會連成線，即有共同標籤（關鍵詞）、共同地名主題（中英對照，只睇題名同標籤，例如「香港」同「Hong Kong」當同一主題），或題名／摘要有重疊的主題詞彙（判定從嚴：通用學術詞彙同闊領域詞，例如 history、education、social、研究、歷史、教育，會先濾走，普通詞唔當主題共通點；詞彙要加權夠分先算，例如同時出現喺兩篇題名，或有幾個較專門嘅詞重疊）；同一類型、同一年份、同一作者、同一出處或同一資料夾，一律唔當作關聯。線愈粗代表主題共通點愈多，圓點顏色代表資料夾。按圓點睇單篇的關聯與獨有標籤，按連線睇一對文獻的共通點與差異對比，右欄另有關係總覽（共通點、差異、關聯最強的配對）；圓點可以拖動。按標題右邊「收起選取範圍」可以收埋選取範圍同圖例（包括「共同點愈多，線愈粗」嗰行），令圖佔更大空間；再按「顯示選取範圍」即可攞返出嚟。關係全部在本機計算，唔使 AI 金鑰；亦可按「問 AI 分析呢批文獻嘅關係」將選取文獻交 AI 對話深入分析。</li>
         </ul>
       </details>
       <details>
@@ -1161,7 +1162,7 @@ var DEFAULT_LINKS = [
   {id:"dl5", name:"NotebookLM", url:"https://notebooklm.google.com/", note:""}
 ];
 var state = load();
-var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, tagsCollapsed:false, sort:"recent", selectMode:false, selected:{}, readerId:null, paperId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null, editingNoteId:null, editingPaperNoteId:null, libDetailsHidden:false, chatScope:"filtered", chatPick:{}, chatSingleId:null, chatMessages:[], chatBusy:false, graphScope:"filtered", graphPick:{}, graphFocus:null, graphPair:null, graphPanelHidden:false };
+var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, tagsCollapsed:false, sort:"recent", selectMode:false, selected:{}, readerId:null, paperId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null, editingNoteId:null, editingPaperNoteId:null, libDetailsHidden:true, chatScope:"filtered", chatPick:{}, chatSingleId:null, chatMessages:[], chatBusy:false, graphScope:"filtered", graphPick:{}, graphFocus:null, graphPair:null, graphPanelHidden:false };
 
 function load(){
   try{
@@ -1235,7 +1236,7 @@ var EN = {
 "根據你揀選的文獻提問，例如比較共通點、總結重點、整理研究缺口。":"Ask questions about the sources you choose — compare common ground, summarise key points, map research gaps.",
 "尚未設定 AI 金鑰":"AI key not set","AI 設定":"AI Settings","清除對話":"Clear Chat",
 "關係圖":"Relations Graph","文獻關係圖":"Source Relations Graph","選取範圍":"Selection","重新排版":"Re-layout","收起選取範圍 ⌃":"Hide Selection ⌃","顯示選取範圍 ⌄":"Show Selection ⌄","關係總覽":"Relations Overview","共通點":"Common Ground","差異":"Differences",
-"共同標籤":"Shared Tags","收起標籤":"Hide Tags","顯示標籤":"Show Tags","題名／摘要共同詞彙":"Shared Title / Abstract Terms","共同作者":"Shared Authors","同一資料夾":"Same Folder","同一出處":"Same Source","同一類型":"Same Type","同一年份":"Same Year",
+"共同標籤":"Shared Tags","共同地名主題":"Shared Place Topic","收起標籤":"Hide Tags","顯示標籤":"Show Tags","題名／摘要共同詞彙":"Shared Title / Abstract Terms","共同作者":"Shared Authors","同一資料夾":"Same Folder","同一出處":"Same Source","同一類型":"Same Type","同一年份":"Same Year",
 "有關聯的文獻":"Related Sources","獨有標籤":"Unique Tags","兩篇對比":"Comparing Two Sources","返回總覽":"Back to Overview","關聯最強的配對":"Strongest Pairs",
 "未有關聯":"No Links","年份跨度":"Year Span","年份":"Year","類型分佈":"Type Mix","閱讀狀態":"Reading Status","資料夾":"Folder","已選文獻":"Selected Sources","組關聯":"Links","篇有連線":"Linked",
 "問 AI 分析呢批文獻嘅關係":"Ask AI to Analyse These Relations","問 AI 比較呢兩篇":"Ask AI to Compare These Two","至少要選取兩篇文獻。":"Select at least two sources.",
@@ -1250,7 +1251,7 @@ var EN = {
 "共同點愈多，線愈粗":"More in common, thicker line","按圓點睇單篇、按連線睇一對對比；拖動圓點可調整位置。":"Click a dot for one source, a line for a pair comparison; drag dots to rearrange.",
 "選取的文獻之間未見內容／主題關聯（共同標籤，或題名／摘要重疊的主題詞彙），所以未有連線。可以為文獻加上標籤／關鍵詞，或者揀其他文獻一齊睇。":"The selected sources show no content / topic link (shared tags, or overlapping topic terms in titles / abstracts), so there are no links. Try adding tags / keywords, or pick a different set.",
 "按圖中的圓點睇單篇詳情，按連線睇一對文獻的對比；「問 AI」會將選取文獻交 AI 對話深入分析關係。":"Click a dot for a single source's details, or a line for a pair comparison; “Ask AI” sends the selected sources to AI Chat for a deeper analysis.",
-"只計內容／主題關聯：共同標籤，或題名／摘要重疊嘅主題詞彙；同類型、年份、作者、出處、資料夾唔算關聯。線愈粗，共通點愈多。":"Only content / topic links count: shared tags, or overlapping topic terms in titles / abstracts. Same type, year, author, source or folder never counts as a link. Thicker line, more in common.","文獻庫尚無文獻。":"No sources in the library yet.",
+"只計內容／主題關聯：共同標籤、共同地名主題（中英對照，如「香港」＝ Hong Kong），或題名／摘要重疊嘅主題詞彙；同類型、年份、作者、出處、資料夾唔算關聯。線愈粗，共通點愈多。":"Only content / topic links count: shared tags, a shared place topic across languages (e.g. 香港 = Hong Kong), or overlapping topic terms in titles / abstracts. Same type, year, author, source or folder never counts as a link. Thicker line, more in common.","文獻庫尚無文獻。":"No sources in the library yet.",
 "總結呢批文獻嘅重點":"Summarise the key points of these sources","呢批文獻有咩共通點同分歧？":"What do these sources have in common, and where do they disagree?","按主題幫我分類整理呢批文獻":"Organise these sources by theme","呢批文獻有咩研究缺口或未答嘅問題？":"What research gaps or unanswered questions do these sources leave?","幫我寫一段文獻回顧大綱":"Draft a literature review outline from these sources",
 "輸入問題，例如：呢幾篇有咩共通點同分歧？（Enter 傳送，Shift+Enter 換行）":"Type a question, e.g. What do these papers have in common, and where do they disagree? (Enter to send, Shift+Enter for a new line)",
 "傳送":"Send","傳送中…":"Sending…",
@@ -1431,7 +1432,7 @@ Object.assign(EN, {
 "原文有「關鍵詞」欄優先採用；否則有 AI 金鑰用 AI，冇金鑰用本機詞頻。":"The source's own keyword list is used first; otherwise your AI (with a key) or local word-frequency extraction.",
 "關鍵詞":"Keywords"
 });
-var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. All data is stored only in this browser.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. Back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, JSTOR stable links (looked up via Crossref / OpenAlex as a 10.2307 DOI; when JSTOR blocks automatic reading, the link and type are filled in so you can type the title, author, year, chapter, source and pages manually and still save), DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library). The form has a Pages field; a chapter / article page range is carried into Chicago bibliography, APA and BibTeX citations.\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- Read Google Drive directly: under Tools & Settings → Google Drive, authorise with your own Google OAuth Client ID (drive.readonly scope) to search and download PDFs, Google Docs and text files from your Drive into the library; the token stays in page memory and is never backed up.\n- The All Sources page has a details panel on the right; the Paper List page is a table (No., Note No., First Author, Year Published, Article Title, Article Link, Keywords, Article Type, Research Method) — Note No. and Research Method are filled in on the add/edit form.\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and only content / topic links count — sources sharing tags (keywords), or overlapping topic terms in their titles / abstracts, are linked; sharing a type, year, author, source or folder alone never counts as a link. Thicker lines mean more topical common ground, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are kept in this browser under Chat History (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export & Backup\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk. Chinese sources automatically follow the CUHK guide instead (CUHK Information Services Office style guide and the Institute of Chinese Studies journal style): bibliography, footnotes and a Chinese APA format with 《》/〈〉, full-width punctuation and 第 X 頁 page style. To cite a Chinese source in English style, its title must be in English too: fill in the “English Title” field on the edit form and the citation dialog additionally lists Chicago / APA versions generated with that English title; without an English title no English version is produced and titles are never auto-translated.\n- Export to NotebookLM as a merged text file. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n\n## Limitations\n\n- No server or accounts: data lives only in this browser. Clearing browser data loses it — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
+var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. All data is stored only in this browser.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. Back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, JSTOR stable links (looked up via Crossref / OpenAlex as a 10.2307 DOI; when JSTOR blocks automatic reading, the link and type are filled in so you can type the title, author, year, chapter, source and pages manually and still save), DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library). The form has a Pages field; a chapter / article page range is carried into Chicago bibliography, APA and BibTeX citations.\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- Read Google Drive directly: under Tools & Settings → Google Drive, authorise with your own Google OAuth Client ID (drive.readonly scope) to search and download PDFs, Google Docs and text files from your Drive into the library; the token stays in page memory and is never backed up.\n- The All Sources page has a details panel on the right, hidden by default — click a source card or its “Details” button to open it; the Paper List page is a table (No., Note No., First Author, Year Published, Article Title, Article Link, Keywords, Article Type, Research Method) — Note No. and Research Method are filled in on the add/edit form.\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and only content / topic links count — sources sharing tags (keywords), a shared place topic across Chinese and English (matched from titles and tags, e.g. 香港 / Hong Kong), or overlapping topic terms in their titles / abstracts, are linked; sharing a type, year, author, source or folder alone never counts as a link. Thicker lines mean more topical common ground, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are kept in this browser under Chat History (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export & Backup\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk. Chinese sources automatically follow the CUHK guide instead (CUHK Information Services Office style guide and the Institute of Chinese Studies journal style): bibliography, footnotes and a Chinese APA format with 《》/〈〉, full-width punctuation and 第 X 頁 page style. To cite a Chinese source in English style, its title must be in English too: fill in the “English Title” field on the edit form and the citation dialog additionally lists Chicago / APA versions generated with that English title; without an English title no English version is produced and titles are never auto-translated.\n- Export to NotebookLM as a merged text file. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n\n## Limitations\n\n- No server or accounts: data lives only in this browser. Clearing browser data loses it — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
 function trNorm(s){ return String(s==null?"":s).replace(/\s+/g," ").trim(); }
 function trStr(s){
   if(uiLang!=="en" || s==null) return s;
@@ -1672,7 +1673,7 @@ function renderLibrary(){
     html += list.map(function(it, idx){
       var notes = (it.notes||[]).length;
       var cited = (it.retraction && typeof it.retraction.citedBy==="number") ? '<span>被引用 '+it.retraction.citedBy+' 次（Crossref）</span>' : '';
-      return '<article class="card'+(libSel&&it.id===libSel.id?" selected":"")+'" style="animation-delay:'+Math.min(idx*30,240)+'ms">'
+      return '<article class="card'+(libSel&&it.id===libSel.id&&!ui.libDetailsHidden?" selected":"")+'" style="animation-delay:'+Math.min(idx*30,240)+'ms">'
       + '<div class="card-top">'
       + (ui.selectMode ? '<input type="checkbox" class="card-check" data-sel="'+it.id+'"'+(ui.selected[it.id]?" checked":"")+'>' : '')
       + '<div class="card-main" data-open="'+it.id+'">'
@@ -1750,8 +1751,9 @@ function bindLibrary(root){
 }
 
 /* ================= 文獻庫詳情欄（全部文獻頁） =================
-   詳情欄是「全部文獻」頁的一部分：右邊常駐顯示，預設顯示第一篇，
-   按任何一篇文獻卡片（或卡片上的「詳情」掣）即切換到該篇。
+   詳情欄是「全部文獻」頁的一部分：預設收起，唔會一入頁就彈出嚟；
+   按任何一篇文獻卡片（或卡片上的「詳情」掣）先顯示，並切換到該篇，
+   亦可按列表上方「顯示論文詳情」開返。
    內容與操作：開始閱讀（有原稿會直接喺閱讀器顯示原 PDF，唔再另設
    「打開原 PDF」掣；未有原稿時先顯示抓取 PDF／開啟原文連結掣）、複製引用、
    引用格式、編輯、查撤稿、星標、書目資料、翻譯狀態、摘要、筆記與劃線。 */
@@ -2370,6 +2372,31 @@ function graphContentTerms(it){
   Object.keys(p.body).forEach(function(t){ out[t]=1; });
   return out;
 }
+/* 跨語言地名主題：中文題名同英文題名講緊同一個地方，要對得返，例如李嗰篇題名嘅
+   「香港」同 Chiu 嗰篇題名嘅「Hong Kong」係同一主題，應該連線。只睇題名＋標籤
+   （篇文獻主旨所在），唔睇摘要，避免內文順帶提及一個地方就當主題。
+   共同地名主題同共同標籤一樣，會計作關聯。 */
+var GRAPH_PLACES = [
+  { label:"香港 Hong Kong", zh:["香港"], en:[/hong\s*kong/i] },
+  { label:"澳門 Macau", zh:["澳門"], en:[/\bmacau\b|\bmacao\b/i] },
+  { label:"台灣 Taiwan", zh:["台灣","臺灣"], en:[/\btaiwan/i] },
+  { label:"日本 Japan", zh:["日本"], en:[/\bjapan/i] },
+  { label:"中國 China", zh:["中國"], en:[/\bchina\b/i] },
+  { label:"英國 Britain", zh:["英國"], en:[/\bbritain\b|\bbritish\b|\bengland\b/i] },
+  { label:"美國 America", zh:["美國"], en:[/\bamerica|\bunited states\b/i] },
+  { label:"廣東 Guangdong", zh:["廣東","廣州"], en:[/\bguangdong\b|\bcanton\b|\bguangzhou\b/i] },
+  { label:"上海 Shanghai", zh:["上海"], en:[/\bshanghai\b/i] },
+  { label:"北京 Beijing", zh:["北京"], en:[/\bbeijing\b|\bpeking\b/i] }
+];
+function graphPlacesOf(it){
+  var hay = String(it.title||"") + " " + (it.tags||[]).join(" ");
+  var low = hay.toLowerCase(), out=[];
+  GRAPH_PLACES.forEach(function(p){
+    var hit = p.zh.some(function(z){ return hay.indexOf(z)>=0; }) || p.en.some(function(r){ return r.test(low); });
+    if(hit) out.push(p.label);
+  });
+  return out;
+}
 /* 詞彙權重：同時出現喺兩篇題名最重（3）；出現喺其中一篇題名次之（英文 6 字以上或
    中文三字詞 2 分，其餘 1 分）；只喺摘要出現要夠專門先計（英文 8 字以上 2 分、
    6–7 字 1 分、5 字唔計；中文三字詞 1 分）。 */
@@ -2383,11 +2410,14 @@ function graphTermWeight(term, inTitleA, inTitleB){
   if(!isEn) return 1;
   return term.length>=8 ? 2 : (term.length>=6 ? 1 : 0);
 }
-/* 關聯只計內容／主題：共同標籤（關鍵詞），或題名／摘要主題詞彙加權分數達 4 分。
+/* 關聯只計內容／主題：共同標籤（關鍵詞）、共同地名主題（中英對照，只睇題名＋標籤），
+   或題名／摘要主題詞彙加權分數達 4 分。
    同一類型、同一年份、共同作者、同一出處、同一資料夾，一律唔當作關聯，唔會連線。 */
 function graphPairRel(a, b){
   var bt = b.tags||[];
   var tags = (a.tags||[]).filter(function(t){ return bt.indexOf(t)>=0; });
+  var pb2 = graphPlacesOf(b);
+  var places = graphPlacesOf(a).filter(function(p){ return pb2.indexOf(p)>=0; });
   var pa=graphTermSets(a), pb=graphTermSets(b);
   var seen={}, shared=[];
   function consider(t){
@@ -2400,11 +2430,11 @@ function graphPairRel(a, b){
   Object.keys(pa.body).forEach(consider);
   shared.sort(function(x,y){ return y.w-x.w; });
   var termScore=0; shared.forEach(function(s){ termScore+=s.w; });
-  var rel = { a:a.id, b:b.id, tags:tags, terms:shared.map(function(s){ return s.t; }) };
+  var rel = { a:a.id, b:b.id, tags:tags, places:places, terms:shared.map(function(s){ return s.t; }) };
   rel.termScore = termScore;
   rel.termPoints = termScore>=4 ? shared.length : 0;
-  rel.score = tags.length*3 + Math.min(termScore, 6);
-  rel.points = tags.length + rel.termPoints;
+  rel.score = (tags.length + places.length)*3 + Math.min(termScore, 6);
+  rel.points = tags.length + places.length + rel.termPoints;
   return rel;
 }
 function graphCompute(items){
@@ -2412,7 +2442,7 @@ function graphCompute(items){
   items.forEach(function(it){ degree[it.id]=0; });
   for(var i=0;i<items.length;i++) for(var j=i+1;j<items.length;j++){
     var r = graphPairRel(items[i], items[j]);
-    if(r.tags.length || r.termScore>=4){ edges.push(r); degree[items[i].id]++; degree[items[j].id]++; }
+    if(r.tags.length || r.places.length || r.termScore>=4){ edges.push(r); degree[items[i].id]++; degree[items[j].id]++; }
   }
   return { edges:edges, degree:degree };
 }
@@ -2473,6 +2503,7 @@ function graphShortTitle(it){
 function graphRelRows(rel){
   var rows=[];
   if(rel.tags.length) rows.push(["共同標籤", rel.tags.join("、")]);
+  if(rel.places && rel.places.length) rows.push(["共同地名主題", rel.places.join("、")]);
   if(rel.termPoints>0) rows.push(["題名／摘要共同詞彙", rel.terms.slice(0,8).join("、")]);
   return rows;
 }
@@ -2597,7 +2628,7 @@ function renderGraph(){
     else { ui.graphPair=null; pairA=pairB=null; }
   }
   var scopes=[["filtered","目前列表"],["all","全部文獻"],["pick","自選文獻"]];
-  var html='<div class="graph-top"><div class="graph-top-row"><h1>文獻關係圖</h1><span class="sub">只計內容／主題關聯：共同標籤，或題名／摘要重疊嘅主題詞彙；同類型、年份、作者、出處、資料夾唔算關聯。線愈粗，共通點愈多。</span><button class="btn small" id="btnGraphPanelToggle" style="margin-left:auto" aria-expanded="'+(ui.graphPanelHidden?"false":"true")+'">'+(ui.graphPanelHidden?"顯示選取範圍 ⌄":"收起選取範圍 ⌃")+'</button></div>';
+  var html='<div class="graph-top"><div class="graph-top-row"><h1>文獻關係圖</h1><span class="sub">只計內容／主題關聯：共同標籤、共同地名主題（中英對照，如「香港」＝ Hong Kong），或題名／摘要重疊嘅主題詞彙；同類型、年份、作者、出處、資料夾唔算關聯。線愈粗，共通點愈多。</span><button class="btn small" id="btnGraphPanelToggle" style="margin-left:auto" aria-expanded="'+(ui.graphPanelHidden?"false":"true")+'">'+(ui.graphPanelHidden?"顯示選取範圍 ⌄":"收起選取範圍 ⌃")+'</button></div>';
   var panel='<div class="scope-row"><span class="scope-label">選取範圍</span><span class="scope-seg" role="group" aria-label="選取範圍">'
     + scopes.map(function(s){ return '<button data-gscope="'+s[0]+'"'+(ui.graphScope===s[0]?' class="on"':"")+'>'+s[1]+'</button>'; }).join("")
     + '</span><span class="chat-ctx-info">已選取 '+items.length+' 篇文獻</span>'
@@ -6682,8 +6713,9 @@ document.getElementById("btnSaveTransNote").addEventListener("click", function()
   if(saveTransToNotes()){ closeOverlay("transOverlay"); toast("譯文已存為筆記。"); }
 });
 document.getElementById("btnReadme").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
+document.getElementById("btnReadmeTop").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnDlReadme").addEventListener("click", function(){
-  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、JSTOR 穩定連結（先以 10.2307 DOI 向 Crossref／OpenAlex 查詢；擷取唔到時自動填好連結同類型，手動補題名、作者、年份、章節、出處同頁數即可儲存）、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。表單設有「頁數」欄，書籍章節／期刊論文嘅頁數範圍會帶入 Chicago 書目、APA 同 BibTeX 引用。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 直接讀 Google Drive：左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID 授權（drive.readonly 唯讀），可搜尋並下載你 Drive 嘅 PDF、Google 文件同文字檔加入文獻庫；權杖只留喺頁面記憶體，唔入備份。\n- 「全部文獻」頁右邊設有「論文詳情」欄，按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法），研究方法由系統按題名、摘要、全文同類型自動判定，唔使手動填寫；按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 關鍵詞自動生成：喺表單「標籤／關鍵詞」欄下方或詳情欄按「✦ 自動生成關鍵詞」。原文有「Keywords／關鍵詞」欄優先照抄；否則有 AI 金鑰用 AI 根據題名、摘要、全文生成（用量計入 AI 使用額度，功能名「關鍵詞」），冇金鑰用本機詞頻抽取。生成嘅詞只加埋入現有標籤，唔覆蓋。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。中文文獻自動改跟香港中文大學指引（中大資訊處《大學刊物編輯指引》及中國文化研究所學報體例）：書目、註腳與 APA 中文版用《》／〈〉、全形標點同「第 X 頁」。如要用英文格式引用中文文獻，題名要用返英文：喺編輯表單填「英文題名」後，引用視窗會另外列出用英文題名產生嘅 Chicago／APA 英文版；未填就唔產生英文版，亦唔會自動翻譯。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
+  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、JSTOR 穩定連結（先以 10.2307 DOI 向 Crossref／OpenAlex 查詢；擷取唔到時自動填好連結同類型，手動補題名、作者、年份、章節、出處同頁數即可儲存）、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。表單設有「頁數」欄，書籍章節／期刊論文嘅頁數範圍會帶入 Chicago 書目、APA 同 BibTeX 引用。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 直接讀 Google Drive：左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID 授權（drive.readonly 唯讀），可搜尋並下載你 Drive 嘅 PDF、Google 文件同文字檔加入文獻庫；權杖只留喺頁面記憶體，唔入備份。\n- 「全部文獻」頁右邊設有「論文詳情」欄（預設收起），按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法），研究方法由系統按題名、摘要、全文同類型自動判定，唔使手動填寫；按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 關鍵詞自動生成：喺表單「標籤／關鍵詞」欄下方或詳情欄按「✦ 自動生成關鍵詞」。原文有「Keywords／關鍵詞」欄優先照抄；否則有 AI 金鑰用 AI 根據題名、摘要、全文生成（用量計入 AI 使用額度，功能名「關鍵詞」），冇金鑰用本機詞頻抽取。生成嘅詞只加埋入現有標籤，唔覆蓋。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。中文文獻自動改跟香港中文大學指引（中大資訊處《大學刊物編輯指引》及中國文化研究所學報體例）：書目、註腳與 APA 中文版用《》／〈〉、全形標點同「第 X 頁」。如要用英文格式引用中文文獻，題名要用返英文：喺編輯表單填「英文題名」後，引用視窗會另外列出用英文題名產生嘅 Chicago／APA 英文版；未填就唔產生英文版，亦唔會自動翻譯。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
   md += "\n## 介面語言\n\n- 右上角可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。\n\n## AI 對話與用量\n\n- 「AI 對話」可開新對話，舊對話保存於本瀏覽器（唔入備份），喺「對話紀錄」隨時開返。\n- 可揀「回答長度」（簡短／標準／詳細）控制 token 用量；翻譯不受影響。\n- 左欄「AI 使用額度」顯示本機統計（本月／總次數與 tokens），並連去服務商官方用量頁對數。\n";
   if(uiLang==="en") md = EN_README_MD;
   download("README.md", md);
