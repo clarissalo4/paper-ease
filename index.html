@@ -216,6 +216,10 @@ a{color:inherit}
 .pdf-sep{width:1px;height:20px;background:var(--border2);margin:0 3px}
 .pdf-zoomval{font-size:13px;color:var(--text2);min-width:44px;text-align:center}
 .pdf-status{font-size:12.5px;color:var(--text3);margin-left:auto}
+.pdf-find{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border2);background:var(--bg);padding:0 2px 0 9px}
+.pdf-find input{border:none;outline:none;background:none;height:30px;width:132px;font-size:13px;color:var(--text)}
+.pdf-findcnt{font-size:12.5px;color:var(--text2);white-space:nowrap;min-width:34px;text-align:center}
+.pdf-find button{min-height:28px;padding:2px 7px}
 .pdf-scroll{overflow:auto;flex:1;min-height:0;background:var(--pdfbg);padding:16px 10px 22px}
 .pdf-scroll.native{padding:0;background:#525659}
 .pdf-scroll.native #pdfPages{height:100%}
@@ -230,7 +234,7 @@ a{color:inherit}
 .textLayer mark{background:var(--mark);color:transparent;padding:0}
 .textLayer mark.cur{background:var(--mark-active)}
 .anno-under{position:absolute;inset:0;z-index:1;pointer-events:none}
-.anno-under i{position:absolute;display:block;border-bottom:3px solid}
+.anno-under i{position:absolute;display:block}
 .anno-pen{position:absolute;inset:0;z-index:3;pointer-events:none}
 .pdf-wrap.pen-on .anno-pen{pointer-events:auto;touch-action:none;cursor:crosshair}
 .btn.toggle-on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
@@ -241,7 +245,7 @@ a{color:inherit}
 .anno-swatch{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;border:1px solid rgba(128,128,128,.4);vertical-align:-1px}
 .anno-edit{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12.5px;color:var(--text2);flex-wrap:wrap}
 .anno-edit select{border:1px solid var(--border2);background:var(--bg);font-size:12.5px;padding:3px 6px;min-height:28px;color:var(--text)}
-.reader-body .ul-anno{padding-bottom:1px}
+.reader-body .ul-anno{padding-bottom:1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .sel-bar .sel-ul-dot{width:20px;height:20px;min-height:20px;border-radius:50%;padding:0;margin:5px 3px;border:2px solid rgba(255,255,255,.55)}
 .sel-bar .sel-ul-label{font-size:12.5px;padding:7px 0 7px 10px;align-self:center}
 
@@ -1153,6 +1157,8 @@ function renderReader(){
           + '<button class="btn small" id="pdfZoomIn" title="放大">＋</button>'
           + '<button class="btn small" id="pdfFit">適合寬度</button>'
           + '<span class="pdf-sep"></span>'
+          + '<span class="pdf-find" title="喺 PDF 原稿全文搜尋關鍵字（Ctrl/⌘+F）"><span style="color:var(--text3)">⌕</span><input id="pdfFindInput" placeholder="搜尋原稿關鍵字" aria-label="搜尋原稿關鍵字"><span class="pdf-findcnt" id="pdfFindCount"></span><button class="btn small" id="pdfFindPrev" title="上一個結果">↑</button><button class="btn small" id="pdfFindNext" title="下一個結果">↓</button></span>'
+          + '<span class="pdf-sep"></span>'
           + '<button class="btn small" id="annoPen" title="畫筆：喺原稿頁面自由繪畫">✏️ 筆</button>'
           + '<button class="btn small" id="annoUnder" title="底線工具：開啟後選取文字即自動加底線">底線</button>'
           + '<span class="anno-colors" title="標註顏色">'+ANNO_COLORS.map(function(c){ return '<button class="anno-dot" data-color="'+c.v+'" style="background:'+c.v+'" title="'+c.n+'色"></button>'; }).join("")+'</span>'
@@ -1535,13 +1541,14 @@ function initPdfViewer(it){
   if(prev && prev.doc){ try{ prev.doc.destroy(); }catch(e){} }
   if(prev && prev.observer){ try{ prev.observer.disconnect(); }catch(e){} }
   var findEl=document.getElementById("findInput");
+  var findEl2=document.getElementById("pdfFindInput");
   var view=pdfView={
     itemId:it.id, doc:null, numPages:0,
     scale: prev? prev.scale:0, fitScale:0,
     currentPage: prev? prev.currentPage:1,
     pageItems:{}, textDivs:{}, rendered:{}, rendering:{},
     matches:[], findIdx:0,
-    query: findEl? String(findEl.value||"").trim() : "",
+    query: (findEl && String(findEl.value||"").trim()) || (findEl2? String(findEl2.value||"").trim() : ""),
     token: prev? prev.token+1 : 1, observer:null, scrollTop:0
   };
   getPdfBytes(it).then(function(bytes){
@@ -1701,7 +1708,7 @@ function rebuildTextBody(){
   (it.annotations||[]).forEach(function(a){
     if(a.type!=="underline" || !a.quote) return;
     var q=esc(a.quote); var idx=html.indexOf(q);
-    if(idx>=0) html=html.slice(0, idx)+'<span class="ul-anno" style="border-bottom:3px solid '+a.color+'">'+q+'</span>'+html.slice(idx+q.length);
+    if(idx>=0) html=html.slice(0, idx)+'<span class="ul-anno" style="border-bottom:2px solid '+a.color+'">'+q+'</span>'+html.slice(idx+q.length);
   });
   body.innerHTML=html;
 }
@@ -1716,8 +1723,9 @@ function drawPageAnnotations(view, n, draft){
   var annos=(it.annotations||[]).filter(function(a){ return a.page===n; });
   var ul=shell.querySelector(".anno-under");
   if(!ul){ ul=document.createElement("div"); ul.className="anno-under"; shell.appendChild(ul); }
+  var ulThick=Math.max(1, 2*(view.scale||1));
   ul.innerHTML=annos.filter(function(a){ return a.type==="underline"; }).map(function(a){
-    return (a.rects||[]).map(function(r){ return '<i style="left:'+(r.x*100)+'%;top:'+(r.y*100)+'%;width:'+(r.w*100)+'%;height:'+(r.h*100)+'%;border-bottom-color:'+a.color+'"></i>'; }).join("");
+    return (a.rects||[]).map(function(r){ return '<i style="left:'+(r.x*100)+'%;top:'+((r.y+r.h)*100)+'%;width:'+(r.w*100)+'%;height:'+ulThick+'px;transform:translateY(-100%);background:'+a.color+'"></i>'; }).join("");
   }).join("");
   var cv=shell.querySelector(".anno-pen");
   if(!cv){ cv=document.createElement("canvas"); cv.className="anno-pen"; shell.appendChild(cv); bindPenCanvas(cv, view, n); }
@@ -1847,9 +1855,8 @@ function applyPdfFindHighlights(view, n){
   markCurrentPdfMatch(view);
 }
 function updatePdfFindCount(view){
-  var el=document.getElementById("findCount"); if(!el) return;
-  if(!view.query){ el.textContent=""; return; }
-  el.textContent= view.matches.length? ((view.findIdx+1)+" / "+view.matches.length) : "0 個結果";
+  var txt = !view.query ? "" : (view.matches.length? ((view.findIdx+1)+" / "+view.matches.length) : "0 個結果");
+  ["findCount","pdfFindCount"].forEach(function(id){ var el=document.getElementById(id); if(el) el.textContent=txt; });
 }
 function gotoPdfMatch(view){
   if(!view.matches.length){ updatePdfFindCount(view); return; }
@@ -1900,30 +1907,40 @@ function setPdfScale(view, scale){
 }
 function bindPdfControls(view){
   var scrollEl=document.getElementById("pdfScroll");
-  var findInput=document.getElementById("findInput");
+  var findInputs=[document.getElementById("findInput"), document.getElementById("pdfFindInput")].filter(Boolean);
   var debounce=null;
-  findInput.addEventListener("input", function(){
-    clearTimeout(debounce);
-    debounce=setTimeout(function(){
-      if(!pdfView || pdfView.token!==view.token) return;
-      view.query=findInput.value.trim();
-      if(!view.query){
-        view.matches=[];
-        Object.keys(view.textDivs).forEach(function(n){ clearPdfMarks(view, parseInt(n,10)); });
-        updatePdfFindCount(view);
-        return;
-      }
-      runPdfFind(view, false);
-    }, 250);
-  });
-  findInput.addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); document.getElementById("findNext").click(); } });
-  document.getElementById("findNext").addEventListener("click", function(){
+  function stepFind(dir){
     if(!pdfView || pdfView.token!==view.token || !view.matches.length) return;
-    view.findIdx=(view.findIdx+1)%view.matches.length; gotoPdfMatch(view);
+    view.findIdx=(view.findIdx+dir+view.matches.length)%view.matches.length; gotoPdfMatch(view);
+  }
+  findInputs.forEach(function(inp){
+    inp.addEventListener("input", function(){
+      clearTimeout(debounce);
+      debounce=setTimeout(function(){
+        if(!pdfView || pdfView.token!==view.token) return;
+        view.query=inp.value.trim();
+        findInputs.forEach(function(o){ if(o!==inp) o.value=inp.value; });
+        if(!view.query){
+          view.matches=[];
+          Object.keys(view.textDivs).forEach(function(n){ clearPdfMarks(view, parseInt(n,10)); });
+          updatePdfFindCount(view);
+          return;
+        }
+        runPdfFind(view, false);
+      }, 250);
+    });
+    inp.addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); stepFind(1); } });
   });
-  document.getElementById("findPrev").addEventListener("click", function(){
-    if(!pdfView || pdfView.token!==view.token || !view.matches.length) return;
-    view.findIdx=(view.findIdx-1+view.matches.length)%view.matches.length; gotoPdfMatch(view);
+  [["findNext",1],["findPrev",-1],["pdfFindNext",1],["pdfFindPrev",-1]].forEach(function(pair){
+    var b=document.getElementById(pair[0]);
+    if(b) b.addEventListener("click", function(){ stepFind(pair[1]); });
+  });
+  document.addEventListener("keydown", function(e){
+    if(!(e.ctrlKey||e.metaKey) || e.altKey || e.shiftKey) return;
+    if(e.key!=="f" && e.key!=="F") return;
+    if(!pdfView || pdfView.token!==view.token || !pdfView.doc) return;
+    var inp=document.getElementById("pdfFindInput"); if(!inp) return;
+    e.preventDefault(); inp.focus(); inp.select();
   });
   document.getElementById("pdfPrev").addEventListener("click", function(){ scrollPdfToPage(view, view.currentPage-1); });
   document.getElementById("pdfNext").addEventListener("click", function(){ scrollPdfToPage(view, view.currentPage+1); });
