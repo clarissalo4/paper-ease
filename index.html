@@ -78,8 +78,41 @@ a{color:inherit}
 .quick-link{display:flex;align-items:center;gap:9px;width:100%;padding:7px 10px;font-size:13.5px;color:var(--text2);text-align:left;border-radius:var(--radius);min-height:36px}
 .quick-link:hover{background:var(--sidebar-hover);color:var(--text)}
 .quick-link .dot{width:6px;height:6px;background:var(--text3);flex:0 0 6px}
+.quick-link .ql-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quick-link .ql-note{font-size:11.5px;color:var(--text3);white-space:nowrap}
+.sb-label .sb-hint{font-size:11.5px;color:var(--text3)}
+
+/* ---------- 常用資料庫捷徑列（文獻庫頁頂） ---------- */
+.db-strip{border:1px solid var(--border2);background:var(--sidebar);padding:14px 16px 13px;margin-top:16px;animation:fadeUp .25s ease both}
+.db-strip-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.db-strip-head h2{font-size:16px;margin:0}
+.db-strip-sub{font-size:12.5px;color:var(--text2);flex:1;min-width:180px}
+.db-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.db-chip{display:flex;flex-direction:column;gap:1px;border:1px solid var(--border2);background:var(--bg);padding:8px 13px;text-decoration:none;min-height:44px;justify-content:center}
+.db-chip:hover{border-color:var(--text3);background:var(--chip)}
+.db-chip-name{font-size:13.5px;font-weight:600}
+.db-chip-note{font-size:11.5px;color:var(--text3)}
+
+/* ---------- 使用說明 ---------- */
+.readme-body{font-size:14px;line-height:1.75}
+.readme-body .readme-intro{margin:0;color:var(--text2)}
+.readme-body h3{font-size:15px;margin:16px 0 4px}
+.readme-body ol,.readme-body ul{margin:4px 0 6px;padding-left:22px}
+.readme-body li{margin:3px 0}
+.readme-body details{border:1px solid var(--border);margin-top:10px}
+.readme-body summary{cursor:pointer;font-weight:700;font-size:14.5px;padding:8px 14px;list-style:none;display:flex;align-items:center;gap:9px}
+.readme-body summary::-webkit-details-marker{display:none}
+.readme-body summary::before{content:"▸";color:var(--text3);transition:transform .2s ease;flex:0 0 auto}
+.readme-body details[open ]>summary::before{transform:rotate(90deg)}
+.readme-body details ul{margin:0;padding:0 14px 12px 38px}
 .sb-foot{border-top:1px solid var(--border);padding:10px 8px}
 .sb-foot .nav-item{font-size:13.5px;color:var(--text2)}
+.sb-foot-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:2px 10px 6px;font-size:12px;color:var(--text3);min-height:32px;text-align:left}
+.sb-foot-toggle:hover{color:var(--text)}
+.sb-foot-chev{font-size:12px;transition:transform .2s ease}
+.sb-foot.collapsed .sb-foot-chev{transform:rotate(-90deg)}
+.sb-foot.collapsed .sb-foot-body{display:none}
+.sb-foot.collapsed{padding-bottom:2px}
 .storage-note{font-size:11.5px;color:var(--text3);padding:6px 12px 2px;line-height:1.5}
 
 /* ---------- Topbar ---------- */
@@ -345,6 +378,9 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
       <button class="nav-item" data-view="starred"><span class="ic">★</span>星標<span class="cnt" id="cntStar"></span></button>
       <button class="nav-item" data-view="recent"><span class="ic">◷</span>最近閱讀</button>
       <button class="nav-item" data-view="reading"><span class="ic">▤</span>閱讀中<span class="cnt" id="cntReading"></span></button>
+      <div class="sb-label">常用資料庫<span class="sb-hint">一按開啟 ↗</span></div>
+      <div id="quickLinks"></div>
+      <button class="nav-item" data-view="links"><span class="ic">↗</span>管理連結</button>
       <div class="sb-label">資料夾（主題分類）<button id="btnNewCol">＋ 新增資料夾</button></div>
       <div id="colList"></div>
       <div id="colForm" style="display:none;padding:4px 10px">
@@ -353,11 +389,10 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
           <button class="btn small primary" id="colSave">建立</button>
         </div>
       </div>
-      <div class="sb-label">常用資料庫</div>
-      <div id="quickLinks"></div>
-      <button class="nav-item" data-view="links"><span class="ic">↗</span>管理連結</button>
     </nav>
-    <div class="sb-foot">
+    <div class="sb-foot" id="sbFoot">
+      <button class="sb-foot-toggle" id="sbFootToggle" aria-expanded="true" aria-controls="sbFootBody"><span>工具與設定</span><span class="sb-foot-chev" aria-hidden="true">▾</span></button>
+      <div class="sb-foot-body" id="sbFootBody">
       <button class="nav-item" id="btnAiSettings"><span class="ic">譯</span>AI 翻譯設定<span class="cnt ai-status" id="aiStatus">未設定</span></button>
       <button class="nav-item" id="btnExportSel"><span class="ic">⤴</span>匯出至 NotebookLM</button>
       <button class="nav-item" id="btnFootnotes"><span class="ic">¶</span>匯出註腳／APA 引用</button>
@@ -366,6 +401,7 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
       <button class="nav-item" id="btnReadme"><span class="ic">?</span>使用說明 / README</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
       <div class="storage-note">資料只存於此瀏覽器。換裝置前請先匯出備份。</div>
+      </div>
     </div>
   </aside>
 
@@ -549,19 +585,63 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
 <div class="overlay" id="readmeOverlay">
   <div class="modal wide">
     <div class="modal-head"><h2>使用說明</h2><button data-close="readmeOverlay">✕</button></div>
-    <div class="modal-body" style="font-size:14px;line-height:1.85">
-      <p><strong>PaperEase（研究文獻庫，靜態版）</strong>：個人研究文獻管理工具，結合書目管理與筆記功能。</p>
-      <p><strong>新增</strong>：在「智能識別」貼上連結、DOI 或 ISBN，系統會自動擷取書目資料（一般網頁讀取 citation／Open Graph 標籤；國立國會圖書館數位典藏經 NDL Search；DOI 經 Crossref，連不到時自動改用 OpenAlex／Semantic Scholar 後備來源，再連不到會經後備通道重試；ISBN 經 Google Books／Open Library），填入後請核對修正再儲存；亦可手動填寫，或以表格頂部及閱讀器的「上載 PDF」擷取 PDF 文字層。上載 PDF 時會自動辨識：讀取 PDF metadata 與頭幾頁文字尋找 DOI／ISBN，有 DOI 會自動查 Crossref／OpenAlex 填入書目資料，冇 DOI 則以 PDF 題名 metadata 與第一頁文字建議題名／作者，辨識結果會顯示訊息並以底色標示欄位，請核對修正後再儲存。書籍、檔案、報紙與網頁等沒有 DOI 的來源（例如國立國會圖書館數位典藏的館藏），直接貼上連結 URL，再填題名、作者／編者、出版社、年份與存取日期即可，DOI 留空無妨。<br>
-      <strong>整理</strong>：左欄「資料夾」可按主題建立資料夾（例如日佔時期、教育、婦女），點資料夾即篩選該主題嘅文獻；每篇文獻卡片下方有資料夾下拉可即時搬移，編輯文獻時亦可揀資料夾，新建文獻會自動預選正檢視嘅資料夾。另有標籤、置頂、星標、閱讀進度。<br>
-      <strong>搜尋</strong>：頂部搜尋欄涵蓋題名、作者、標籤與筆記；閱讀器內可搜尋全文並跳至結果。<br>
-      <strong>閱讀</strong>：閱讀器全版面全高顯示，閱讀欄佔主要寬度，右側筆記欄可拖拉分隔線調整寬度，左欄亦可按 ☰ 收起。有上載 PDF 原稿的文獻，閱讀器會以 pdf.js 直接顯示原稿（原始版面、字體、圖片與分頁），附頁碼跳轉、縮放與原稿內關鍵字搜尋；pdf.js 載入失敗時會改用瀏覽器內置 PDF 檢視器顯示原稿。在原稿或文字版選取文字即可新增標記筆記：選取文字與輸入框會直接出現在右側筆記欄，輸入後按「儲存筆記」即可，毋須彈窗。新增時會一併記低選取位置（PDF 記頁碼與範圍，文字版記位置），之後在筆記按「↗ 跳至原文」或直接撳筆記上嘅引文，即可跳返去原文嗰段（只跳轉捲動，唔會加 highlight 標示）；舊筆記未存位置嘅，會以引文文字自動搜尋返原文位置。未上載原稿的文獻以擷取文字版顯示。標註：PDF 工具列有「✏️ 筆」（喺原稿上自由繪畫）同「底線」（開啟後選取文字自動加底線）工具，顏色可自選；文字版選取文字後，浮動列亦有底線顏色掣。加完底線後，右欄會即刻顯示筆記輸入框（連同嗰段引文），可直接為嗰段文字寫筆記再按「儲存筆記」；之後想補寫，喺右欄同一張標記卡按「＋ 筆記」亦可隨時加。標記與筆記合併喺右欄同一個清單顯示：同一段引文只出一張卡，卡入面齊晒引文、標註種類與顏色、筆記內容同跳至原文掣。所有標註會存入文獻，喺卡上可改色、跳去該頁或刪除。加錯咗唔使逐個刪：按工具列「↩ 復原」掣或 Ctrl/⌘+Z，可逐步撤銷最近新增嘅標註或筆記（每次只撤銷一步）。<br>
-      <strong>核查</strong>：有 DOI 的文獻可向 Crossref 檢查撤稿狀態與被引用次數。<br>
-      <strong>AI 翻譯</strong>：左欄「AI 翻譯設定」貼上你自己的 API 金鑰（Gemini、OpenAI，或者免費的 OpenRouter、Groq；只存本機瀏覽器，不入備份），之後在閱讀器選取文字可即時翻譯，或按「翻譯全文」整篇翻譯，原文與譯文並排顯示；選取翻譯完成後，譯文會自動存入右側筆記欄（連同原文同選取位置，之後可按筆記上嘅「↗ 跳至原文」跳返去），全文翻譯則可在翻譯視窗按「存為筆記」儲存。<br>
-      <strong>AI 摘要</strong>：閱讀器按「AI 摘要」可用同一金鑰摘要全文，或選取文字後摘要選取部分；摘要以繁體中文列出重點與一段短摘要，顯示於右欄，可複製或存為筆記。未設定金鑰時會先提示設定。<br>
-      <strong>生成摘要（新增／編輯表單）</strong>：摘要欄下方按「生成摘要」，有 DOI 時會先向 OpenAlex／Semantic Scholar 查公開摘要（Crossref 多數無摘要），填入欄位；查不到才用同一 AI 金鑰根據全文／PDF 文字生成一段短摘要（原文語言或繁體中文），同樣填入欄位讓你核對修改後才儲存。未有 DOI 又未有全文時，需先上載 PDF 或貼上全文。<br>
-      <strong>匯出</strong>：Chicago 書目／BibTeX 引用、Chicago 註腳（首次完整式與後續簡式；閱讀器工具列可一按複製，亦可經左欄「匯出註腳／APA 引用」多篇或全庫匯出）、APA 7th 參考文獻表（作者、年份、題名、期刊／出版社、DOI／URL；引用視窗同閱讀器工具列可一按複製，文獻庫匯出會按作者姓氏排序成表）、JSON 備份、合併文字檔至 NotebookLM。<br>
-      <strong>連結</strong>：左欄「常用資料庫」可自訂檢索平台連結，一按跳轉。</p>
-      <p><strong>限制</strong>：靜態版資料只存於本瀏覽器，清除瀏覽器資料或換裝置會遺失，請定期匯出備份。PDF 原稿存於本瀏覽器的 IndexedDB（容量遠大於 localStorage），並會包括在 JSON 備份內（匯出時自動嵌入，匯入時自動還原）；舊版以 base64 存於 localStorage 的原稿會在開啟時自動搬入 IndexedDB。撤稿檢查依賴 Crossref 資料，結果僅供參考。</p>
+    <div class="modal-body readme-body">
+      <p class="readme-intro">PaperEase 是個人研究文獻管理工具，結合書目管理與閱讀筆記。所有資料僅儲存於本瀏覽器。</p>
+      <h3>快速開始</h3>
+      <ol>
+        <li>按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。</li>
+        <li>核對欄位後按「儲存」。</li>
+        <li>在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。</li>
+        <li>定期以左欄「匯出備份（JSON）」備份資料。</li>
+      </ol>
+      <details>
+        <summary>新增與整理</summary>
+        <ul>
+          <li>智能識別支援一般網頁、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。自動填入的欄位會以底色標示，請核對後再儲存。</li>
+          <li>無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。</li>
+          <li>上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者。</li>
+          <li>以左欄「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。</li>
+          <li>頂部搜尋欄可搜尋題名、作者、標籤與筆記內容。</li>
+          <li>文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟。</li>
+        </ul>
+      </details>
+      <details>
+        <summary>閱讀與標記</summary>
+        <ul>
+          <li>有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。</li>
+          <li>選取文字後，於右側筆記欄輸入筆記並儲存。筆記會記錄原文位置，按「↗ 跳至原文」可跳回該段。</li>
+          <li>工具列的「筆」可在原稿上繪畫；「底線」開啟後，選取文字即自動加上底線，顏色可自選。</li>
+          <li>標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡；可修改顏色、跳至該頁或刪除。</li>
+          <li>按工具列「↩ 復原」或 Ctrl／⌘+Z，可逐步撤銷最近新增的標記或筆記。</li>
+          <li>有 DOI 的文獻可按「查撤稿」，向 Crossref 核查撤稿狀態與被引用次數。</li>
+        </ul>
+      </details>
+      <details>
+        <summary>AI 功能（需自備金鑰）</summary>
+        <ul>
+          <li>於左欄「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq）。金鑰僅儲存於本瀏覽器，不會納入備份。</li>
+          <li>閱讀器可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。</li>
+          <li>「AI 摘要」可摘要全文或選取部分，結果顯示於右欄，可複製或存為筆記。</li>
+          <li>新增／編輯表單的「生成摘要」會先查閱公開摘要，查不到才以 AI 依全文生成，填入欄位供核對。</li>
+        </ul>
+      </details>
+      <details>
+        <summary>匯出與備份</summary>
+        <ul>
+          <li>引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。</li>
+          <li>「匯出至 NotebookLM」可把所選文獻的文字或連結清單合併為文字檔。</li>
+          <li>「匯出備份（JSON）」可備份全部資料（不含 API 金鑰）；更換裝置時以「匯入備份」還原。</li>
+        </ul>
+      </details>
+      <details>
+        <summary>資料與限制</summary>
+        <ul>
+          <li>本工具無伺服器與帳戶系統，每位使用者在本機瀏覽器各自保存資料；清除瀏覽器資料將遺失內容，請定期備份。</li>
+          <li>PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內（匯出時自動嵌入，匯入時自動還原）。</li>
+          <li>掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。</li>
+          <li>撤稿與引用數據來自 Crossref，僅供參考。</li>
+        </ul>
+      </details>
     </div>
     <div class="modal-foot"><button class="btn" id="btnDlReadme">下載 README.md</button><button class="btn primary" data-close="readmeOverlay">關閉</button></div>
   </div>
@@ -708,7 +788,7 @@ function renderSidebar(){
     });
   });
   document.getElementById("quickLinks").innerHTML = state.links.slice(0,6).map(function(l){
-    return '<a class="quick-link" href="'+esc(l.url)+'" target="_blank" rel="noopener" style="text-decoration:none"><span class="dot"></span>'+esc(l.name)+'</a>';
+    return '<a class="quick-link" href="'+esc(l.url)+'" target="_blank" rel="noopener" title="'+esc(l.url)+'" style="text-decoration:none"><span class="dot"></span><span class="ql-name">'+esc(l.name)+'</span>'+(l.note?'<span class="ql-note">'+esc(l.note)+'</span>':"")+'</a>';
   }).join("");
 }
 function deleteCollection(name){
@@ -785,6 +865,14 @@ function renderLibrary(){
     + '</div>';
   if(tags.length) html += '<div class="tag-row">'+tags.map(function(t){ return '<button class="tag-chip'+(ui.tag===t?" on":"")+'" data-tag="'+esc(t)+'"># '+esc(t)+'</button>'; }).join("")+'</div>';
 
+  if(ui.view==="all" && !ui.collection && !ui.query && !ui.selectMode && state.links.length){
+    html += '<section class="db-strip" aria-label="常用資料庫">'
+      + '<div class="db-strip-head"><h2>常用資料庫</h2><span class="db-strip-sub">查資料常用嘅網站，一按即開（新分頁開啟）</span><button class="btn small" id="btnDbManage">管理連結</button></div>'
+      + '<div class="db-chips">'+state.links.map(function(l){
+          return '<a class="db-chip" href="'+esc(l.url)+'" target="_blank" rel="noopener"><span class="db-chip-name">'+esc(l.name)+' ↗</span>'+(l.note?'<span class="db-chip-note">'+esc(l.note)+'</span>':"")+'</a>';
+        }).join("")+'</div></section>';
+  }
+
   if(!state.items.length){
     html += '<div class="empty"><h2>文獻庫是空的</h2><p>按「新增文獻」加入第一篇：貼上連結、DOI 或 ISBN 即可自動識別書目資料，或手動填寫題名、作者與出處。</p><button class="btn primary" onclick="document.getElementById(\'btnAddTop\').click()">＋ 新增文獻</button></div>';
   } else if(!list.length){
@@ -835,6 +923,8 @@ function bindLibrary(root){
   if(so) so.addEventListener("change", function(){ ui.sort=so.value; render(); });
   var cf=document.getElementById("btnClearFilter");
   if(cf) cf.addEventListener("click", function(){ ui.query=""; document.getElementById("globalSearch").value=""; ui.type="全部類型"; ui.status="全部狀態"; ui.tag=null; ui.collection=null; ui.view="all"; render(); });
+  var dbm=document.getElementById("btnDbManage");
+  if(dbm) dbm.addEventListener("click", function(){ ui.view="links"; ui.collection=null; ui.readerId=null; render(); });
   root.querySelectorAll("[data-tag]").forEach(function(b){ b.addEventListener("click", function(){ var t=b.getAttribute("data-tag"); ui.tag = (ui.tag===t?null:t); render(); }); });
   root.querySelectorAll("[data-open]").forEach(function(el){ el.addEventListener("click", function(){ openReader(el.getAttribute("data-open")); }); });
   root.querySelectorAll("[data-read]").forEach(function(b){ b.addEventListener("click", function(){ openReader(b.getAttribute("data-read")); }); });
@@ -3510,6 +3600,10 @@ document.getElementById("importFile").addEventListener("change", function(e){
   }).catch(function(){ toast("匯入失敗：檔案格式不正確。"); });
   e.target.value="";
 });
+document.getElementById("sbFootToggle").addEventListener("click", function(){
+  var collapsed = document.getElementById("sbFoot").classList.toggle("collapsed");
+  this.setAttribute("aria-expanded", collapsed ? "false" : "true");
+});
 document.getElementById("btnAiSettings").addEventListener("click", openAiSettings);
 document.getElementById("aiProvider").addEventListener("change", function(){
   document.getElementById("aiModel").placeholder = AI_DEFAULT_MODEL[this.value] || "";
@@ -3588,7 +3682,7 @@ document.getElementById("btnSaveTransNote").addEventListener("click", function()
 });
 document.getElementById("btnReadme").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnDlReadme").addEventListener("click", function(){
-  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具：結合書目管理（Zotero 式）與筆記整理（Notion 式），純前端運行，可部署於 GitHub Pages。\n\n## 功能\n\n- 智能識別：貼上連結、DOI 或 ISBN 自動擷取書目資料。一般網頁讀取 citation／Open Graph 標籤；國立國會圖書館數位典藏（dl.ndl.go.jp）經 NDL Search API；DOI 經 Crossref（貼 DOI 本身或完整 doi.org 連結均可）；ISBN 經 Google Books／Open Library。自動填入的欄位會標示，核對修正後才儲存\n- DOI 匯入：經 Crossref API 自動擷取書目資料（貼 DOI 本身或完整 doi.org 連結均可）；Crossref 連不到時自動改用 OpenAlex、Semantic Scholar 後備來源，再連不到會經後備通道（allorigins 中轉）重試 Crossref／OpenAlex\n- 無 DOI 來源：書籍、檔案、報紙、網頁可直接以 URL 入庫，含作者／編者、出版社、年份與存取日期，卡片與閱讀器均顯示可點擊的原文連結\n- 撤稿檢查：經 Crossref 檢查 update-to／撤稿記錄與被引用次數\n- 分類、標籤、置頂、星標、閱讀進度\n- 全域關鍵字搜尋（題名／作者／標籤／筆記）\n- 閱讀器：全版面全高，閱讀欄佔主要寬度，筆記欄可拖拉分隔線調整，左欄可收起；有 PDF 原稿時以 pdf.js 直接顯示原稿版面（保留字體、圖片與分頁），附頁碼跳轉、縮放與原稿內關鍵字搜尋，pdf.js 失敗時改用瀏覽器內置 PDF 檢視器顯示原稿；選取文字後在右側筆記欄直接輸入筆記（不彈窗）、進度追蹤；無原稿時以擷取文字版顯示\n- PDF 原稿保存與文字層擷取（pdf.js）：原稿存入瀏覽器 IndexedDB 供直接閱讀（舊版 localStorage base64 原稿會自動遷移），文字層供搜尋、標記、翻譯與摘要\n- PDF 自動辨識：上載 PDF 時讀取 metadata 與頭幾頁文字尋找 DOI／ISBN／題名／作者；有 DOI 自動查 Crossref／OpenAlex 等來源填表，冇 DOI 則以 metadata 題名與第一頁文字建議題名／作者，辨識結果會顯示訊息，核對修正後才儲存\n- 引用匯出：Chicago 書目、BibTeX、Chicago 註腳（首次完整式與後續簡式）與 APA 7th 參考文獻表（作者、年份、題名、期刊／出版社、DOI／URL），閱讀器可一按複製，亦可多篇或全庫匯出\n- NotebookLM 匯出：合併文字檔／連結清單（NotebookLM 無公開匯入 API）\n- 常用資料庫連結：自訂檢索平台，一按跳轉\n- AI 翻譯（BYOK）：在「AI 翻譯設定」貼上自己的 API 金鑰（Gemini／OpenAI／OpenRouter／Groq；OpenRouter 同 Groq 有免費金鑰同免費模型，唔使信用卡，只存本機瀏覽器獨立儲存區，不入備份、不經任何中轉伺服器），閱讀器可翻譯選取文字或全文，原文譯文並排顯示；選取翻譯完成後譯文自動存入筆記欄（連原文同選取位置，可按「跳至原文」跳返原文），全文翻譯可按「存為筆記」儲存\n- 生成摘要（新增／編輯表單）：摘要欄按「生成摘要」，有 DOI 先向 OpenAlex／Semantic Scholar 查公開摘要（Crossref 多數無摘要），查不到才用 BYOK AI 根據全文／PDF 文字生成短摘要（原文語言或繁體中文），填入欄位供核對修改後才儲存；標籤以逗號分隔，例如 日佔時期, 教育, 婦女\n- JSON 備份匯出／匯入（不含 API 金鑰）\n\n## 使用\n\n直接以瀏覽器開啟 index.html，或部署至 GitHub Pages。資料存於瀏覽器 localStorage，換裝置前請先匯出備份。\n\n## 限制\n\n- 無伺服器與帳戶系統，每位使用者在本機瀏覽器各自保存資料\n- PDF 原稿存於瀏覽器 IndexedDB 並包括在 JSON 備份（匯出自動嵌入、匯入自動還原）；掃描 PDF 無文字層時可直接閱讀原稿，但無法搜尋、選取或擷取文字\n- 撤稿與引用數據來自 Crossref，僅供參考\n";
+  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
   download("README.md", md);
 });
 document.addEventListener("keydown", function(e){ if(e.key==="Escape"){ document.querySelectorAll(".overlay.open").forEach(function(o){ o.classList.remove("open"); }); closeSidebarMobile(); } });
