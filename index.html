@@ -189,6 +189,18 @@ a{color:inherit}
 .note-item blockquote{margin:0 0 6px;padding-left:9px;border-left:3px solid var(--border2);color:var(--text2);font-size:12.5px}
 .note-item .ntext{white-space:pre-wrap}
 .note-item .ndel{float:right;color:var(--text3);font-size:12px;min-height:28px;padding:2px 6px}
+.note-item blockquote.jumpable{cursor:pointer}
+.note-item blockquote.jumpable:hover{color:var(--text);border-left-color:var(--text3)}
+.note-actions{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}
+.note-jump-btn{font-size:12.5px;font-weight:600;color:var(--text);border:1px solid var(--border2);background:var(--bg);padding:4px 10px;min-height:30px;display:inline-flex;align-items:center;gap:5px}
+.note-jump-btn:hover{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.note-page-tag{font-size:11.5px;color:var(--text2);background:var(--chip);padding:2px 7px}
+@keyframes noteFlashAnim{0%,100%{background:var(--mark)}50%{background:var(--mark-active)}}
+.reader-body mark.note-flash{background:var(--mark-active);animation:noteFlashAnim .7s ease 3;padding:0 1px}
+.textLayer mark.note-flash{background:var(--mark-active)}
+.note-flash-overlay{position:absolute;z-index:4;pointer-events:none;background:rgba(255,212,59,.45);outline:2px solid rgba(240,140,0,.85);animation:noteFlashAnim .7s ease 3}
+@keyframes pageFlashAnim{0%,100%{box-shadow:0 1px 7px rgba(0,0,0,.28)}50%{box-shadow:0 0 0 4px rgba(240,140,0,.9),0 1px 7px rgba(0,0,0,.28)}}
+.pdf-page.flash-page{animation:pageFlashAnim .7s ease 3}
 .findbar{display:flex;align-items:center;gap:8px;border:1px solid var(--border2);padding:0 6px 0 12px;background:var(--bg)}
 .findbar input{border:none;outline:none;background:none;height:36px;width:170px;font-size:14px}
 .findbar .cnt{font-size:12.5px;color:var(--text2);white-space:nowrap}
@@ -537,7 +549,7 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
       <p><strong>新增</strong>：在「智能識別」貼上連結、DOI 或 ISBN，系統會自動擷取書目資料（一般網頁讀取 citation／Open Graph 標籤；國立國會圖書館數位典藏經 NDL Search；DOI 經 Crossref，連不到時自動改用 OpenAlex／Semantic Scholar 後備來源，再連不到會經後備通道重試；ISBN 經 Google Books／Open Library），填入後請核對修正再儲存；亦可手動填寫，或以表格頂部及閱讀器的「上載 PDF」擷取 PDF 文字層。上載 PDF 時會自動辨識：讀取 PDF metadata 與頭幾頁文字尋找 DOI／ISBN，有 DOI 會自動查 Crossref／OpenAlex 填入書目資料，冇 DOI 則以 PDF 題名 metadata 與第一頁文字建議題名／作者，辨識結果會顯示訊息並以底色標示欄位，請核對修正後再儲存。書籍、檔案、報紙與網頁等沒有 DOI 的來源（例如國立國會圖書館數位典藏的館藏），直接貼上連結 URL，再填題名、作者／編者、出版社、年份與存取日期即可，DOI 留空無妨。<br>
       <strong>整理</strong>：左欄「資料夾」可按主題建立資料夾（例如日佔時期、教育、婦女），點資料夾即篩選該主題嘅文獻；每篇文獻卡片下方有資料夾下拉可即時搬移，編輯文獻時亦可揀資料夾，新建文獻會自動預選正檢視嘅資料夾。另有標籤、置頂、星標、閱讀進度。<br>
       <strong>搜尋</strong>：頂部搜尋欄涵蓋題名、作者、標籤與筆記；閱讀器內可搜尋全文並跳至結果。<br>
-      <strong>閱讀</strong>：閱讀器全版面全高顯示，閱讀欄佔主要寬度，右側筆記欄可拖拉分隔線調整寬度，左欄亦可按 ☰ 收起。有上載 PDF 原稿的文獻，閱讀器會以 pdf.js 直接顯示原稿（原始版面、字體、圖片與分頁），附頁碼跳轉、縮放與原稿內關鍵字搜尋；pdf.js 載入失敗時會改用瀏覽器內置 PDF 檢視器顯示原稿。在原稿或文字版選取文字即可新增標記筆記：選取文字與輸入框會直接出現在右側筆記欄，輸入後按「儲存筆記」即可，毋須彈窗。未上載原稿的文獻以擷取文字版顯示。標註：PDF 工具列有「✏️ 筆」（喺原稿上自由繪畫）同「底線」（開啟後選取文字自動加底線）工具，顏色可自選；文字版選取文字後，浮動列亦有底線顏色掣。所有標註會存入文獻，喺右欄「標註」清單可改色、跳去該頁或刪除。<br>
+      <strong>閱讀</strong>：閱讀器全版面全高顯示，閱讀欄佔主要寬度，右側筆記欄可拖拉分隔線調整寬度，左欄亦可按 ☰ 收起。有上載 PDF 原稿的文獻，閱讀器會以 pdf.js 直接顯示原稿（原始版面、字體、圖片與分頁），附頁碼跳轉、縮放與原稿內關鍵字搜尋；pdf.js 載入失敗時會改用瀏覽器內置 PDF 檢視器顯示原稿。在原稿或文字版選取文字即可新增標記筆記：選取文字與輸入框會直接出現在右側筆記欄，輸入後按「儲存筆記」即可，毋須彈窗。新增時會一併記低選取位置（PDF 記頁碼與範圍，文字版記位置），之後在筆記按「↗ 跳至原文」或直接撳筆記上嘅引文，即可跳返去原文嗰段並以黃色閃爍標示；舊筆記未存位置嘅，會以引文文字自動搜尋返原文位置。未上載原稿的文獻以擷取文字版顯示。標註：PDF 工具列有「✏️ 筆」（喺原稿上自由繪畫）同「底線」（開啟後選取文字自動加底線）工具，顏色可自選；文字版選取文字後，浮動列亦有底線顏色掣。所有標註會存入文獻，喺右欄「標註」清單可改色、跳去該頁或刪除。<br>
       <strong>核查</strong>：有 DOI 的文獻可向 Crossref 檢查撤稿狀態與被引用次數。<br>
       <strong>AI 翻譯</strong>：左欄「AI 翻譯設定」貼上你自己的 Gemini 或 OpenAI API 金鑰（只存本機瀏覽器，不入備份），之後在閱讀器選取文字可即時翻譯，或按「翻譯全文」整篇翻譯，原文與譯文並排顯示，可存為筆記。<br>
       <strong>AI 摘要</strong>：閱讀器按「AI 摘要」可用同一金鑰摘要全文，或選取文字後摘要選取部分；摘要以繁體中文列出重點與一段短摘要，顯示於右欄，可複製或存為筆記。未設定金鑰時會先提示設定。<br>
@@ -637,7 +649,7 @@ var DEFAULT_LINKS = [
   {id:"dl5", name:"NotebookLM", url:"https://notebooklm.google.com/", note:""}
 ];
 var state = load();
-var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, sort:"recent", selectMode:false, selected:{}, readerId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pdfFailedFor:null, notesW:300, noteDraft:null };
+var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, sort:"recent", selectMode:false, selected:{}, readerId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null };
 var NONE_COL="__pe_none__"; /* ui.collection 嘅特殊值：只顯示未放入任何資料夾嘅文獻 */
 
 function load(){
@@ -887,7 +899,7 @@ function notesPanelHtml(it){
   var composer="";
   if(ui.noteDraft){
     composer='<div class="note-composer" id="noteComposer">'
-      + '<div class="nc-label">'+(ui.noteDraft.quote? "新增標記筆記" : "新增一般筆記")+'</div>'
+      + '<div class="nc-label">'+(ui.noteDraft.quote? "新增標記筆記" : "新增一般筆記")+(ui.noteDraft.page? ' <span class="note-page-tag">第 '+ui.noteDraft.page+' 頁</span>' : "")+(ui.noteDraft.quote? ' <span style="font-weight:400;color:var(--text3)">儲存後可按「跳至原文」返去呢段</span>' : "")+'</div>'
       + (ui.noteDraft.quote
           ? '<blockquote class="nc-quote">'+esc(ui.noteDraft.quote)+'</blockquote>'
           : '<div class="nc-quote empty">（無選取文字）</div>')
@@ -911,16 +923,21 @@ function notesPanelHtml(it){
     + '</div>';
   return sumHtml+'<h3>標記與筆記（'+notes.length+'）</h3><div class="notes-list" id="notesList">'
     + (notes.length ? notes.map(function(n){
+        var canJump = !!(n.quote || n.page);
         return '<div class="note-item"><button class="ndel" data-delnote="'+n.id+'">刪除</button>'
-        + (n.quote?'<blockquote>'+esc(n.quote)+'</blockquote>':"")
+        + (n.quote?'<blockquote'+(canJump?' class="jumpable" data-notejump="'+n.id+'" title="撳一下跳返去原文呢段"':'')+'>'+esc(n.quote)+'</blockquote>':"")
         + '<div class="ntext">'+esc(n.text)+'</div>'
-        + '<div style="color:var(--text3);font-size:11.5px;margin-top:5px">'+new Date(n.createdAt).toLocaleDateString("zh-HK")+'</div></div>';
-      }).join("") : '<p style="color:var(--text3);font-size:13px;padding:4px">在左側選取文字，再按「＋ 標記筆記」，即可喺呢度直接輸入筆記；亦可按下方按鈕新增一般筆記。</p>')
+        + '<div class="note-actions">'
+        + (canJump? '<button class="note-jump-btn" data-notejump="'+n.id+'" title="跳返去原文選取位置">↗ 跳至原文</button>' : "")
+        + (n.page? '<span class="note-page-tag">第 '+n.page+' 頁</span>' : "")
+        + '<span style="color:var(--text3);font-size:11.5px;margin-left:auto">'+new Date(n.createdAt).toLocaleDateString("zh-HK")+'</span></div></div>';
+      }).join("") : '<p style="color:var(--text3);font-size:13px;padding:4px">在左側選取文字，再按「＋ 標記筆記」，即可喺呢度直接輸入筆記；儲存後按筆記上嘅「↗ 跳至原文」即可跳返去原文位置。亦可按下方按鈕新增一般筆記。</p>')
     + '</div>'+annoHtml+composer;
 }
 function bindNotesPanel(it){
   var panel=document.getElementById("notesPanel"); if(!panel) return;
   panel.querySelectorAll("[data-delnote]").forEach(function(b){ b.addEventListener("click", function(){ it.notes=it.notes.filter(function(n){return n.id!==b.getAttribute("data-delnote");}); it.updatedAt=Date.now(); save(); refreshNotesPanel(it); }); });
+  panel.querySelectorAll("[data-notejump]").forEach(function(b){ b.addEventListener("click", function(){ var n=(it.notes||[]).filter(function(x){return x.id===b.getAttribute("data-notejump");})[0]; if(n) jumpToNote(it, n); }); });
   panel.querySelectorAll("[data-annodel]").forEach(function(b){ b.addEventListener("click", function(){ it.annotations=(it.annotations||[]).filter(function(a){return a.id!==b.getAttribute("data-annodel");}); it.updatedAt=Date.now(); save(); refreshNotesPanel(it); redrawAnnotations(it); toast("已刪除標註。"); }); });
   panel.querySelectorAll("[data-annocolor]").forEach(function(sel){ sel.addEventListener("change", function(){ var a=(it.annotations||[]).filter(function(x){return x.id===sel.getAttribute("data-annocolor");})[0]; if(a){ a.color=sel.value; it.updatedAt=Date.now(); save(); refreshNotesPanel(it); redrawAnnotations(it); } }); });
   panel.querySelectorAll("[data-annojump]").forEach(function(b){ b.addEventListener("click", function(){ var a=(it.annotations||[]).filter(function(x){return x.id===b.getAttribute("data-annojump");})[0]; if(a && a.page && pdfView && pdfView.itemId===it.id){ scrollPdfToPage(pdfView, a.page); renderPdfPage(pdfView, a.page); } }); });
@@ -939,9 +956,15 @@ function bindNotesPanel(it){
     var txt=ta? ta.value.trim() : "";
     var quote=ui.noteDraft? ui.noteDraft.quote : "";
     if(!txt && !quote){ toast("請先寫下筆記內容。"); if(ta) ta.focus(); return; }
-    it.notes=it.notes||[]; it.notes.unshift({ id:uid(), quote:quote||"", text:txt, createdAt:Date.now() });
+    var newNote={ id:uid(), quote:quote||"", text:txt, createdAt:Date.now() };
+    if(ui.noteDraft){
+      if(ui.noteDraft.page) newNote.page=ui.noteDraft.page;
+      if(ui.noteDraft.rects && ui.noteDraft.rects.length) newNote.rects=ui.noteDraft.rects;
+      if(typeof ui.noteDraft.offset==="number" && ui.noteDraft.offset>=0) newNote.offset=ui.noteDraft.offset;
+    }
+    it.notes=it.notes||[]; it.notes.unshift(newNote);
     it.updatedAt=Date.now(); save();
-    ui.noteDraft=null; ui.pendingQuote="";
+    ui.noteDraft=null; ui.pendingQuote=""; ui.pendingPage=0; ui.pendingRects=null; ui.pendingOffset=-1;
     refreshNotesPanel(it); toast("筆記已儲存。");
   });
   var bCancel=document.getElementById("btnNoteCancel"); if(bCancel) bCancel.addEventListener("click", function(){
@@ -955,13 +978,138 @@ function refreshNotesPanel(it){
   panel.innerHTML=notesPanelHtml(it);
   bindNotesPanel(it);
 }
-function openNoteComposer(quote){
+function openNoteComposer(quote, loc){
   var it=itemById(ui.readerId); if(!it) return;
   ui.noteDraft={ quote: quote||"" };
+  if(loc){
+    if(loc.page) ui.noteDraft.page=loc.page;
+    if(loc.rects && loc.rects.length) ui.noteDraft.rects=loc.rects;
+    if(typeof loc.offset==="number" && loc.offset>=0) ui.noteDraft.offset=loc.offset;
+  }
   refreshNotesPanel(it);
   var ta=document.getElementById("noteDraftText"); if(ta) ta.focus();
   var panel=document.getElementById("notesPanel");
   if(panel && window.innerWidth<=860 && panel.scrollIntoView) panel.scrollIntoView({block:"nearest"});
+}
+/* ================= 筆記跳至原文 =================
+   新增標記筆記時會一併記低位置：PDF 存頁碼＋選取範圍 rects（正規化
+   座標），文字版存字元 offset。筆記上按「↗ 跳至原文」（或撳引文）
+   即跳返該位置並閃爍標示。舊筆記冇存位置時，改用引文文字搜尋：
+   文字版喺全文搵，PDF 逐頁以去空白比對搵出頁碼再跳頁。 */
+function normWs(s){ return String(s||"").replace(/\s+/g, " ").trim(); }
+function findQuoteIndex(raw, quote, hintOffset){
+  if(!raw || !quote) return -1;
+  if(typeof hintOffset==="number" && hintOffset>=0 && raw.substr(hintOffset, quote.length)===quote) return hintOffset;
+  var idx=raw.indexOf(quote);
+  if(idx>=0) return idx;
+  /* 空白差異（PDF 擷取／複製時常見）：去空白後比對，再映射返原位 */
+  var qStrip=quote.replace(/\s+/g, "");
+  if(qStrip.length<4) return -1;
+  var map=[], stripped="";
+  for(var i=0;i<raw.length;i++){ if(!/\s/.test(raw.charAt(i))){ map.push(i); stripped+=raw.charAt(i); } }
+  var si=stripped.indexOf(qStrip.slice(0, Math.min(qStrip.length, 120)));
+  if(si<0) return -1;
+  return map[si];
+}
+function highlightNoteInTextBody(it, note){
+  var raw=ui.readerRawText||"";
+  var idx=findQuoteIndex(raw, note.quote||"", note.offset);
+  if(idx<0) return false;
+  var body=document.getElementById("readerBody"); if(!body) return false;
+  var len=Math.min((note.quote||"").length, raw.length-idx);
+  /* 引文經過去空白比對時長度可能對唔正：以原文實際跨度為準 */
+  var endIdx=idx+len;
+  if(normWs(raw.slice(idx, endIdx))!==normWs(note.quote||"")){
+    var qStrip=(note.quote||"").replace(/\s+/g, "");
+    var cnt=0, j=idx;
+    while(j<raw.length && cnt<qStrip.length){ if(!/\s/.test(raw.charAt(j))) cnt++; j++; }
+    if(cnt>=qStrip.length) endIdx=j;
+  }
+  body.innerHTML=esc(raw.slice(0, idx))+'<mark class="note-flash" id="noteFlashMark">'+esc(raw.slice(idx, endIdx))+'</mark>'+esc(raw.slice(endIdx));
+  var mark=document.getElementById("noteFlashMark");
+  if(mark){
+    mark.scrollIntoView({block:"center"});
+    setTimeout(function(){ if(ui.readerId===it.id) rebuildTextBody(); }, 3400);
+  }
+  return true;
+}
+function flashPdfNoteRects(pageNo, rects){
+  var shell=pdfPageEl(pageNo); if(!shell) return;
+  shell.querySelectorAll(".note-flash-overlay").forEach(function(o){ o.remove(); });
+  (rects||[]).forEach(function(r){
+    var o=document.createElement("div");
+    o.className="note-flash-overlay";
+    o.style.left=(r.x*100)+"%"; o.style.top=(r.y*100)+"%";
+    o.style.width=(r.w*100)+"%"; o.style.height=(r.h*100)+"%";
+    shell.appendChild(o);
+    setTimeout(function(){ o.remove(); }, 3400);
+  });
+  if(!rects || !rects.length){
+    shell.classList.remove("flash-page"); void shell.offsetWidth; shell.classList.add("flash-page");
+    setTimeout(function(){ shell.classList.remove("flash-page"); }, 3400);
+  }
+}
+function scrollPdfToNoteRect(pageNo, rects){
+  var shell=pdfPageEl(pageNo);
+  var scrollEl=document.getElementById("pdfScroll");
+  if(!shell || !scrollEl) return;
+  var top=shell.offsetTop-30;
+  if(rects && rects.length) top=shell.offsetTop + rects[0].y*shell.clientHeight - scrollEl.clientHeight/2;
+  scrollEl.scrollTop=Math.max(0, top);
+}
+function searchPdfPageForQuote(view, quote){
+  var qStrip=String(quote||"").replace(/\s+/g, "").slice(0, 120);
+  if(qStrip.length<4) return Promise.resolve(0);
+  var chain=Promise.resolve(0);
+  for(var n=1;n<=view.numPages;n++){
+    (function(n){
+      chain=chain.then(function(found){
+        if(found) return found;
+        return ensurePdfPageItems(view, n).then(function(items){
+          var pageStrip=(items||[]).join("").replace(/\s+/g, "");
+          return pageStrip.indexOf(qStrip)>=0 ? n : 0;
+        }).catch(function(){ return 0; });
+      });
+    })(n);
+  }
+  return chain;
+}
+function jumpToNote(it, note){
+  if(!note || (!note.quote && !note.page)){ toast("呢則筆記冇連結原文位置。"); return; }
+  var inPdf = !!(pdfView && pdfView.itemId===it.id && document.getElementById("pdfScroll"));
+  if(inPdf && pdfView.doc){
+    var view=pdfView;
+    var goPage=function(pageNo){
+      if(!pageNo){ toast("喺原稿搵唔到呢段文字，可能原稿已更換。"); return; }
+      view.currentPage=pageNo; updatePdfToolbar(view);
+      renderPdfPage(view, pageNo).then(function(){
+        scrollPdfToNoteRect(pageNo, note.rects);
+        flashPdfNoteRects(pageNo, note.rects);
+        if(!note.rects || !note.rects.length){
+          /* 冇 rects 嘅舊筆記：用引文首個較長詞語喺文字層 highlight 埋 */
+          var words=normWs(note.quote||"").split(" ").filter(function(w){ return w.length>=4; });
+          if(words.length && document.getElementById("findInput")){
+            var fi=document.getElementById("findInput");
+            fi.value=words.sort(function(a,b){ return b.length-a.length; })[0];
+            view.query=fi.value; runPdfFind(view, true);
+          }
+        }
+      });
+    };
+    if(note.page) goPage(note.page);
+    else searchPdfPageForQuote(view, note.quote).then(goPage);
+    return;
+  }
+  if(document.getElementById("readerBody")){
+    if(highlightNoteInTextBody(it, note)) return;
+    toast("喺全文搵唔到呢段引文，可能全文已修改或呢篇係 PDF 原稿。");
+    return;
+  }
+  if(document.querySelector(".pdf-native")){
+    toast("而家用緊瀏覽器內置 PDF 檢視器，無法自動跳頁；呢則筆記出自第 "+(note.page||"？")+" 頁，請喺檢視器手動跳去該頁。");
+    return;
+  }
+  toast("未能跳至原文位置。");
 }
 function renderReader(){
   var it=itemById(ui.readerId); if(!it){ ui.view="all"; renderLibrary(); return; }
@@ -1105,6 +1253,12 @@ function renderReader(){
     var txt=sel.toString().trim(); if(txt.length<2) return;
     if(!body.contains(sel.anchorNode)) return;
     ui.pendingQuote=txt.slice(0,4000);
+    ui.pendingPage=0; ui.pendingRects=null; ui.pendingOffset=-1;
+    try{
+      var preRange=sel.getRangeAt(0).cloneRange();
+      preRange.selectNodeContents(body); preRange.setEnd(sel.anchorNode, sel.anchorOffset);
+      ui.pendingOffset=preRange.toString().length;
+    }catch(e){}
     var bar=document.getElementById("selBar");
     try{
       var r=sel.getRangeAt(0).getBoundingClientRect();
@@ -1770,6 +1924,19 @@ function bindPdfSelection(view){
       sel.removeAllRanges(); hideSelBar(); return;
     }
     ui.pendingQuote=txt.slice(0,4000);
+    ui.pendingPage=0; ui.pendingRects=null; ui.pendingOffset=-1;
+    try{
+      var range2=sel.getRangeAt(0);
+      var anchorEl2=sel.anchorNode && sel.anchorNode.parentElement;
+      var pageEl2=anchorEl2? anchorEl2.closest(".pdf-page") : null;
+      if(pageEl2){
+        ui.pendingPage=parseInt(pageEl2.getAttribute("data-page"),10)||0;
+        var pr2=pageEl2.getBoundingClientRect();
+        var rects2=[], crs2=range2.getClientRects();
+        for(var ri2=0;ri2<crs2.length;ri2++){ var rr2=crs2[ri2]; if(rr2.width<1||rr2.height<1) continue; rects2.push({x:(rr2.left-pr2.left)/pr2.width, y:(rr2.top-pr2.top)/pr2.height, w:rr2.width/pr2.width, h:rr2.height/pr2.height}); }
+        if(rects2.length) ui.pendingRects=rects2;
+      }
+    }catch(e){}
     var bar=document.getElementById("selBar");
     try{
       var r=sel.getRangeAt(0).getBoundingClientRect();
@@ -3131,7 +3298,7 @@ document.getElementById("btnAiTest").addEventListener("click", function(){
 document.getElementById("selNote").addEventListener("click", function(){
   hideSelBar();
   if(!ui.pendingQuote) return;
-  openNoteComposer(ui.pendingQuote.slice(0,4000));
+  openNoteComposer(ui.pendingQuote.slice(0,4000), { page:ui.pendingPage||0, rects:ui.pendingRects, offset:ui.pendingOffset });
 });
 document.getElementById("selTrans").addEventListener("click", function(){
   var q=ui.pendingQuote; hideSelBar();
