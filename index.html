@@ -101,7 +101,7 @@ a{color:inherit}
 .readme-body details{border:1px solid var(--border);margin-top:10px}
 .readme-body summary{cursor:pointer;font-weight:700;font-size:14.5px;padding:8px 14px;list-style:none;display:flex;align-items:center;gap:9px}
 .readme-body summary::-webkit-details-marker{display:none}
-.readme-body summary::before{content:"▸";color:var(--text3);transition:transform .2s ease;flex:0 0 auto}
+.readme-body summary::before{content:"▸";color:var(--text3);font-size:19px;line-height:1;transition:transform .2s ease;flex:0 0 auto}
 .readme-body details[open ]>summary::before{transform:rotate(90deg)}
 .readme-body details ul{margin:0;padding:0 14px 12px 38px}
 .sb-foot{border-top:1px solid var(--border);padding:10px 8px}
@@ -113,7 +113,7 @@ a{color:inherit}
 .sb-foot-state{font-size:12px;font-weight:600;color:var(--text2);white-space:nowrap}
 .sb-foot-state::after{content:"點擊收起"}
 .sb-foot.collapsed .sb-foot-state::after{content:"點擊展開"}
-.sb-foot-chev{flex:0 0 auto;font-size:17px;font-weight:700;line-height:1;color:var(--text2);display:flex;align-items:center;justify-content:center;transition:transform .2s ease}
+.sb-foot-chev{flex:0 0 auto;font-size:27px;font-weight:700;line-height:1;color:var(--text2);display:flex;align-items:center;justify-content:center;transition:transform .2s ease}
 .sb-foot-toggle:hover .sb-foot-chev{color:var(--text)}
 .sb-foot.collapsed .sb-foot-chev{transform:rotate(-90deg)}
 .sb-foot.collapsed .sb-foot-body{display:none}
@@ -144,7 +144,7 @@ a{color:inherit}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px;align-items:center}
 .select-wrap{position:relative;display:inline-block}
 .select-wrap select{appearance:none;-webkit-appearance:none;border:1px solid var(--border2);background:var(--bg);padding:8px 38px 8px 14px;font-size:13.5px;border-radius:0;cursor:pointer;min-height:38px}
-.select-wrap::after{content:"▾";position:absolute;right:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--text2);font-size:13px}
+.select-wrap::after{content:"▾";position:absolute;right:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--text2);font-size:17px;font-weight:700}
 .select-wrap select:focus{outline:2px solid var(--text3);outline-offset:-1px}
 .tag-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
 .tag-chip{border:1px solid var(--border2);padding:4px 11px;font-size:12.5px;color:var(--text2);border-radius:99px;min-height:30px}
