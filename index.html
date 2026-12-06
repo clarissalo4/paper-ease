@@ -589,6 +589,74 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
 .kw-gen-row .hint{margin:0;flex:1;min-width:200px}
 .detail-kw{margin-top:16px}
 .detail-kw .kw-head{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--text3)}
+
+/* ---------- 文獻關係圖 ---------- */
+.wrap.graph-mode{max-width:none;width:100%;height:100%;padding:0;display:flex;flex-direction:column}
+.main-scroll.graph-scroll{overflow:hidden}
+.graph-top{padding:16px 20px 12px;border-bottom:1px solid var(--border)}
+.graph-top-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.graph-top h1{font-size:21px;margin:0}
+.graph-top .sub{color:var(--text2);font-size:13px}
+.graph-layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 348px}
+.graph-stage{position:relative;overflow:hidden;background:var(--sidebar);min-height:0;min-width:0}
+.graph-svg{width:100%;height:100%;display:block;touch-action:none}
+.graph-svg .gedge{stroke:var(--text3);stroke-linecap:round;cursor:pointer}
+.graph-svg .gedge-hit{stroke:transparent;stroke-width:14px;cursor:pointer}
+.graph-svg .gnode{cursor:grab}
+.graph-svg .gnode:active{cursor:grabbing}
+.graph-svg .gnode circle{stroke:var(--bg);stroke-width:2}
+.graph-svg .gnode.sel circle{stroke:var(--text);stroke-width:3}
+.graph-svg .gedge.sel{stroke:var(--text)}
+.graph-svg .gnode text{fill:var(--text);text-anchor:middle;pointer-events:none}
+.graph-svg .gn-label{font-size:12.5px;font-weight:600}
+.graph-svg .gn-year{font-size:11px;fill:var(--text2)}
+.graph-svg.has-focus .gnode:not(.hot),.graph-svg.has-focus .gedge:not(.hot){opacity:.18}
+.graph-svg.has-focus .gedge-hit:not(.hot){opacity:0}
+.graph-legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:12.5px;color:var(--text2)}
+.graph-legend .lg-item{display:inline-flex;align-items:center;gap:6px}
+.graph-legend .lg-dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:0 0 11px}
+.graph-legend .lg-line{width:26px;height:0;border-top:3px solid var(--text3);display:inline-block}
+.graph-hintbar{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--text3);background:var(--bg);border:1px solid var(--border);padding:4px 10px;pointer-events:none;max-width:calc(100% - 24px)}
+.graph-side{border-left:1px solid var(--border);overflow-y:auto;padding:16px 18px 34px;min-height:0;min-width:0;background:var(--bg)}
+.graph-side h2{font-size:15px;margin:0 0 4px}
+.graph-side h3{font-size:13px;margin:20px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--border);letter-spacing:.04em}
+.graph-side h3:first-of-type{margin-top:14px}
+.g-stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.g-stat{border:1px solid var(--border);background:var(--sidebar);padding:8px 12px;font-size:12.5px;color:var(--text2)}
+.g-stat b{display:block;font-size:18px;color:var(--text);line-height:1.25}
+.g-chips{display:flex;gap:6px;flex-wrap:wrap}
+.g-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border2);background:var(--bg);padding:3px 9px;font-size:12.5px;min-height:28px}
+.g-chip .n{font-size:11.5px;color:var(--text3);font-weight:700}
+.g-list{font-size:13.5px;line-height:1.7}
+.g-list .row{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--border)}
+.g-list .row:last-child{border-bottom:none}
+.g-list .k{color:var(--text3);font-size:12px;font-weight:700;letter-spacing:.04em;flex:0 0 64px}
+.g-list .v{flex:1;min-width:0;word-break:break-word}
+.g-pair-row{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;padding:9px 10px;border:1px solid var(--border);margin-bottom:8px;background:var(--bg);min-height:0}
+.g-pair-row:hover{border-color:var(--text3)}
+.g-pair-row .t{flex:1;min-width:0;font-size:13px;line-height:1.55}
+.g-pair-row .s{font-size:11.5px;font-weight:700;color:var(--text2);background:var(--chip);padding:2px 8px;white-space:nowrap}
+.g-rel-row{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;padding:8px 10px;border:1px solid var(--border);margin-bottom:7px;background:var(--bg);min-height:0}
+.g-rel-row:hover{border-color:var(--text3)}
+.g-rel-row .t{flex:1;min-width:0;font-size:13px;line-height:1.55}
+.g-rel-row .why{font-size:12px;color:var(--text2);line-height:1.55}
+.g-note{font-size:13px;color:var(--text2);line-height:1.7}
+.g-empty{border:1px dashed var(--border2);padding:40px 24px;text-align:center;margin:22px}
+.g-empty h2{margin:0 0 8px;font-size:18px}
+.g-empty p{color:var(--text2);margin:0 auto;max-width:460px;font-size:13.5px;line-height:1.7}
+.g-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.g-vs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.g-vs .col{border:1px solid var(--border);padding:10px 12px;font-size:13px;line-height:1.65}
+.g-vs .col h4{margin:0 0 6px;font-size:12.5px}
+@media (max-width:960px){
+  .main-scroll.graph-scroll{overflow-y:auto}
+  .wrap.graph-mode{height:auto}
+  .graph-layout{display:flex;flex-direction:column}
+  .graph-stage{height:54vh;flex:none}
+  .graph-side{border-left:none;border-top:1px solid var(--border);overflow:visible}
+  .graph-top{padding:13px 14px 10px}
+  .g-vs{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -608,6 +676,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
       <button class="nav-item" data-view="recent"><span class="ic">◷</span>最近閱讀</button>
       <button class="nav-item" data-view="reading"><span class="ic">▤</span>閱讀中<span class="cnt" id="cntReading"></span></button>
       <button class="nav-item" data-view="papers"><span class="ic">☰</span>論文列表<span class="cnt" id="cntPapers"></span></button>
+      <button class="nav-item" data-view="graph"><span class="ic">🕸</span>關係圖</button>
       <button class="nav-item" data-view="chat"><span class="ic">💬</span>AI 對話</button>
       <div class="sb-label">常用資料庫<span class="sb-hint">一按開啟 ↗</span></div>
       <div id="quickLinks"></div>
@@ -852,6 +921,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
           <li>文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。</li>
           <li>「全部文獻」頁右邊設有「論文詳情」欄：按任何一篇文獻的卡片或「詳情」掣，詳情欄即顯示該篇的詳情與操作（開始閱讀（有原稿會直接在閱讀器顯示原 PDF）、未有原稿時自動抓取 PDF、複製引用、星標、作者／年份／出處／連結／加入日期／翻譯／筆記與劃線數量／摘要），並可直接喺詳情欄寫同改筆記。按詳情欄右上角「✕」可收起詳情欄，文獻列表即佔滿全闊；收起後按列表上方「顯示論文詳情」，或再按任何一篇文獻，即可重新顯示。</li>
           <li>左欄「論文列表」是表格頁：每行一篇論文，欄位包括題名、作者、年份、出處、狀態同進度；按任何一行會去「全部文獻」頁顯示該篇詳情。</li>
+          <li>左欄「關係圖」以圖形顯示選取文獻之間的關聯：揀「目前列表／全部文獻／自選文獻」，有共同標籤、共同作者、同一資料夾或同一出處的文獻會連成線，線愈粗代表共同點愈多，圓點顏色代表資料夾。按圓點睇單篇的關聯與獨有標籤，按連線睇一對文獻的共通點與差異對比，右欄另有關係總覽（共通點、差異、關聯最強的配對）；圓點可以拖動。關係全部在本機計算，唔使 AI 金鑰；亦可按「問 AI 分析呢批文獻嘅關係」將選取文獻交 AI 對話深入分析。</li>
         </ul>
       </details>
       <details>
@@ -1028,7 +1098,7 @@ var DEFAULT_LINKS = [
   {id:"dl5", name:"NotebookLM", url:"https://notebooklm.google.com/", note:""}
 ];
 var state = load();
-var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, sort:"recent", selectMode:false, selected:{}, readerId:null, paperId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null, editingNoteId:null, editingPaperNoteId:null, libDetailsHidden:false, chatScope:"filtered", chatPick:{}, chatSingleId:null, chatMessages:[], chatBusy:false };
+var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, sort:"recent", selectMode:false, selected:{}, readerId:null, paperId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null, editingNoteId:null, editingPaperNoteId:null, libDetailsHidden:false, chatScope:"filtered", chatPick:{}, chatSingleId:null, chatMessages:[], chatBusy:false, graphScope:"filtered", graphPick:{}, graphFocus:null, graphPair:null };
 
 function load(){
   try{
@@ -1098,7 +1168,24 @@ var EN = {
 "開啟 ↗":"Open ↗","拖放調整順序":"Drag to reorder","上移":"Move Up","下移":"Move Down",
 "提問範圍":"Ask About","目前列表":"Current List","自選文獻":"Choose Sources","單篇":"Single Paper","選擇單篇文獻":"Choose a paper","輸入問題":"Type your question",
 "根據你揀選的文獻提問，例如比較共通點、總結重點、整理研究缺口。":"Ask questions about the sources you choose — compare common ground, summarise key points, map research gaps.",
-"尚未設定 AI 金鑰":"AI key not set","AI 設定":"AI Settings","清除對話":"Clear Chat","文獻庫尚無文獻。":"No sources in the library yet.",
+"尚未設定 AI 金鑰":"AI key not set","AI 設定":"AI Settings","清除對話":"Clear Chat",
+"關係圖":"Relations Graph","文獻關係圖":"Source Relations Graph","選取範圍":"Selection","重新排版":"Re-layout","關係總覽":"Relations Overview","共通點":"Common Ground","差異":"Differences",
+"共同標籤":"Shared Tags","共同作者":"Shared Authors","同一資料夾":"Same Folder","同一出處":"Same Source","同一類型":"Same Type","同一年份":"Same Year",
+"有關聯的文獻":"Related Sources","獨有標籤":"Unique Tags","兩篇對比":"Comparing Two Sources","返回總覽":"Back to Overview","關聯最強的配對":"Strongest Pairs",
+"未有關聯":"No Links","年份跨度":"Year Span","年份":"Year","類型分佈":"Type Mix","閱讀狀態":"Reading Status","資料夾":"Folder","已選文獻":"Selected Sources","組關聯":"Links","篇有連線":"Linked",
+"問 AI 分析呢批文獻嘅關係":"Ask AI to Analyse These Relations","問 AI 比較呢兩篇":"Ask AI to Compare These Two","至少要選取兩篇文獻。":"Select at least two sources.",
+"未見明顯共通點：選取的文獻之間未有共同標籤、作者、資料夾或出處。":"No obvious common ground: the selected sources share no tags, authors, folders or sources.",
+"冇獨有標籤：呢篇的標籤都至少同另一篇選取文獻重疊。":"No unique tags: every tag on this source overlaps with at least one other selected source.",
+"以上標籤只有呢篇有，其他選取文獻冇，係呢篇較獨特之處。":"Only this source has these tags among the selection — part of what makes it distinctive.",
+"呢篇同其他選取文獻未見共同標籤、作者、資料夾或出處。":"This source shares no tags, authors, folder or source with the other selected sources.",
+"無直接共同點。":"No direct common ground.","未填作者":"No author given","未填":"Not given","冇":"None",
+"按右上角「＋ 新增文獻」加入文獻之後，就可以喺呢度睇文獻之間嘅關係圖。":"After adding sources with “＋ Add Source” at the top right, you can explore how they relate here.",
+"至少要選取兩篇文獻，先可以睇關係圖。喺上方揀「自選文獻」勾選至少兩篇，或者切換去「目前列表」／「全部文獻」。":"Select at least two sources to see the relations graph. Use “Choose Sources” above to tick at least two, or switch to “Current List” / “All Sources”.",
+"文獻較多，圖中只顯示首 40 篇；可用頂部搜尋、篩選或「自選文獻」縮窄範圍。":"There are many sources; the graph shows the first 40 only. Use the search, filters or “Choose Sources” to narrow the set.",
+"共同點愈多，線愈粗":"More in common, thicker line","按圓點睇單篇、按連線睇一對對比；拖動圓點可調整位置。":"Click a dot for one source, a line for a pair comparison; drag dots to rearrange.",
+"選取的文獻之間未見共同標籤、作者、資料夾或出處，所以未有連線。可以為文獻加上標籤，或者揀其他文獻一齊睇。":"The selected sources share no tags, authors, folders or sources, so there are no links. Try adding tags, or pick a different set.",
+"按圖中的圓點睇單篇詳情，按連線睇一對文獻的對比；「問 AI」會將選取文獻交 AI 對話深入分析關係。":"Click a dot for a single source's details, or a line for a pair comparison; “Ask AI” sends the selected sources to AI Chat for a deeper analysis.",
+"揀選文獻，以圖形睇佢哋之間有冇關聯：有共同標籤、共同作者、同一資料夾或同一出處嘅文獻會連線，線愈粗代表共同點愈多。":"See how selected sources relate as a graph: sources sharing tags, authors, a folder or a source are linked — the thicker the line, the more they have in common.","文獻庫尚無文獻。":"No sources in the library yet.",
 "總結呢批文獻嘅重點":"Summarise the key points of these sources","呢批文獻有咩共通點同分歧？":"What do these sources have in common, and where do they disagree?","按主題幫我分類整理呢批文獻":"Organise these sources by theme","呢批文獻有咩研究缺口或未答嘅問題？":"What research gaps or unanswered questions do these sources leave?","幫我寫一段文獻回顧大綱":"Draft a literature review outline from these sources",
 "輸入問題，例如：呢幾篇有咩共通點同分歧？（Enter 傳送，Shift+Enter 換行）":"Type a question, e.g. What do these papers have in common, and where do they disagree? (Enter to send, Shift+Enter for a new line)",
 "傳送":"Send","傳送中…":"Sending…",
@@ -1135,6 +1222,11 @@ var EN = {
 };
 var ENP = [
  [/^(\d+) 篇文獻$/, "$1 sources"],
+ [/^已選取 (\d+) 篇文獻$/, "$1 sources selected"],
+ [/^(\d+) 篇$/, "$1 sources"],
+ [/^共同點 (\d+) 項$/, "$1 shared points"],
+ [/^相差 (\d+) 年$/, "$1 years apart"],
+ [/^共有 (\d+) 個標籤只出現喺一篇文獻$/, "$1 tags appear in only one source"],
  [/^(\d+) 篇論文$/, "$1 papers"],
  [/^(\d+) 個連結$/, "$1 links"],
  [/^(\d+) 則訊息$/, "$1 messages"],
@@ -1271,7 +1363,7 @@ Object.assign(EN, {
 "原文有「關鍵詞」欄優先採用；否則有 AI 金鑰用 AI，冇金鑰用本機詞頻。":"The source's own keyword list is used first; otherwise your AI (with a key) or local word-frequency extraction.",
 "關鍵詞":"Keywords"
 });
-var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. All data is stored only in this browser.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. Back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library).\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- The All Sources page has a details panel on the right; the Paper List page is a table (title, author, year, source, status, progress).\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are kept in this browser under Chat History (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export & Backup\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk.\n- Export to NotebookLM as a merged text file. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n\n## Limitations\n\n- No server or accounts: data lives only in this browser. Clearing browser data loses it — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
+var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. All data is stored only in this browser.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. Back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library).\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- The All Sources page has a details panel on the right; the Paper List page is a table (title, author, year, source, status, progress).\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and sources sharing tags, authors, a folder or a source are linked — thicker lines mean more in common, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are kept in this browser under Chat History (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export & Backup\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk.\n- Export to NotebookLM as a merged text file. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n\n## Limitations\n\n- No server or accounts: data lives only in this browser. Clearing browser data loses it — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
 function trNorm(s){ return String(s==null?"":s).replace(/\s+/g," ").trim(); }
 function trStr(s){
   if(uiLang!=="en" || s==null) return s;
@@ -1295,7 +1387,7 @@ function trStr(s){
 }
 var i18nOrigText=new WeakMap(), i18nOrigAttr=new WeakMap();
 var I18N_ATTRS=["placeholder","title","aria-label","data-label"];
-var I18N_SKIP="script,style,textarea,.textLayer,#pdfPages,#readerBody,blockquote,.ntext,.ql-name,.ql-note,.tag-chip,.mini-tag,.card-title,.card-abs,.detail-title,.detail-abstract,.pt-title,.cite-box,#fnPreview,#apaPreview,.trans-col,#exportList,#fnList,.col-item,.msg-bubble";
+var I18N_SKIP="script,style,textarea,.textLayer,#pdfPages,#readerBody,blockquote,.ntext,.ql-name,.ql-note,.tag-chip,.mini-tag,.card-title,.card-abs,.detail-title,.detail-abstract,.pt-title,.cite-box,#fnPreview,#apaPreview,.trans-col,#exportList,#fnList,.col-item,.msg-bubble,.graph-svg,.g-title";
 var I18N_INNER_OK=".msg-role,.msg-actions,.trans-col-head";
 function i18nText(node){
   var v=node.nodeValue; if(v==null) return;
@@ -1454,7 +1546,7 @@ function allTags(){
 function viewTitle(){
   if(ui.view==="links") return "常用資料庫連結";
   if(ui.collection) return "📁 "+ui.collection;
-  return {all:"全部文獻",pinned:"置頂",starred:"星標",recent:"最近閱讀",reading:"閱讀中",papers:"論文列表",chat:"AI 對話"}[ui.view] || "全部文獻";
+  return {all:"全部文獻",pinned:"置頂",starred:"星標",recent:"最近閱讀",reading:"閱讀中",papers:"論文列表",chat:"AI 對話",graph:"文獻關係圖"}[ui.view] || "全部文獻";
 }
 
 /* ================= Library view ================= */
@@ -1466,8 +1558,8 @@ function retrBadge(it){
 }
 function renderLibrary(){
   var root = document.getElementById("viewRoot");
-  root.classList.remove("reader-mode"); root.classList.remove("papers-mode"); root.classList.remove("chat-mode"); root.classList.add("lib-mode");
-  document.getElementById("mainScroll").classList.remove("reader-scroll"); document.getElementById("mainScroll").classList.remove("papers-scroll"); document.getElementById("mainScroll").classList.remove("chat-scroll");
+  root.classList.remove("reader-mode"); root.classList.remove("papers-mode"); root.classList.remove("chat-mode"); root.classList.remove("graph-mode"); root.classList.add("lib-mode");
+  document.getElementById("mainScroll").classList.remove("reader-scroll"); document.getElementById("mainScroll").classList.remove("papers-scroll"); document.getElementById("mainScroll").classList.remove("chat-scroll"); document.getElementById("mainScroll").classList.remove("graph-scroll");
   var list = filteredItems();
   var libSel=null;
   if(state.items.length && list.length){
@@ -1765,8 +1857,8 @@ function translationInfo(it){
 }
 function renderPapers(){
   var root=document.getElementById("viewRoot");
-  root.classList.remove("reader-mode","lib-mode","chat-mode"); root.classList.add("papers-mode");
-  var ms=document.getElementById("mainScroll"); ms.classList.remove("reader-scroll"); ms.classList.remove("chat-scroll"); ms.classList.add("papers-scroll");
+  root.classList.remove("reader-mode","lib-mode","chat-mode","graph-mode"); root.classList.add("papers-mode");
+  var ms=document.getElementById("mainScroll"); ms.classList.remove("reader-scroll"); ms.classList.remove("chat-scroll"); ms.classList.remove("graph-scroll"); ms.classList.add("papers-scroll");
   var list=filteredItems();
   var types=["全部類型","期刊論文","書籍","書籍章節","檔案","報紙","報告","學位論文","網頁","其他"];
   var html='<div class="papers-top"><h1>論文列表</h1><span class="sub">'+list.length+' 篇論文 · 表格一覽。按任何一行，會去「全部文獻」頁喺右邊詳情欄顯示該篇詳情。</span>'
@@ -1950,8 +2042,8 @@ function openChatWithItem(id){
 }
 function renderChat(){
   var root=document.getElementById("viewRoot");
-  root.classList.remove("reader-mode","papers-mode","lib-mode"); root.classList.add("chat-mode");
-  var ms=document.getElementById("mainScroll"); ms.classList.remove("reader-scroll","papers-scroll"); ms.classList.add("chat-scroll");
+  root.classList.remove("reader-mode","papers-mode","lib-mode","graph-mode"); root.classList.add("chat-mode");
+  var ms=document.getElementById("mainScroll"); ms.classList.remove("reader-scroll","papers-scroll","graph-scroll"); ms.classList.add("chat-scroll");
   if(ui.chatScope==="pick" && !Object.keys(ui.chatPick).length && state.items.length){
     /* 首次入自選模式：預設勾選目前列表，方便微調 */
     filteredItems().forEach(function(i){ ui.chatPick[i.id]=1; });
@@ -2101,11 +2193,376 @@ function bindChat(root){
   }
 }
 
+/* ================= 文獻關係圖 =================
+   以圖形顯示選取文獻之間的關聯：共同標籤、共同作者、同一資料夾、
+   同一出處、同一類型、同一年份會連成線，線愈粗代表共同點愈多。
+   全部在本機計算，唔使 AI 金鑰；另設按鈕將選取文獻交 AI 深入分析。 */
+var GRAPH_MAX = 40;
+var GRAPH_W = 920, GRAPH_H = 600;
+var GRAPH_COLORS = ["#4e79a7","#e08a2e","#59a14f","#c0504d","#7b6ba6","#3d9db0","#b8a13c","#8a6d4f"];
+var graphCache = { sig:"", pos:{} };
+
+function graphScopeItems(){
+  if(ui.graphScope==="all") return state.items.slice();
+  if(ui.graphScope==="pick") return state.items.filter(function(i){ return ui.graphPick[i.id]; });
+  return filteredItems();
+}
+function graphAuthorsOf(it){
+  var raw = String(it.authors||"").replace(/\s+/g," ").trim();
+  if(!raw) return [];
+  return raw.split(/[、；;，&]|\s+and\s+/i).map(function(s){ return s.trim(); }).filter(function(s){ return s.length>=2; });
+}
+function graphPairRel(a, b){
+  var bt = b.tags||[];
+  var tags = (a.tags||[]).filter(function(t){ return bt.indexOf(t)>=0; });
+  var ab = graphAuthorsOf(b).map(function(x){ return x.toLowerCase(); });
+  var authors = graphAuthorsOf(a).filter(function(x){ return ab.indexOf(x.toLowerCase())>=0; });
+  var rel = { a:a.id, b:b.id, tags:tags, authors:authors,
+    collection: !!(a.collection && a.collection===b.collection), collectionName:a.collection||"",
+    container: !!(a.container && b.container && a.container.trim().toLowerCase()===b.container.trim().toLowerCase()), containerName:a.container||"",
+    type: !!(a.type && a.type===b.type), typeName:a.type||"",
+    sameYear: !!(a.year && b.year && String(a.year)===String(b.year)), yearVal:String(a.year||"") };
+  rel.score = tags.length*2 + authors.length*3 + (rel.collection?2:0) + (rel.container?1:0) + (rel.type?1:0) + (rel.sameYear?1:0);
+  rel.points = tags.length + authors.length + (rel.collection?1:0) + (rel.container?1:0) + (rel.type?1:0) + (rel.sameYear?1:0);
+  return rel;
+}
+function graphCompute(items){
+  var edges=[], degree={};
+  items.forEach(function(it){ degree[it.id]=0; });
+  for(var i=0;i<items.length;i++) for(var j=i+1;j<items.length;j++){
+    var r = graphPairRel(items[i], items[j]);
+    if(r.score>0){ edges.push(r); degree[items[i].id]++; degree[items[j].id]++; }
+  }
+  return { edges:edges, degree:degree };
+}
+function graphColor(it){
+  if(!it.collection) return "#9a9a9a";
+  var idx = state.collections.indexOf(it.collection);
+  return GRAPH_COLORS[(idx<0?0:idx)%GRAPH_COLORS.length];
+}
+function graphPositions(items, edges){
+  var sig = items.map(function(i){ return i.id; }).join(",");
+  if(graphCache.sig===sig){
+    var ok = true;
+    items.forEach(function(it){ if(!graphCache.pos[it.id]) ok=false; });
+    if(ok) return graphCache.pos;
+  }
+  var W=GRAPH_W, H=GRAPH_H, pos={}, n=items.length;
+  items.forEach(function(it, idx){
+    var ang = (idx/Math.max(n,1))*Math.PI*2 - Math.PI/2;
+    var rad = Math.min(W,H)*0.30;
+    pos[it.id] = { x: W/2 + Math.cos(ang)*rad, y: H/2 + Math.sin(ang)*rad*0.8 };
+  });
+  for(var iter=0; iter<320; iter++){
+    var mv={};
+    items.forEach(function(it){ mv[it.id]={x:0,y:0}; });
+    for(var i=0;i<n;i++) for(var j=i+1;j<n;j++){
+      var A=pos[items[i].id], B=pos[items[j].id];
+      var dx=A.x-B.x, dy=A.y-B.y, d2=dx*dx+dy*dy;
+      if(d2<9){ dx=(i-j)||1; dy=((j*7)%5)-2||1; d2=dx*dx+dy*dy+9; }
+      var fr = 6000/d2;
+      mv[items[i].id].x += dx*fr; mv[items[i].id].y += dy*fr;
+      mv[items[j].id].x -= dx*fr; mv[items[j].id].y -= dy*fr;
+    }
+    edges.forEach(function(e){
+      var A=pos[e.a], B=pos[e.b]; if(!A||!B) return;
+      var dx=B.x-A.x, dy=B.y-A.y, d=Math.sqrt(dx*dx+dy*dy)||1;
+      var f=(d-175)*0.045*(1+e.score*0.06);
+      var ux=dx/d, uy=dy/d;
+      mv[e.a].x += ux*f; mv[e.a].y += uy*f;
+      mv[e.b].x -= ux*f; mv[e.b].y -= uy*f;
+    });
+    items.forEach(function(it){
+      var p=pos[it.id], m=mv[it.id];
+      m.x += (W/2-p.x)*0.008; m.y += (H/2-p.y)*0.008;
+      var step=Math.sqrt(m.x*m.x+m.y*m.y), cap=14;
+      if(step>cap){ m.x=m.x/step*cap; m.y=m.y/step*cap; }
+      p.x=Math.max(56, Math.min(W-56, p.x+m.x));
+      p.y=Math.max(46, Math.min(H-60, p.y+m.y));
+    });
+  }
+  graphCache = { sig:sig, pos:pos };
+  return pos;
+}
+function graphShortTitle(it){
+  var t = String(it.title||"（無題名）");
+  var arr = Array.from(t);
+  return arr.length>11 ? arr.slice(0,11).join("")+"…" : t;
+}
+function graphRelRows(rel){
+  var rows=[];
+  if(rel.tags.length) rows.push(["共同標籤", rel.tags.join("、")]);
+  if(rel.authors.length) rows.push(["共同作者", rel.authors.join("、")]);
+  if(rel.collection) rows.push(["同一資料夾", rel.collectionName]);
+  if(rel.container) rows.push(["同一出處", rel.containerName]);
+  if(rel.type) rows.push(["同一類型", rel.typeName]);
+  if(rel.sameYear) rows.push(["同一年份", rel.yearVal]);
+  return rows;
+}
+function graphAskAi(ids, question){
+  var valid = ids.filter(function(id){ return !!itemById(id); });
+  if(valid.length<2){ toast("至少要選取兩篇文獻。"); return; }
+  ui.chatScope="pick"; ui.chatPick={};
+  valid.forEach(function(id){ ui.chatPick[id]=1; });
+  ui.view="chat"; ui.collection=null; ui.readerId=null; ui.graphFocus=null; ui.graphPair=null;
+  closeSidebarMobile(); render();
+  sendChat(question);
+}
+function graphOverviewHtml(items, edges, degree){
+  var tagCount={}, authorCount={}, colCount={}, contCount={}, typeCount={}, years=[];
+  items.forEach(function(it){
+    (it.tags||[]).forEach(function(t){ tagCount[t]=(tagCount[t]||0)+1; });
+    graphAuthorsOf(it).forEach(function(a){ var k=a.toLowerCase(); authorCount[k]=authorCount[k]||{name:a,n:0}; authorCount[k].n++; });
+    if(it.collection) colCount[it.collection]=(colCount[it.collection]||0)+1;
+    if(it.container) contCount[it.container]=(contCount[it.container]||0)+1;
+    if(it.type) typeCount[it.type]=(typeCount[it.type]||0)+1;
+    var y=parseInt(it.year,10); if(y) years.push(y);
+  });
+  var commonTags = Object.keys(tagCount).filter(function(t){ return tagCount[t]>=2; }).sort(function(a,b){ return tagCount[b]-tagCount[a]; });
+  var uniqueTagTotal = Object.keys(tagCount).filter(function(t){ return tagCount[t]===1; }).length;
+  var commonAuthors = Object.keys(authorCount).filter(function(k){ return authorCount[k].n>=2; }).map(function(k){ return authorCount[k]; }).sort(function(a,b){ return b.n-a.n; });
+  var sharedCols = Object.keys(colCount).filter(function(c){ return colCount[c]>=2; });
+  var sharedConts = Object.keys(contCount).filter(function(c){ return contCount[c]>=2; });
+  var linked = items.filter(function(it){ return degree[it.id]>0; }).length;
+  var isolated = items.filter(function(it){ return degree[it.id]===0; });
+  var topEdges = edges.slice().sort(function(a,b){ return b.score-a.score; }).slice(0,6);
+  var h = '<h2>關係總覽</h2>'
+    + '<div class="g-stats"><span class="g-stat"><b>'+items.length+'</b>已選文獻</span><span class="g-stat"><b>'+edges.length+'</b>組關聯</span><span class="g-stat"><b>'+linked+'</b>篇有連線</span></div>'
+    + '<div class="g-actions"><button class="btn small" id="btnGraphAi">💬 問 AI 分析呢批文獻嘅關係</button></div>'
+    + '<h3>共通點</h3>';
+  var anyCommon = commonTags.length || commonAuthors.length || sharedCols.length || sharedConts.length;
+  if(commonTags.length) h += '<div class="g-list"><div class="row"><span class="k">共同標籤</span><span class="v"><span class="g-chips">'+commonTags.map(function(t){ return '<span class="g-chip"># '+esc(t)+'<span class="n">'+tagCount[t]+' 篇</span></span>'; }).join("")+'</span></span></div></div>';
+  if(commonAuthors.length) h += '<div class="g-list"><div class="row"><span class="k">共同作者</span><span class="v">'+commonAuthors.map(function(a){ return esc(a.name)+'（'+a.n+' 篇）'; }).join("、")+'</span></div></div>';
+  if(sharedCols.length) h += '<div class="g-list">'+sharedCols.map(function(c){ return '<div class="row"><span class="k">同一資料夾</span><span class="v"><span class="g-title">'+esc(c)+'</span> · <span>'+colCount[c]+' 篇</span></span></div>'; }).join("")+'</div>';
+  if(sharedConts.length) h += '<div class="g-list">'+sharedConts.map(function(c){ return '<div class="row"><span class="k">同一出處</span><span class="v"><span class="g-title">'+esc(c)+'</span> · <span>'+contCount[c]+' 篇</span></span></div>'; }).join("")+'</div>';
+  if(!anyCommon) h += '<p class="g-note">未見明顯共通點：選取的文獻之間未有共同標籤、作者、資料夾或出處。</p>';
+  h += '<h3>差異</h3><div class="g-list">';
+  if(years.length>=2){
+    var mn=Math.min.apply(null,years), mx=Math.max.apply(null,years);
+    h += '<div class="row"><span class="k">年份跨度</span><span class="v">'+mn+' – '+mx+'<span>（相差 '+(mx-mn)+' 年）</span></span></div>';
+  }
+  var typeKeys = Object.keys(typeCount);
+  if(typeKeys.length) h += '<div class="row"><span class="k">類型分佈</span><span class="v">'+typeKeys.map(function(t){ return esc(t)+' <span>'+typeCount[t]+' 篇</span>'; }).join(" · ")+'</span></div>';
+  if(uniqueTagTotal) h += '<div class="row"><span class="k">獨有標籤</span><span class="v">共有 '+uniqueTagTotal+' 個標籤只出現喺一篇文獻</span></div>';
+  if(isolated.length) h += '<div class="row"><span class="k">未有關聯</span><span class="v">'+isolated.map(function(it){ return '<span class="g-title">'+esc(it.title||"（無題名）")+'</span>'; }).join("、")+'</span></div>';
+  h += '</div>';
+  if(topEdges.length){
+    h += '<h3>關聯最強的配對</h3>' + topEdges.map(function(e){
+      var a=itemById(e.a), b=itemById(e.b); if(!a||!b) return "";
+      return '<button class="g-pair-row" data-gpair="'+e.a+'|'+e.b+'"><span class="t"><span class="g-title">'+esc(a.title||"（無題名）")+'</span><br>↔ <span class="g-title">'+esc(b.title||"（無題名）")+'</span></span><span class="s">共同點 '+e.points+' 項</span></button>';
+    }).join("");
+  }
+  h += '<p class="g-note" style="margin-top:16px">按圖中的圓點睇單篇詳情，按連線睇一對文獻的對比；「問 AI」會將選取文獻交 AI 對話深入分析關係。</p>';
+  return h;
+}
+function graphNodePanelHtml(it, items, edges, degree){
+  var myEdges = edges.filter(function(e){ return e.a===it.id || e.b===it.id; });
+  var otherTags = {};
+  items.forEach(function(o){ if(o.id!==it.id) (o.tags||[]).forEach(function(t){ otherTags[t]=1; }); });
+  var uniqueTags = (it.tags||[]).filter(function(t){ return !otherTags[t]; });
+  var h = '<button class="mini-btn" data-gclear="1">← 返回總覽</button>'
+    + '<h2 class="g-title" style="margin-top:8px">'+esc(it.title||"（無題名）")+'</h2>'
+    + '<p class="g-note">'+esc(it.authors||"未填作者")+(it.year? " · "+esc(it.year):"")+(it.type? " · "+esc(it.type):"")+" · "+statusOf(it)+'</p>'
+    + ((it.tags&&it.tags.length)? '<div class="g-chips" style="margin-top:8px">'+it.tags.map(function(t){ return '<span class="g-chip"># '+esc(t)+'</span>'; }).join("")+'</div>' : "")
+    + '<div class="g-stats"><span class="g-stat"><b>'+myEdges.length+'</b>組關聯</span><span class="g-stat"><b>'+(it.notes? it.notes.length:0)+'</b>則筆記</span></div>'
+    + '<div class="g-actions"><button class="btn small primary" data-gread="'+it.id+'">▷ 開始閱讀</button><button class="btn small" data-gchat1="'+it.id+'">💬 問 AI（以此篇提問）</button></div>';
+  h += '<h3>有關聯的文獻</h3>';
+  if(myEdges.length){
+    h += myEdges.slice().sort(function(x,y){ return y.score-x.score; }).map(function(e){
+      var other = itemById(e.a===it.id? e.b : e.a); if(!other) return "";
+      var why = graphRelRows(e).map(function(r){ return r[0]+"："+r[1]; }).join("；");
+      return '<button class="g-rel-row" data-gpair="'+e.a+'|'+e.b+'"><span class="t"><span class="g-title">'+esc(other.title||"（無題名）")+'</span><div class="why">'+esc(why)+'</div></span><span class="s" style="font-size:11.5px;font-weight:700;color:var(--text2);background:var(--chip);padding:2px 8px;white-space:nowrap">共同點 '+e.points+' 項</span></button>';
+    }).join("");
+  } else {
+    h += '<p class="g-note">呢篇同其他選取文獻未見共同標籤、作者、資料夾或出處。</p>';
+  }
+  h += '<h3>獨有標籤</h3>' + (uniqueTags.length? '<div class="g-chips">'+uniqueTags.map(function(t){ return '<span class="g-chip"># '+esc(t)+'</span>'; }).join("")+'</div><p class="g-note" style="margin-top:8px">以上標籤只有呢篇有，其他選取文獻冇，係呢篇較獨特之處。</p>' : '<p class="g-note">冇獨有標籤：呢篇的標籤都至少同另一篇選取文獻重疊。</p>');
+  return h;
+}
+function graphPairPanelHtml(a, b, rel){
+  var rows = graphRelRows(rel);
+  var aTags = a.tags||[], bTags = b.tags||[];
+  var aOnly = aTags.filter(function(t){ return bTags.indexOf(t)<0; });
+  var bOnly = bTags.filter(function(t){ return aTags.indexOf(t)<0; });
+  var h = '<button class="mini-btn" data-gclear="1">← 返回總覽</button>'
+    + '<h2 style="margin-top:8px">兩篇對比</h2>'
+    + '<p class="g-note"><span class="g-title">'+esc(a.title||"（無題名）")+'</span><br>↔ <span class="g-title">'+esc(b.title||"（無題名）")+'</span></p>'
+    + '<div class="g-actions"><button class="btn small" id="btnGraphPairAi">💬 問 AI 比較呢兩篇</button></div>'
+    + '<h3>共通點</h3>';
+  if(rows.length){
+    h += '<div class="g-list">'+rows.map(function(r){ return '<div class="row"><span class="k">'+r[0]+'</span><span class="v">'+esc(r[1])+'</span></div>'; }).join("")+'</div>';
+  } else {
+    h += '<p class="g-note">無直接共同點。</p>';
+  }
+  h += '<h3>差異</h3><div class="g-list">'
+    + '<div class="row"><span class="k">年份</span><span class="v">'+esc(a.year||"未填")+' vs '+esc(b.year||"未填")+'</span></div>'
+    + '<div class="row"><span class="k">類型</span><span class="v">'+esc(a.type||"未填")+' vs '+esc(b.type||"未填")+'</span></div>'
+    + '<div class="row"><span class="k">資料夾</span><span class="v">'+esc(a.collection||"（無資料夾）")+' vs '+esc(b.collection||"（無資料夾）")+'</span></div>'
+    + '<div class="row"><span class="k">閱讀狀態</span><span class="v">'+statusOf(a)+' vs '+statusOf(b)+'</span></div>'
+    + '</div>'
+    + '<div class="g-vs"><div class="col"><h4><span class="g-title">'+esc(graphShortTitle(a))+'</span> 獨有標籤</h4>'+(aOnly.length? aOnly.map(function(t){ return '<span class="g-chip" style="margin:0 5px 5px 0"># '+esc(t)+'</span>'; }).join("") : '<span class="g-note">冇</span>')+'</div>'
+    + '<div class="col"><h4><span class="g-title">'+esc(graphShortTitle(b))+'</span> 獨有標籤</h4>'+(bOnly.length? bOnly.map(function(t){ return '<span class="g-chip" style="margin:0 5px 5px 0"># '+esc(t)+'</span>'; }).join("") : '<span class="g-note">冇</span>')+'</div></div>';
+  return h;
+}
+function renderGraph(){
+  var root=document.getElementById("viewRoot");
+  root.classList.remove("reader-mode","papers-mode","lib-mode","chat-mode"); root.classList.add("graph-mode");
+  var ms=document.getElementById("mainScroll"); ms.classList.remove("reader-scroll","papers-scroll","chat-scroll"); ms.classList.add("graph-scroll");
+  if(ui.graphScope==="pick" && !Object.keys(ui.graphPick).length && state.items.length){
+    filteredItems().forEach(function(i){ ui.graphPick[i.id]=1; });
+  }
+  var all = graphScopeItems();
+  var capped = all.length>GRAPH_MAX;
+  var items = capped? all.slice(0,GRAPH_MAX) : all;
+  var idSet = {};
+  items.forEach(function(it){ idSet[it.id]=1; });
+  if(ui.graphFocus && !idSet[ui.graphFocus]) ui.graphFocus=null;
+  var pairRel=null, pairA=null, pairB=null;
+  if(ui.graphPair){
+    var pp = ui.graphPair.split("|");
+    pairA = itemById(pp[0]); pairB = itemById(pp[1]);
+    if(pairA && pairB && idSet[pairA.id] && idSet[pairB.id]) pairRel = graphPairRel(pairA, pairB);
+    else { ui.graphPair=null; pairA=pairB=null; }
+  }
+  var scopes=[["filtered","目前列表"],["all","全部文獻"],["pick","自選文獻"]];
+  var html='<div class="graph-top"><div class="graph-top-row"><h1>文獻關係圖</h1><span class="sub">揀選文獻，以圖形睇佢哋之間有冇關聯：有共同標籤、共同作者、同一資料夾或同一出處嘅文獻會連線，線愈粗代表共同點愈多。</span></div>'
+    + '<div class="scope-row"><span class="scope-label">選取範圍</span><span class="scope-seg" role="group" aria-label="選取範圍">'
+    + scopes.map(function(s){ return '<button data-gscope="'+s[0]+'"'+(ui.graphScope===s[0]?' class="on"':"")+'>'+s[1]+'</button>'; }).join("")
+    + '</span><span class="chat-ctx-info">已選取 '+items.length+' 篇文獻</span>'
+    + '<button class="btn small" id="btnGraphRelayout" style="margin-left:auto">重新排版</button></div>';
+  if(ui.graphScope==="pick"){
+    html+='<div class="chat-pick" id="graphPickList">'
+      + (state.items.length? state.items.map(function(i){
+          return '<label class="chat-pick-row"><input type="checkbox" data-graphpick="'+i.id+'"'+(ui.graphPick[i.id]?" checked":"")+'><span class="t">'+esc(i.title||"（無題名）")+'<div class="m">'+esc(i.authors||"")+(i.year?" · "+esc(i.year):"")+(i.container?" · "+esc(i.container):"")+'</div></span></label>';
+        }).join("") : '<div style="padding:14px;font-size:13px;color:var(--text3)">文獻庫尚無文獻。</div>')
+      + '</div>';
+  }
+  if(capped) html+='<p class="g-note" style="margin-top:8px">文獻較多，圖中只顯示首 40 篇；可用頂部搜尋、篩選或「自選文獻」縮窄範圍。</p>';
+  var colsPresent = [];
+  items.forEach(function(it){ if(it.collection && colsPresent.indexOf(it.collection)<0) colsPresent.push(it.collection); });
+  var anyNoCol = items.some(function(it){ return !it.collection; });
+  if(items.length>=2 && (colsPresent.length || anyNoCol)){
+    html+='<div class="graph-legend">'
+      + colsPresent.map(function(c){ return '<span class="lg-item"><span class="lg-dot" style="background:'+graphColor({collection:c})+'"></span><span class="g-title">'+esc(c)+'</span></span>'; }).join("")
+      + (anyNoCol? '<span class="lg-item"><span class="lg-dot" style="background:#9a9a9a"></span>（無資料夾）</span>' : "")
+      + '<span class="lg-item"><span class="lg-line"></span>共同點愈多，線愈粗</span></div>';
+  }
+  html+='</div>';
+  if(!state.items.length){
+    html+='<div class="g-empty"><h2>文獻庫是空的</h2><p>按右上角「＋ 新增文獻」加入文獻之後，就可以喺呢度睇文獻之間嘅關係圖。</p></div>';
+    root.innerHTML=html; bindGraph(root, [], [], {}); return;
+  }
+  if(items.length<2){
+    html+='<div class="g-empty"><h2>至少要選取兩篇文獻</h2><p>至少要選取兩篇文獻，先可以睇關係圖。喺上方揀「自選文獻」勾選至少兩篇，或者切換去「目前列表」／「全部文獻」。</p></div>';
+    root.innerHTML=html; bindGraph(root, [], [], {}); return;
+  }
+  var data = graphCompute(items);
+  var edges = data.edges, degree = data.degree;
+  var pos = graphPositions(items, edges);
+  var hotNodes={}, hotEdges={};
+  if(ui.graphFocus){
+    hotNodes[ui.graphFocus]=1;
+    edges.forEach(function(e){ if(e.a===ui.graphFocus || e.b===ui.graphFocus){ hotEdges[e.a+"|"+e.b]=1; hotNodes[e.a]=1; hotNodes[e.b]=1; } });
+  }
+  if(pairRel){
+    hotNodes[pairA.id]=1; hotNodes[pairB.id]=1; hotEdges[pairA.id+"|"+pairB.id]=1; hotEdges[pairB.id+"|"+pairA.id]=1;
+  }
+  var hasFocus = !!(ui.graphFocus || pairRel);
+  var svg='<svg class="graph-svg'+(hasFocus?" has-focus":"")+'" id="graphSvg" viewBox="0 0 '+GRAPH_W+' '+GRAPH_H+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="文獻關係圖">';
+  edges.forEach(function(e){
+    var A=pos[e.a], B=pos[e.b]; if(!A||!B) return;
+    var key=e.a+"|"+e.b;
+    svg+='<line class="gedge'+(hotEdges[key]?" hot":"")+((pairRel && (key===ui.graphPair))?" sel":"")+'" data-ea="'+e.a+'" data-eb="'+e.b+'" x1="'+A.x.toFixed(1)+'" y1="'+A.y.toFixed(1)+'" x2="'+B.x.toFixed(1)+'" y2="'+B.y.toFixed(1)+'" stroke-width="'+(1.2+Math.min(e.score,9)*0.55).toFixed(2)+'" opacity="'+(0.35+Math.min(e.score,9)*0.06).toFixed(2)+'"></line>'
+      + '<line class="gedge-hit'+(hotEdges[key]?" hot":"")+'" data-edge="'+key+'" data-ea="'+e.a+'" data-eb="'+e.b+'" x1="'+A.x.toFixed(1)+'" y1="'+A.y.toFixed(1)+'" x2="'+B.x.toFixed(1)+'" y2="'+B.y.toFixed(1)+'"></line>';
+  });
+  items.forEach(function(it){
+    var p=pos[it.id]; if(!p) return;
+    var r=13+Math.min(degree[it.id],8)*1.7;
+    var isSel = ui.graphFocus===it.id || (pairRel && (it.id===pairA.id || it.id===pairB.id));
+    svg+='<g class="gnode'+(hotNodes[it.id]?" hot":"")+(isSel?" sel":"")+'" data-node="'+it.id+'" transform="translate('+p.x.toFixed(1)+','+p.y.toFixed(1)+')">'
+      + '<circle r="'+r.toFixed(1)+'" fill="'+graphColor(it)+'"></circle>'
+      + '<text class="gn-label" y="'+(r+17)+'">'+esc(graphShortTitle(it))+'</text>'
+      + (it.year? '<text class="gn-year" y="'+(r+32)+'">'+esc(it.year)+'</text>' : "")
+      + '<title>'+esc(it.title||"（無題名）")+'</title></g>';
+  });
+  svg+='</svg>';
+  var side;
+  if(pairRel) side = graphPairPanelHtml(pairA, pairB, pairRel);
+  else if(ui.graphFocus && itemById(ui.graphFocus)) side = graphNodePanelHtml(itemById(ui.graphFocus), items, edges, degree);
+  else side = graphOverviewHtml(items, edges, degree);
+  html+='<div class="graph-layout"><div class="graph-stage" id="graphStage">'+svg
+    + (edges.length? '<div class="graph-hintbar">按圓點睇單篇、按連線睇一對對比；拖動圓點可調整位置。</div>' : '<div class="graph-hintbar">選取的文獻之間未見共同標籤、作者、資料夾或出處，所以未有連線。可以為文獻加上標籤，或者揀其他文獻一齊睇。</div>')
+    + '</div><aside class="graph-side" id="graphSide">'+side+'</aside></div>';
+  root.innerHTML=html;
+  bindGraph(root, items, edges, degree);
+}
+function bindGraph(root, items, edges, degree){
+  root.querySelectorAll("[data-gscope]").forEach(function(b){ b.addEventListener("click", function(){
+    ui.graphScope=b.getAttribute("data-gscope"); ui.graphFocus=null; ui.graphPair=null; render();
+  }); });
+  root.querySelectorAll("[data-graphpick]").forEach(function(c){ c.addEventListener("change", function(){
+    var id=c.getAttribute("data-graphpick");
+    if(c.checked) ui.graphPick[id]=1; else delete ui.graphPick[id];
+    ui.graphFocus=null; ui.graphPair=null; render();
+  }); });
+  var rl=document.getElementById("btnGraphRelayout"); if(rl) rl.addEventListener("click", function(){ graphCache.sig=""; render(); });
+  var ai=document.getElementById("btnGraphAi"); if(ai) ai.addEventListener("click", function(){
+    graphAskAi(items.map(function(i){ return i.id; }), "呢批文獻之間有咩關聯、共通點同差異？請按共同主題、作者關係、資料夾／出處同研究取向分析，並指出邊幾篇最值得一齊讀。");
+  });
+  var pai=document.getElementById("btnGraphPairAi"); if(pai && ui.graphPair) pai.addEventListener("click", function(){
+    var pp=ui.graphPair.split("|");
+    graphAskAi(pp, "比較呢兩篇文獻嘅共通點同差異：主題、作者、觀點、方法同年份背景有咩相同同唔同？");
+  });
+  root.querySelectorAll("[data-gclear]").forEach(function(b){ b.addEventListener("click", function(){ ui.graphFocus=null; ui.graphPair=null; render(); }); });
+  root.querySelectorAll("[data-gpair]").forEach(function(b){ b.addEventListener("click", function(){ ui.graphPair=b.getAttribute("data-gpair"); ui.graphFocus=null; render(); }); });
+  root.querySelectorAll("[data-gread]").forEach(function(b){ b.addEventListener("click", function(){ openReader(b.getAttribute("data-gread")); }); });
+  root.querySelectorAll("[data-gchat1]").forEach(function(b){ b.addEventListener("click", function(){ openChatWithItem(b.getAttribute("data-gchat1")); }); });
+  var svg=document.getElementById("graphSvg");
+  if(!svg) return;
+  var pt=svg.createSVGPoint();
+  function toSvg(e){ pt.x=e.clientX; pt.y=e.clientY; var m=svg.getScreenCTM(); if(!m) return {x:0,y:0}; var p=pt.matrixTransform(m.inverse()); return {x:p.x, y:p.y}; }
+  var drag=null;
+  svg.querySelectorAll(".gnode").forEach(function(g){
+    g.addEventListener("pointerdown", function(e){
+      var id=g.getAttribute("data-node"); var p=graphCache.pos[id]; if(!p) return;
+      var s=toSvg(e);
+      drag={ id:id, dx:p.x-s.x, dy:p.y-s.y, moved:false };
+      e.preventDefault();
+    });
+  });
+  svg.addEventListener("pointermove", function(e){
+    if(!drag) return;
+    var p=graphCache.pos[drag.id]; if(!p) return;
+    var s=toSvg(e);
+    var nx=Math.max(30, Math.min(GRAPH_W-30, s.x+drag.dx));
+    var ny=Math.max(26, Math.min(GRAPH_H-42, s.y+drag.dy));
+    if(Math.abs(nx-p.x)+Math.abs(ny-p.y)>2) drag.moved=true;
+    p.x=nx; p.y=ny;
+    var g=svg.querySelector('.gnode[data-node="'+drag.id+'"]');
+    if(g) g.setAttribute("transform", "translate("+nx+","+ny+")");
+    svg.querySelectorAll('[data-ea="'+drag.id+'"]').forEach(function(l){ l.setAttribute("x1",nx); l.setAttribute("y1",ny); });
+    svg.querySelectorAll('[data-eb="'+drag.id+'"]').forEach(function(l){ l.setAttribute("x2",nx); l.setAttribute("y2",ny); });
+  });
+  svg.addEventListener("pointerup", function(){
+    if(drag && !drag.moved){
+      var id=drag.id; drag=null;
+      ui.graphFocus = (ui.graphFocus===id? null:id); ui.graphPair=null; render(); return;
+    }
+    drag=null;
+  });
+  svg.querySelectorAll(".gedge-hit").forEach(function(l){
+    l.addEventListener("click", function(e){ e.stopPropagation(); ui.graphPair=l.getAttribute("data-edge"); ui.graphFocus=null; render(); });
+  });
+  svg.addEventListener("click", function(e){
+    if(e.target===svg && (ui.graphFocus || ui.graphPair)){ ui.graphFocus=null; ui.graphPair=null; render(); }
+  });
+}
+
 /* ================= Links view ================= */
 function renderLinks(){
   var root=document.getElementById("viewRoot");
-  root.classList.remove("reader-mode"); root.classList.remove("papers-mode"); root.classList.remove("lib-mode"); root.classList.remove("chat-mode");
-  document.getElementById("mainScroll").classList.remove("reader-scroll"); document.getElementById("mainScroll").classList.remove("papers-scroll"); document.getElementById("mainScroll").classList.remove("chat-scroll");
+  root.classList.remove("reader-mode"); root.classList.remove("papers-mode"); root.classList.remove("lib-mode"); root.classList.remove("chat-mode"); root.classList.remove("graph-mode");
+  document.getElementById("mainScroll").classList.remove("reader-scroll"); document.getElementById("mainScroll").classList.remove("papers-scroll"); document.getElementById("mainScroll").classList.remove("chat-scroll"); document.getElementById("mainScroll").classList.remove("graph-scroll");
   var html='<div class="page-head"><h1>常用資料庫連結</h1><span class="sub">'+state.links.length+' 個連結</span></div>'
     + '<p style="color:var(--text2);font-size:14px;margin:6px 0 4px">自訂常用檢索平台，按「開啟」直接跳轉搜尋。用每張卡的 ↑ ↓ 掣或拖放 ⋮⋮ 手柄調整順序，左欄捷徑與文獻庫頂部會跟住同一順序顯示。</p>'
     + '<div style="margin-top:12px"><button class="btn primary" id="btnNewLink">＋ 新增連結</button></div>';
@@ -2523,8 +2980,8 @@ function jumpToNote(it, note){
 function renderReader(){
   var it=itemById(ui.readerId); if(!it){ ui.view="all"; renderLibrary(); return; }
   var root=document.getElementById("viewRoot");
-  root.classList.add("reader-mode"); root.classList.remove("papers-mode"); root.classList.remove("lib-mode"); root.classList.remove("chat-mode");
-  document.getElementById("mainScroll").classList.add("reader-scroll"); document.getElementById("mainScroll").classList.remove("papers-scroll"); document.getElementById("mainScroll").classList.remove("chat-scroll");
+  root.classList.add("reader-mode"); root.classList.remove("papers-mode"); root.classList.remove("lib-mode"); root.classList.remove("chat-mode"); root.classList.remove("graph-mode");
+  document.getElementById("mainScroll").classList.add("reader-scroll"); document.getElementById("mainScroll").classList.remove("papers-scroll"); document.getElementById("mainScroll").classList.remove("chat-scroll"); document.getElementById("mainScroll").classList.remove("graph-scroll");
   var bodyText = it.fullText || it.abstract || "";
   var pdfMode = hasPdfSource(it) && ui.pdfFailedFor!==it.id;
   var html='<div class="reader-shell'+(ui.readerTopHidden?' top-collapsed':'')+'"><button class="btn small btn-topshow" id="btnTopShow" title="顯示頂部搜尋欄、標題工具列同 PDF 工具列">⌄ 工具列</button><div id="readerTop"><div class="reader-toprow"><span style="display:inline-flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="btnBack">← 返回列表</button><button class="btn small" id="btnReaderDetails">論文詳情</button></span><button class="btn small" id="btnTopHide" title="收起頂部搜尋欄、標題工具列同 PDF 工具列，騰出更多閱讀空間">收起工具列 ⌃</button></div>'
@@ -5148,7 +5605,7 @@ function render(){
   if(ui.readerId && itemById(ui.readerId)){ renderReader(); return; }
   ui.readerId=null;
   document.querySelector(".app").classList.remove("topbar-hidden");
-  if(ui.view==="links") renderLinks(); else if(ui.view==="papers") renderPapers(); else if(ui.view==="chat") renderChat(); else renderLibrary();
+  if(ui.view==="links") renderLinks(); else if(ui.view==="papers") renderPapers(); else if(ui.view==="chat") renderChat(); else if(ui.view==="graph") renderGraph(); else renderLibrary();
 }
 function closeSidebarMobile(){ document.getElementById("sidebar").classList.remove("open"); document.getElementById("scrim").classList.remove("show"); }
 
