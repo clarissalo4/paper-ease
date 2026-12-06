@@ -1162,7 +1162,7 @@ var DEFAULT_LINKS = [
   {id:"dl5", name:"NotebookLM", url:"https://notebooklm.google.com/", note:""}
 ];
 var state = load();
-var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, tagsCollapsed:false, sort:"recent", selectMode:false, selected:{}, readerId:null, paperId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null, editingNoteId:null, editingPaperNoteId:null, libDetailsHidden:true, chatScope:"filtered", chatPick:{}, chatSingleId:null, chatMessages:[], chatBusy:false, graphScope:"filtered", graphPick:{}, graphFocus:null, graphPair:null, graphPanelHidden:false };
+var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, tagsCollapsed:false, sort:"recent", selectMode:false, selected:{}, readerId:null, paperId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null, editingNoteId:null, editingPaperNoteId:null, libDetailsHidden:true, chatScope:"filtered", chatPick:{}, chatSingleId:null, chatMessages:[], chatBusy:false, chatPanelHidden:false, graphScope:"filtered", graphPick:{}, graphFocus:null, graphPair:null, graphPanelHidden:false };
 
 function load(){
   try{
@@ -1235,7 +1235,7 @@ var EN = {
 "提問範圍":"Ask About","目前列表":"Current List","自選文獻":"Choose Sources","單篇":"Single Paper","選擇單篇文獻":"Choose a paper","輸入問題":"Type your question",
 "根據你揀選的文獻提問，例如比較共通點、總結重點、整理研究缺口。":"Ask questions about the sources you choose — compare common ground, summarise key points, map research gaps.",
 "尚未設定 AI 金鑰":"AI key not set","AI 設定":"AI Settings","清除對話":"Clear Chat",
-"關係圖":"Relations Graph","文獻關係圖":"Source Relations Graph","選取範圍":"Selection","重新排版":"Re-layout","收起選取範圍 ⌃":"Hide Selection ⌃","顯示選取範圍 ⌄":"Show Selection ⌄","關係總覽":"Relations Overview","共通點":"Common Ground","差異":"Differences",
+"關係圖":"Relations Graph","文獻關係圖":"Source Relations Graph","選取範圍":"Selection","重新排版":"Re-layout","收起選取範圍 ⌃":"Hide Selection ⌃","顯示選取範圍 ⌄":"Show Selection ⌄","收起設定 ⌃":"Hide Settings ⌃","顯示設定 ⌄":"Show Settings ⌄","關係總覽":"Relations Overview","共通點":"Common Ground","差異":"Differences",
 "共同標籤":"Shared Tags","共同地名主題":"Shared Place Topic","收起標籤":"Hide Tags","顯示標籤":"Show Tags","題名／摘要共同詞彙":"Shared Title / Abstract Terms","共同作者":"Shared Authors","同一資料夾":"Same Folder","同一出處":"Same Source","同一類型":"Same Type","同一年份":"Same Year",
 "有關聯的文獻":"Related Sources","獨有標籤":"Unique Tags","兩篇對比":"Comparing Two Sources","返回總覽":"Back to Overview","關聯最強的配對":"Strongest Pairs",
 "未有關聯":"No Links","年份跨度":"Year Span","年份":"Year","類型分佈":"Type Mix","閱讀狀態":"Reading Status","資料夾":"Folder","已選文獻":"Selected Sources","組關聯":"Links","篇有連線":"Linked",
@@ -2171,8 +2171,9 @@ function renderChat(){
   var scopes=[["filtered","目前列表"],["all","全部文獻"],["pick","自選文獻"],["single","單篇"]];
   var singleIt = ui.chatScope==="single" ? (items[0]||null) : null;
   var html='<div class="chat-top"><div class="chat-top-row"><h1>AI 對話</h1><span class="sub">根據你揀選的文獻提問，例如比較共通點、總結重點、整理研究缺口。</span>'
-    + '<span class="chat-ai-state">'+(ai.key? '<span class="dot-on"></span>已連結 '+esc(aiProviderName())+' · '+esc(ai.model||AI_DEFAULT_MODEL[ai.provider]||"") : '<span class="dot-off"></span>尚未設定 AI 金鑰')+'<button class="btn small" id="btnChatAiSettings">AI 設定</button></span></div>'
-    + '<div class="scope-row"><span class="scope-label">提問範圍</span><span class="scope-seg" role="group" aria-label="提問範圍">'
+    + '<span class="chat-ai-state">'+(ai.key? '<span class="dot-on"></span>已連結 '+esc(aiProviderName())+' · '+esc(ai.model||AI_DEFAULT_MODEL[ai.provider]||"") : '<span class="dot-off"></span>尚未設定 AI 金鑰')+'<button class="btn small" id="btnChatAiSettings">AI 設定</button></span><button class="btn small" id="btnChatPanelToggle" aria-expanded="'+(ui.chatPanelHidden?"false":"true")+'">'+(ui.chatPanelHidden?"顯示設定 ⌄":"收起設定 ⌃")+'</button></div>';
+  if(!ui.chatPanelHidden){
+  html+='<div class="scope-row"><span class="scope-label">提問範圍</span><span class="scope-seg" role="group" aria-label="提問範圍">'
     + scopes.map(function(s){ return '<button data-scope="'+s[0]+'"'+(ui.chatScope===s[0]?' class="on"':"")+'>'+s[1]+'</button>'; }).join("")
     + '</span>'
     + (ui.chatScope==="single"
@@ -2204,7 +2205,9 @@ function renderChat(){
   }
   html+='<div class="chat-quick">'
     + ["總結呢批文獻嘅重點","呢批文獻有咩共通點同分歧？","按主題幫我分類整理呢批文獻","呢批文獻有咩研究缺口或未答嘅問題？","幫我寫一段文獻回顧大綱"].map(function(q){ return '<button data-quick="'+esc(q)+'">'+esc(q)+'</button>'; }).join("")
-    + '</div></div>'
+    + '</div>';
+  }
+  html+='</div>'
     + '<div class="chat-msgs" id="chatMsgs"><div class="chat-msgs-inner" id="chatMsgsInner"></div></div>'
     + '<div class="chat-inputbar"><div class="chat-input-inner"><div class="chat-input-row">'
     + '<textarea id="chatInput" rows="2" placeholder="輸入問題，例如：呢幾篇有咩共通點同分歧？（Enter 傳送，Shift+Enter 換行）" aria-label="輸入問題"></textarea>'
@@ -2274,6 +2277,7 @@ function sendChat(question){
 }
 function bindChat(root){
   var st=document.getElementById("btnChatAiSettings"); if(st) st.addEventListener("click", openAiSettings);
+  var tg=document.getElementById("btnChatPanelToggle"); if(tg) tg.addEventListener("click", function(){ ui.chatPanelHidden=!ui.chatPanelHidden; render(); });
   root.querySelectorAll("[data-scope]").forEach(function(b){ b.addEventListener("click", function(){
     ui.chatScope=b.getAttribute("data-scope");
     if(ui.chatScope==="single" && !ui.chatSingleId && ui.paperId) ui.chatSingleId=ui.paperId;
