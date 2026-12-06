@@ -278,6 +278,83 @@ a{color:inherit}
 .sel-bar .sel-ul-dot{width:20px;height:20px;min-height:20px;border-radius:50%;padding:0;margin:5px 3px;border:2px solid rgba(255,255,255,.55)}
 .sel-bar .sel-ul-label{font-size:12.5px;padding:7px 0 7px 10px;align-self:center}
 
+/* ---------- 論文列表（三欄式 + 最右詳情欄） ---------- */
+.wrap.papers-mode{max-width:none;width:100%;height:100%;padding:0;display:flex;flex-direction:column}
+.main-scroll.papers-scroll{overflow:hidden}
+.papers-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px 12px;border-bottom:1px solid var(--border)}
+.papers-top h1{font-size:21px;margin:0}
+.papers-top .sub{color:var(--text2);font-size:13px}
+.papers-top .filters{margin:0 0 0 auto}
+.papers-layout{flex:1;min-height:0;display:grid;grid-template-columns:302px minmax(0,1fr) 348px}
+.papers-list-col{border-right:1px solid var(--border);background:var(--sidebar);display:flex;flex-direction:column;min-height:0;min-width:0}
+.papers-col-head{padding:12px 14px 10px;border-bottom:1px solid var(--border)}
+.papers-col-head h2{font-size:13px;margin:0;letter-spacing:.06em}
+.papers-col-head p{margin:3px 0 0;font-size:12px;color:var(--text3);line-height:1.5}
+.papers-list{flex:1;overflow-y:auto;padding:8px}
+.paper-row{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-left:3px solid transparent;padding:11px 11px 10px;margin-bottom:6px;min-height:0}
+.paper-row:hover{background:var(--sidebar-hover)}
+.paper-row.active{background:var(--bg);border-color:var(--border2);border-left:3px solid var(--text)}
+.paper-row-title{font-family:"Noto Serif TC",Georgia,serif;font-size:14.5px;font-weight:700;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.paper-row-authors{font-size:12.5px;color:var(--text2);margin-top:3px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.paper-row-meta{font-size:12px;color:var(--text3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.paper-row-foot{display:flex;align-items:center;gap:8px;margin-top:8px}
+.paper-row-foot .progress-track{flex:1}
+.status-pill{font-size:11px;font-weight:700;padding:2px 7px;white-space:nowrap}
+.status-pill.unread{background:var(--chip);color:var(--text2)}
+.status-pill.reading{background:var(--warn-bg);color:var(--warn)}
+.status-pill.done{background:var(--ok-bg);color:var(--ok)}
+.paper-row-counts{font-size:11.5px;color:var(--text3);margin-top:6px}
+.papers-main{overflow-y:auto;min-height:0;min-width:0;padding:20px 24px 36px;background:var(--bg)}
+.papers-main .pm-label{font-size:12px;font-weight:700;letter-spacing:.07em;color:var(--text3)}
+.papers-main h2.pm-title{font-family:"Noto Serif TC",Georgia,serif;font-size:23px;line-height:1.4;margin:8px 0 4px}
+.pm-authors{color:var(--text2);font-size:14px}
+.pm-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pm-section{margin-top:22px}
+.pm-section h3{font-size:14px;margin:0 0 7px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.pm-section p{font-size:14px;line-height:1.85;color:var(--text);white-space:pre-wrap;word-break:break-word;margin:0}
+.pm-section p.dim{color:var(--text3)}
+.pm-meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 18px;font-size:13.5px}
+.pm-meta-grid .k{font-size:11.5px;color:var(--text3);font-weight:700;letter-spacing:.05em}
+.pm-meta-grid .v{margin-top:2px;word-break:break-word}
+.status-seg{display:inline-flex;border:1px solid var(--border2)}
+.status-seg button{padding:6px 13px;font-size:12.5px;min-height:32px;color:var(--text2)}
+.status-seg button.on{background:var(--accent);color:var(--accent-text);font-weight:700}
+.papers-side{border-left:1px solid var(--border);background:var(--sidebar);overflow-y:auto;min-height:0;min-width:0}
+.detail-panel{padding:16px 16px 18px;border-bottom:1px solid var(--border);background:var(--bg)}
+.detail-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.detail-panel-head h2{font-size:13px;margin:0;letter-spacing:.06em}
+.detail-star{width:36px;height:36px;font-size:18px;color:var(--text3);border:1px solid var(--border2);background:var(--bg)}
+.detail-star.on{color:var(--text);background:var(--warn-bg)}
+.detail-actions{display:flex;flex-direction:column;gap:8px}
+.detail-actions .btn{justify-content:center;width:100%}
+.detail-actions-row{display:flex;gap:8px}
+.detail-actions-row .btn{flex:1}
+.detail-title{font-family:"Noto Serif TC",Georgia,serif;font-size:18px;font-weight:700;line-height:1.5;margin:16px 0 2px}
+.detail-authors{font-size:13.5px;color:var(--text2);line-height:1.6}
+.detail-dl{display:grid;grid-template-columns:52px minmax(0,1fr);gap:7px 12px;margin-top:16px;font-size:13.5px}
+.detail-dl dt{color:var(--text3);font-size:12.5px;padding-top:1px}
+.detail-dl dd{margin:0;word-break:break-word;line-height:1.6}
+.detail-dl dd a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.detail-trans{background:var(--sidebar);border:1px solid var(--border);padding:10px 12px;font-size:13px;line-height:1.65}
+.detail-counts{font-size:13px;font-weight:600;margin-top:14px}
+.detail-abstract{font-size:13.5px;line-height:1.8;color:var(--text);margin-top:6px;white-space:pre-wrap;word-break:break-word}
+.side-notes{padding:14px 16px 18px}
+.side-notes h2{font-size:13px;margin:0 0 4px;letter-spacing:.06em}
+.side-note{border:1px solid var(--border);background:var(--bg);padding:10px 12px;margin-top:10px;font-size:13px}
+.side-note blockquote{margin:0 0 6px;padding-left:9px;border-left:3px solid var(--border2);color:var(--text2);font-size:12.5px;line-height:1.6}
+.side-note .ndate{font-size:11.5px;color:var(--text3);margin-top:6px}
+.side-note textarea{width:100%;border:1px solid var(--border2);padding:9px 11px;font-size:13.5px;line-height:1.6;resize:vertical;min-height:64px;background:var(--bg)}
+@media (max-width:1180px){ .papers-layout{grid-template-columns:262px minmax(0,1fr) 308px} }
+@media (max-width:960px){
+  .main-scroll.papers-scroll{overflow-y:auto}
+  .wrap.papers-mode{height:auto}
+  .papers-layout{display:flex;flex-direction:column}
+  .papers-list-col{border-right:none;border-bottom:1px solid var(--border)}
+  .papers-list{max-height:46vh}
+  .papers-main{overflow:visible}
+  .papers-side{border-left:none;border-top:1px solid var(--border);overflow:visible}
+}
+
 /* ---------- Modal ---------- */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;z-index:60;padding:28px 14px}
 .overlay.open{display:flex}
@@ -378,6 +455,7 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
       <button class="nav-item" data-view="starred"><span class="ic">★</span>星標<span class="cnt" id="cntStar"></span></button>
       <button class="nav-item" data-view="recent"><span class="ic">◷</span>最近閱讀</button>
       <button class="nav-item" data-view="reading"><span class="ic">▤</span>閱讀中<span class="cnt" id="cntReading"></span></button>
+      <button class="nav-item" data-view="papers"><span class="ic">☰</span>論文列表<span class="cnt" id="cntPapers"></span></button>
       <div class="sb-label">常用資料庫<span class="sb-hint">一按開啟 ↗</span></div>
       <div id="quickLinks"></div>
       <button class="nav-item" data-view="links"><span class="ic">↗</span>管理連結</button>
@@ -603,6 +681,7 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
           <li>以左欄「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。</li>
           <li>頂部搜尋欄可搜尋題名、作者、標籤與筆記內容。</li>
           <li>文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟。</li>
+          <li>左欄「論文列表」是三欄式分頁：左邊論文列表（標題、作者、年份、閱讀狀態、進度），中間文獻詳情與閱讀，最右邊是常駐「論文詳情」欄（開始閱讀、打開原 PDF、複製引用、星標、作者／年份／出處／連結／加入日期／翻譯／筆記與劃線數量／摘要）及閱讀／筆記區。</li>
         </ul>
       </details>
       <details>
@@ -744,7 +823,7 @@ var DEFAULT_LINKS = [
   {id:"dl5", name:"NotebookLM", url:"https://notebooklm.google.com/", note:""}
 ];
 var state = load();
-var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, sort:"recent", selectMode:false, selected:{}, readerId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null };
+var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, sort:"recent", selectMode:false, selected:{}, readerId:null, paperId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null };
 var NONE_COL="__pe_none__"; /* ui.collection 嘅特殊值：只顯示未放入任何資料夾嘅文獻 */
 
 function load(){
@@ -768,6 +847,7 @@ function renderSidebar(){
   document.getElementById("cntPin").textContent = state.items.filter(function(i){return i.pinned;}).length || "";
   document.getElementById("cntStar").textContent = state.items.filter(function(i){return i.starred;}).length || "";
   document.getElementById("cntReading").textContent = state.items.filter(function(i){return i.progress>0 && i.progress<100;}).length || "";
+  var cp=document.getElementById("cntPapers"); if(cp) cp.textContent = state.items.length || "";
   var navs = document.querySelectorAll("#sbNav .nav-item[data-view]");
   navs.forEach(function(n){
     var v = n.getAttribute("data-view");
@@ -835,7 +915,7 @@ function viewTitle(){
   if(ui.view==="links") return "常用資料庫連結";
   if(ui.collection===NONE_COL) return "全部";
   if(ui.collection) return "📁 "+ui.collection;
-  return {all:"全部文獻",pinned:"置頂",starred:"星標",recent:"最近閱讀",reading:"閱讀中"}[ui.view] || "全部文獻";
+  return {all:"全部文獻",pinned:"置頂",starred:"星標",recent:"最近閱讀",reading:"閱讀中",papers:"論文列表"}[ui.view] || "全部文獻";
 }
 
 /* ================= Library view ================= */
@@ -847,8 +927,8 @@ function retrBadge(it){
 }
 function renderLibrary(){
   var root = document.getElementById("viewRoot");
-  root.classList.remove("reader-mode");
-  document.getElementById("mainScroll").classList.remove("reader-scroll");
+  root.classList.remove("reader-mode"); root.classList.remove("papers-mode");
+  document.getElementById("mainScroll").classList.remove("reader-scroll"); document.getElementById("mainScroll").classList.remove("papers-scroll");
   var list = filteredItems();
   var types = ["全部類型","期刊論文","書籍","書籍章節","檔案","報紙","報告","學位論文","網頁","其他"];
   var tags = allTags();
@@ -949,11 +1029,230 @@ function bindLibrary(root){
   var sfn=document.getElementById("btnSelFn"); if(sfn) sfn.addEventListener("click", openFootnotes);
 }
 
+/* ================= 論文列表（三欄式） ================= */
+function fmtAddedDate(ts){
+  if(!ts) return "未記錄";
+  try{
+    var d=new Date(ts);
+    var diff=Date.now()-ts;
+    if(diff>=0 && diff<60000) return "剛剛加入";
+    if(diff>=0 && diff<3600000) return Math.max(1,Math.floor(diff/60000))+" 分鐘前";
+    if(diff>=0 && diff<86400000) return Math.floor(diff/3600000)+" 小時前";
+    return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日";
+  }catch(e){ return "未記錄"; }
+}
+function fmtLastRead(ts){
+  if(!ts) return "未曾打開";
+  var diff=Date.now()-ts;
+  if(diff>=0 && diff<60000) return "剛剛";
+  if(diff>=0 && diff<3600000) return Math.max(1,Math.floor(diff/60000))+" 分鐘前";
+  if(diff>=0 && diff<86400000) return Math.floor(diff/3600000)+" 小時前";
+  try{ var d=new Date(ts); return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日"; }catch(e){ return ""; }
+}
+function statusPill(it){
+  var s=statusOf(it);
+  var cls = s==="已讀完" ? "done" : (s==="閱讀中" ? "reading" : "unread");
+  var label = s==="已讀完" ? "已讀" : (s==="閱讀中" ? "在讀" : "未讀");
+  return '<span class="status-pill '+cls+'">'+label+'</span>';
+}
+function translationInfo(it){
+  var tnotes=(it.notes||[]).filter(function(n){ return /AI 譯文|AI 翻譯|【譯/.test(n.text||""); });
+  if(tnotes.length) return { label:"已有譯文", detail:"譯文筆記 "+tnotes.length+" 則 · 目標語言 "+(typeof ai!=="undefined" && ai.lang? ai.lang : "繁體中文") };
+  if(it.fullText) return { label:"未翻譯", detail:"已有全文，可在閱讀器按「翻譯全文」生成譯文" };
+  if(it.abstract) return { label:"未翻譯", detail:"只有摘要，可在閱讀器翻譯摘要" };
+  return { label:"未翻譯", detail:"尚未加入全文，未能翻譯" };
+}
+function renderPapers(){
+  var root=document.getElementById("viewRoot");
+  root.classList.remove("reader-mode"); root.classList.add("papers-mode");
+  var ms=document.getElementById("mainScroll"); ms.classList.remove("reader-scroll"); ms.classList.add("papers-scroll");
+  var list=filteredItems();
+  var types=["全部類型","期刊論文","書籍","書籍章節","檔案","報紙","報告","學位論文","網頁","其他"];
+  if(!ui.paperId || !itemById(ui.paperId)) ui.paperId = list.length? list[0].id : null;
+  if(ui.paperId && list.length && !list.some(function(x){return x.id===ui.paperId;})){
+    /* 篩選後選中項不在清單內，改選清單第一篇，詳情欄即時跟住變 */
+    ui.paperId=list[0].id;
+  }
+  var sel=itemById(ui.paperId);
+  var html='<div class="papers-top"><h1>論文列表</h1><span class="sub">'+list.length+' 篇論文 · 左列表 · 中詳情 · 右詳情／筆記</span>'
+    + '<div class="filters">'
+    + '<span class="select-wrap"><select id="fTypeFilter" aria-label="類型篩選">'+types.map(function(t){return '<option'+(ui.type===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></span>'
+    + '<span class="select-wrap"><select id="fStatusFilter" aria-label="閱讀狀態篩選">'+["全部狀態","未讀","閱讀中","已讀完"].map(function(t){return '<option'+(ui.status===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></span>'
+    + '<span class="select-wrap"><select id="fSort" aria-label="排序"><option value="recent"'+(ui.sort==="recent"?" selected":"")+'>最近更新</option><option value="title"'+(ui.sort==="title"?" selected":"")+'>題名</option><option value="year"'+(ui.sort==="year"?" selected":"")+'>年份（新至舊）</option><option value="progress"'+(ui.sort==="progress"?" selected":"")+'>閱讀進度</option></select></span>'
+    + '</div></div>';
+
+  if(!state.items.length){
+    html+='<div style="padding:28px"><div class="empty"><h2>文獻庫是空的</h2><p>按「新增文獻」加入第一篇論文，加入後會即時出現在左邊列表，點選即可在右邊看到論文詳情。</p><button class="btn primary" id="btnPapersAdd">＋ 新增文獻</button></div></div>';
+    root.innerHTML=html;
+    var ba=document.getElementById("btnPapersAdd"); if(ba) ba.addEventListener("click", function(){ openEdit(null); });
+    bindPapersFilters(root);
+    return;
+  }
+
+  html+='<div class="papers-layout">';
+  /* ---- 左欄：論文列表 ---- */
+  html+='<aside class="papers-list-col" aria-label="論文列表"><div class="papers-col-head"><h2>論文列表</h2><p>每項顯示標題、作者、年份、閱讀狀態同進度。點選一篇，右邊詳情欄即時更新。</p></div><div class="papers-list">';
+  if(!list.length){
+    html+='<div style="padding:18px 14px;color:var(--text2);font-size:13.5px;line-height:1.7">沒有符合篩選的論文。<br><button class="btn small" id="btnPapersClear" style="margin-top:10px">清除篩選</button></div>';
+  } else {
+    html+=list.map(function(it){
+      var authors=(it.authors||"未填作者").split(";").map(function(s){return s.trim();}).filter(Boolean).join(", ");
+      var notesN=(it.notes||[]).length, annoN=(it.annotations||[]).length;
+      return '<button class="paper-row'+(sel && it.id===sel.id?" active":"")+'" data-paper="'+it.id+'" aria-current="'+(sel && it.id===sel.id?"true":"false")+'">'
+        + '<span class="paper-row-title">'+esc(it.title||"（無題名）")+'</span>'
+        + '<span class="paper-row-authors">'+esc(authors)+'</span>'
+        + '<span class="paper-row-meta">'+esc(it.year||"年份未填")+(it.container?' · '+esc(it.container):"")+'</span>'
+        + '<span class="paper-row-foot">'+statusPill(it)+'<span class="progress-track"><span class="progress-fill" style="display:block;width:'+(it.progress||0)+'%"></span></span><span class="progress-txt">'+(it.progress||0)+'%</span></span>'
+        + '<span class="paper-row-counts">'+(it.starred?"★ 星標 · ":"")+'筆記 '+notesN+' · 劃線 '+annoN+(hasPdfSource(it)?' · 有 PDF':"")+'</span>'
+        + '</button>';
+    }).join("");
+  }
+  html+='</div></aside>';
+
+  /* ---- 中欄：文獻詳情 + 閱讀 ---- */
+  html+='<section class="papers-main" aria-label="文獻詳情">';
+  if(!sel){
+    html+='<div class="empty"><h2>未有可顯示的論文</h2><p>請清除篩選，或新增文獻。</p></div>';
+  } else {
+    var st=statusOf(sel);
+    html+='<div class="pm-label">文獻詳情 · 閱讀</div>'
+      + '<h2 class="pm-title">'+esc(sel.title||"（無題名）")+'</h2>'
+      + '<div class="pm-authors">'+esc(sel.authors||"")+(sel.year?' · '+esc(sel.year):"")+'</div>'
+      + '<div class="pm-chips"><span class="type-tag">'+esc(sel.type||"其他")+'</span>'
+      + (sel.collection?'<span class="mini-tag">📁 '+esc(sel.collection)+'</span>':'<span class="mini-tag">全部</span>')
+      + (sel.tags||[]).map(function(t){return '<span class="mini-tag"># '+esc(t)+'</span>';}).join("")
+      + '<span style="margin-left:auto;display:inline-flex;gap:2px"><button class="icon-btn'+(sel.pinned?" on":"")+'" data-pm-pin title="置頂">'+(sel.pinned?"📌":"📍")+'</button><button class="icon-btn'+(sel.starred?" on":"")+'" data-pm-star title="星標">'+(sel.starred?"★":"☆")+'</button></span></div>'
+      + '<div class="progress-edit" style="margin-top:16px"><span>閱讀進度</span><input type="range" id="pmProgRange" min="0" max="100" step="1" value="'+(sel.progress||0)+'"><strong id="pmProgVal">'+(sel.progress||0)+'%</strong><span>· '+esc(st)+'</span></div>'
+      + '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><span style="font-size:12.5px;color:var(--text2)">閱讀狀態</span><span class="status-seg"><button data-set-status="未讀" class="'+(st==="未讀"?"on":"")+'">未讀</button><button data-set-status="閱讀中" class="'+(st==="閱讀中"?"on":"")+'">在讀</button><button data-set-status="已讀完" class="'+(st==="已讀完"?"on":"")+'">已讀</button></span>'
+      + '<button class="btn small primary" data-pm-read>開始閱讀</button><button class="btn small" data-pm-edit>編輯</button><button class="btn small" data-pm-check>查撤稿</button>'+retrBadge(sel)+'</div>'
+      + '<div class="pm-section"><h3>摘要</h3>'+(sel.abstract?'<p>'+esc(sel.abstract)+'</p>':'<p class="dim">尚未填寫摘要。可按「編輯」補上，或在編輯表單按「生成摘要」。</p>')+'</div>'
+      + '<div class="pm-section"><h3>全文預覽</h3>'+((sel.fullText||"").trim()?'<p>'+esc(String(sel.fullText).slice(0,1400))+ (String(sel.fullText).length>1400?' …':'')+'</p><div style="margin-top:10px"><button class="btn small" data-pm-read>在閱讀器打開全文 →</button></div>':'<p class="dim">尚未加入全文。按右欄「打開原 PDF」或在閱讀器上載 PDF 後，即可在此預覽、搜尋同標記。</p>')+'</div>'
+      + '<div class="pm-section"><h3>書目資料</h3><div class="pm-meta-grid">'
+      + '<div><div class="k">出處</div><div class="v">'+esc(sel.container||"—")+'</div></div>'
+      + '<div><div class="k">出版社／館藏</div><div class="v">'+esc(sel.publisher||"—")+'</div></div>'
+      + '<div><div class="k">DOI</div><div class="v">'+esc(sel.doi||"—")+'</div></div>'
+      + '<div><div class="k">連結</div><div class="v">'+(sel.url?'<a href="'+esc(sel.url)+'" target="_blank" rel="noopener">'+esc(sel.url)+'</a>':"—")+'</div></div>'
+      + '<div><div class="k">加入日期</div><div class="v">'+fmtAddedDate(sel.createdAt)+'</div></div>'
+      + '<div><div class="k">上次打開</div><div class="v">'+fmtLastRead(sel.lastReadAt)+'</div></div>'
+      + '</div></div>';
+  }
+  html+='</section>';
+
+  /* ---- 右欄：論文詳情（常駐）+ 閱讀／筆記 ---- */
+  html+='<aside class="papers-side" aria-label="論文詳情與筆記">';
+  if(sel){
+    var ti=translationInfo(sel);
+    var nN=(sel.notes||[]).length, aN=(sel.annotations||[]).length;
+    var linkUrl=sel.doi? ("https://doi.org/"+sel.doi) : (sel.url||"");
+    html+='<section class="detail-panel" aria-label="論文詳情">'
+      + '<div class="detail-panel-head"><h2>論文詳情</h2><span style="font-size:11.5px;color:var(--text3)">常駐詳情欄</span></div>'
+      + '<div class="detail-actions">'
+      + '<button class="btn primary" id="btnDetailRead">▷ 開始閱讀</button>'
+      + '<button class="btn" id="btnDetailPdf">'+(hasPdfSource(sel)?"打開原 PDF":"打開原 PDF（未上載）")+'</button>'
+      + '<div class="detail-actions-row"><button class="btn" id="btnDetailCopyCite">複製引用</button><button class="detail-star'+(sel.starred?" on":"")+'" id="btnDetailStar" title="星標" aria-label="星標">'+(sel.starred?"★":"☆")+'</button><button class="btn" id="btnDetailCiteBox" title="查看全部引用格式">引用格式</button></div>'
+      + '</div>'
+      + '<h3 class="detail-title">'+esc(sel.title||"（無題名）")+'</h3>'
+      + '<div class="detail-authors">'+esc(sel.authors||"")+'</div>'
+      + '<dl class="detail-dl">'
+      + '<dt>作者</dt><dd>'+esc(sel.authors||"—")+'</dd>'
+      + '<dt>年份</dt><dd>'+esc(sel.year||"—")+'</dd>'
+      + '<dt>出處</dt><dd>'+esc(sel.container||"—")+'</dd>'
+      + '<dt>連結</dt><dd>'+(linkUrl?'<a href="'+esc(linkUrl)+'" target="_blank" rel="noopener">'+esc(linkUrl)+'</a>':"—")+'</dd>'
+      + '<dt>添加</dt><dd>'+fmtAddedDate(sel.createdAt)+' · 上次打開 '+fmtLastRead(sel.lastReadAt)+'</dd>'
+      + '<dt>翻譯</dt><dd><div class="detail-trans"><strong>'+esc(ti.label)+'</strong> · '+esc(ti.detail)+'<div style="margin-top:7px"><button class="btn small" id="btnDetailTrans">在閱讀器翻譯</button></div></div></dd>'
+      + '</dl>'
+      + '<div class="detail-counts">'+nN+' 則筆記 · '+aN+' 處劃線</div>'
+      + '<div style="font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--text3);margin-top:16px">摘要</div>'
+      + (sel.abstract?'<div class="detail-abstract">'+esc(sel.abstract)+'</div>':'<div class="detail-abstract" style="color:var(--text3)">尚未填寫摘要。</div>')
+      + '</section>'
+      /* 閱讀／筆記 */
+      + '<section class="side-notes" aria-label="閱讀與筆記"><h2>閱讀／筆記</h2>'
+      + '<p style="margin:4px 0 0;font-size:12.5px;color:var(--text2)">進度 '+(sel.progress||0)+'% · '+esc(statusOf(sel))+' · 筆記 '+nN+' 則 · 劃線 '+aN+' 處</p>'
+      + '<div class="progress-row"><div class="progress-track"><div class="progress-fill" style="width:'+(sel.progress||0)+'%"></div></div><span class="progress-txt">'+(sel.progress||0)+'%</span></div>';
+    var notesSorted=(sel.notes||[]).slice().sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
+    if(notesSorted.length){
+      html+=notesSorted.map(function(n){
+        return '<div class="side-note">'+(n.quote?'<blockquote>'+esc(String(n.quote).slice(0,300))+'</blockquote>':"")+'<div style="white-space:pre-wrap;line-height:1.65">'+esc(n.text||"")+'</div><div class="ndate">'+fmtAddedDate(n.createdAt)+'<button class="mini-btn" data-del-note="'+n.id+'" style="float:right">刪除</button></div></div>';
+      }).join("");
+    } else {
+      html+='<p style="font-size:13px;color:var(--text3);line-height:1.7;margin-top:10px">尚無筆記。在下方寫低第一則筆記，或在閱讀器選取文字新增標記筆記。</p>';
+    }
+    var annos=(sel.annotations||[]);
+    if(annos.length){
+      html+='<div style="margin-top:14px"><div style="font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--text3)">劃線／標註（'+annos.length+'）</div>'
+        + annos.slice(0,6).map(function(a){ return '<div class="side-note"><span class="anno-swatch" style="background:'+esc(a.color||"#e03131")+'"></span><strong style="font-size:12.5px">'+(a.type==="pen"?"筆跡":"底線")+(a.page?' · 第 '+a.page+' 頁':"")+'</strong>'+(a.quote?'<blockquote style="margin-top:6px">'+esc(String(a.quote).slice(0,220))+'</blockquote>':"")+'</div>'; }).join("")+'</div>';
+    }
+    html+='<div class="side-note" style="margin-top:14px"><div style="font-size:12.5px;font-weight:700;margin-bottom:7px">新增筆記</div><textarea id="paperNoteText" rows="3" placeholder="寫下想法、頁碼或與其他文獻的關係"></textarea><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn small primary" id="btnPaperNoteSave">儲存筆記</button></div></div>'
+      + '</section>';
+  } else {
+    html+='<section class="detail-panel"><div class="detail-panel-head"><h2>論文詳情</h2></div><p style="font-size:13.5px;color:var(--text2);line-height:1.7;margin:0">在左邊列表點選一篇論文，這裡會顯示其標題、作者、年份、出處、連結、加入日期、翻譯、筆記與劃線數量同摘要。</p></section>';
+  }
+  html+='</aside></div>';
+  root.innerHTML=html;
+  bindPapersFilters(root);
+  bindPapersView(root, sel);
+}
+function bindPapersFilters(root){
+  var tf=document.getElementById("fTypeFilter"), sf=document.getElementById("fStatusFilter"), so=document.getElementById("fSort");
+  if(tf) tf.addEventListener("change", function(){ ui.type=tf.value; render(); });
+  if(sf) sf.addEventListener("change", function(){ ui.status=sf.value; render(); });
+  if(so) so.addEventListener("change", function(){ ui.sort=so.value; render(); });
+  var cf=document.getElementById("btnPapersClear");
+  if(cf) cf.addEventListener("click", function(){ ui.query=""; var gs=document.getElementById("globalSearch"); if(gs) gs.value=""; ui.type="全部類型"; ui.status="全部狀態"; ui.tag=null; ui.collection=null; render(); });
+}
+function bindPapersView(root, sel){
+  root.querySelectorAll("[data-paper]").forEach(function(b){
+    b.addEventListener("click", function(){ ui.paperId=b.getAttribute("data-paper"); renderPapers(); renderSidebar(); });
+  });
+  if(!sel) return;
+  function q(s){ return root.querySelector(s); }
+  function qa(s){ return root.querySelectorAll(s); }
+  var range=q("#pmProgRange");
+  if(range){
+    range.addEventListener("input", function(){ var v=q("#pmProgVal"); if(v) v.textContent=range.value+"%"; });
+    range.addEventListener("change", function(){ sel.progress=parseInt(range.value)||0; sel.updatedAt=Date.now(); save(); render(); });
+  }
+  qa("[data-set-status]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var s=b.getAttribute("data-set-status");
+      if(s==="未讀") sel.progress=0;
+      else if(s==="已讀完") sel.progress=100;
+      else if(!(sel.progress>0 && sel.progress<100)) sel.progress=50;
+      sel.updatedAt=Date.now(); save(); render();
+    });
+  });
+  qa("[data-pm-read]").forEach(function(b){ b.addEventListener("click", function(){ openReader(sel.id); }); });
+  var pe=q("[data-pm-edit]"); if(pe) pe.addEventListener("click", function(){ openEdit(sel.id); });
+  var pc=q("[data-pm-check]"); if(pc) pc.addEventListener("click", function(){ checkRetraction(sel.id, true); });
+  var pp=q("[data-pm-pin]"); if(pp) pp.addEventListener("click", function(){ sel.pinned=!sel.pinned; sel.updatedAt=Date.now(); save(); render(); });
+  var ps=q("[data-pm-star]"); if(ps) ps.addEventListener("click", function(){ sel.starred=!sel.starred; sel.updatedAt=Date.now(); save(); render(); });
+  var br=q("#btnDetailRead"); if(br) br.addEventListener("click", function(){ openReader(sel.id); });
+  var bp=q("#btnDetailPdf"); if(bp) bp.addEventListener("click", function(){
+    if(hasPdfSource(sel)){ openReader(sel.id); return; }
+    if(sel.url){ window.open(sel.url, "_blank", "noopener"); return; }
+    toast("此論文尚未上載原 PDF，亦未填連結。按「開始閱讀」後可用「上載 PDF」加入原稿。");
+  });
+  var bc=q("#btnDetailCopyCite"); if(bc) bc.addEventListener("click", function(){ copyText(chicago(sel), "引用已複製（Chicago 書目格式），可直接貼入文件。"); });
+  var bx=q("#btnDetailCiteBox"); if(bx) bx.addEventListener("click", function(){ openCite(sel.id); });
+  var bs=q("#btnDetailStar"); if(bs) bs.addEventListener("click", function(){ sel.starred=!sel.starred; sel.updatedAt=Date.now(); save(); render(); });
+  var bt=q("#btnDetailTrans"); if(bt) bt.addEventListener("click", function(){ openReader(sel.id); toast("已打開閱讀器，請按上方「翻譯全文」或選取文字翻譯；譯文會自動存入筆記欄。"); });
+  var ns=q("#btnPaperNoteSave"); if(ns) ns.addEventListener("click", function(){
+    var ta=q("#paperNoteText"); var txt=(ta.value||"").trim(); if(!txt){ toast("請先寫低筆記內容。"); return; }
+    sel.notes=sel.notes||[]; sel.notes.unshift({ id:uid(), quote:"", text:txt, createdAt:Date.now() }); sel.updatedAt=Date.now(); save(); render(); toast("筆記已儲存。");
+  });
+  qa("[data-del-note]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var nid=b.getAttribute("data-del-note");
+      sel.notes=(sel.notes||[]).filter(function(n){ return n.id!==nid; }); sel.updatedAt=Date.now(); save(); render(); toast("已刪除筆記。");
+    });
+  });
+}
+
 /* ================= Links view ================= */
 function renderLinks(){
   var root=document.getElementById("viewRoot");
-  root.classList.remove("reader-mode");
-  document.getElementById("mainScroll").classList.remove("reader-scroll");
+  root.classList.remove("reader-mode"); root.classList.remove("papers-mode");
+  document.getElementById("mainScroll").classList.remove("reader-scroll"); document.getElementById("mainScroll").classList.remove("papers-scroll");
   var html='<div class="page-head"><h1>常用資料庫連結</h1><span class="sub">'+state.links.length+' 個連結</span></div>'
     + '<p style="color:var(--text2);font-size:14px;margin:6px 0 4px">自訂常用檢索平台，按「開啟」直接跳轉搜尋。</p>'
     + '<div style="margin-top:12px"><button class="btn primary" id="btnNewLink">＋ 新增連結</button></div>';
@@ -1234,8 +1533,8 @@ function jumpToNote(it, note){
 function renderReader(){
   var it=itemById(ui.readerId); if(!it){ ui.view="all"; renderLibrary(); return; }
   var root=document.getElementById("viewRoot");
-  root.classList.add("reader-mode");
-  document.getElementById("mainScroll").classList.add("reader-scroll");
+  root.classList.add("reader-mode"); root.classList.remove("papers-mode");
+  document.getElementById("mainScroll").classList.add("reader-scroll"); document.getElementById("mainScroll").classList.remove("papers-scroll");
   var bodyText = it.fullText || it.abstract || "";
   var pdfMode = hasPdfSource(it) && ui.pdfFailedFor!==it.id;
   var html='<div class="reader-shell'+(ui.readerTopHidden?' top-collapsed':'')+'"><button class="btn small btn-topshow" id="btnTopShow" title="顯示頂部工具列">⌄ 工具列</button><div id="readerTop"><div class="reader-toprow"><button class="btn small" id="btnBack">← 返回列表</button><button class="btn small" id="btnTopHide" title="收起頂部工具列，騰出更多閱讀空間">收起工具列 ⌃</button></div>'
@@ -3236,7 +3535,7 @@ function render(){
   renderSidebar();
   if(ui.readerId && itemById(ui.readerId)){ renderReader(); return; }
   ui.readerId=null;
-  if(ui.view==="links") renderLinks(); else renderLibrary();
+  if(ui.view==="links") renderLinks(); else if(ui.view==="papers") renderPapers(); else renderLibrary();
 }
 function closeSidebarMobile(){ document.getElementById("sidebar").classList.remove("open"); document.getElementById("scrim").classList.remove("show"); }
 
