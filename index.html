@@ -378,6 +378,10 @@ a{color:inherit}
 .lib-main{min-width:0}
 .lib-side{position:sticky;top:16px;border:1px solid var(--border);background:var(--bg);max-height:calc(100dvh - 108px);overflow-y:auto}
 .lib-side .detail-panel{border-bottom:1px solid var(--border)}
+.lib-layout.details-hidden{grid-template-columns:1fr}
+.detail-head-btns{display:inline-flex;gap:6px;align-items:center}
+.detail-hide{width:36px;height:36px;font-size:15px;line-height:1;color:var(--text2);border:1px solid var(--border2);background:var(--bg)}
+.detail-hide:hover{color:var(--text)}
 @media (max-width:1020px){
   .lib-layout{grid-template-columns:1fr}
   .lib-side{position:static;max-height:none}
@@ -736,7 +740,7 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
           <li>以左欄「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。</li>
           <li>頂部搜尋欄可搜尋題名、作者、標籤與筆記內容。</li>
           <li>文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟。</li>
-          <li>「全部文獻」頁右邊設有常駐「論文詳情」欄：按任何一篇文獻的卡片或「詳情」掣，詳情欄即顯示該篇的詳情與操作（開始閱讀、打開／自動抓取 PDF、複製引用、星標、作者／年份／出處／連結／加入日期／翻譯／筆記與劃線數量／摘要），並可直接喺詳情欄寫同改筆記。</li>
+          <li>「全部文獻」頁右邊設有「論文詳情」欄：按任何一篇文獻的卡片或「詳情」掣，詳情欄即顯示該篇的詳情與操作（開始閱讀、打開／自動抓取 PDF、複製引用、星標、作者／年份／出處／連結／加入日期／翻譯／筆記與劃線數量／摘要），並可直接喺詳情欄寫同改筆記。按詳情欄右上角「✕」可收起詳情欄，文獻列表即佔滿全闊；收起後按列表上方「顯示論文詳情」，或再按任何一篇文獻，即可重新顯示。</li>
           <li>左欄「論文列表」是表格頁：每行一篇論文，欄位包括題名、作者、年份、出處、狀態同進度；按任何一行會去「全部文獻」頁顯示該篇詳情。</li>
         </ul>
       </details>
@@ -879,7 +883,7 @@ var DEFAULT_LINKS = [
   {id:"dl5", name:"NotebookLM", url:"https://notebooklm.google.com/", note:""}
 ];
 var state = load();
-var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, sort:"recent", selectMode:false, selected:{}, readerId:null, paperId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null, editingNoteId:null, editingPaperNoteId:null };
+var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, sort:"recent", selectMode:false, selected:{}, readerId:null, paperId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null, editingNoteId:null, editingPaperNoteId:null, libDetailsHidden:false };
 
 function load(){
   try{
@@ -997,6 +1001,7 @@ function renderLibrary(){
     + '<option value="title"'+(ui.sort==="title"?" selected":"")+'>題名</option>'
     + '<option value="year"'+(ui.sort==="year"?" selected":"")+'>年份（新至舊）</option>'
     + '<option value="progress"'+(ui.sort==="progress"?" selected":"")+'>閱讀進度</option></select></span>'
+    + (libSel && ui.libDetailsHidden ? '<button class="btn small" id="btnShowLibDetails" title="重新顯示右邊的論文詳情欄">顯示論文詳情</button>' : '')
     + (ui.selectMode ? '<button class="btn small" id="btnSelAll">全選本頁</button><button class="btn small primary" id="btnSelExport">匯出已選（'+Object.keys(ui.selected).length+'）</button><button class="btn small" id="btnSelFn">匯出已選註腳</button>' : '')
     + '</div>';
   if(tags.length) html += '<div class="tag-row">'+tags.map(function(t){ return '<button class="tag-chip'+(ui.tag===t?" on":"")+'" data-tag="'+esc(t)+'"># '+esc(t)+'</button>'; }).join("")+'</div>';
@@ -1052,12 +1057,12 @@ function renderLibrary(){
     }).join("");
   }
   if(libSel){
-    root.innerHTML = '<div class="lib-layout"><div class="lib-main">'+html+'</div><aside class="lib-side" aria-label="論文詳情">'+libraryDetailsHtml(libSel)+'</aside></div>';
+    root.innerHTML = '<div class="lib-layout'+(ui.libDetailsHidden?' details-hidden':'')+'"><div class="lib-main">'+html+'</div>'+(ui.libDetailsHidden?'':'<aside class="lib-side" aria-label="論文詳情">'+libraryDetailsHtml(libSel)+'</aside>')+'</div>';
   } else {
     root.innerHTML = html;
   }
   bindLibrary(root);
-  if(libSel) bindLibraryDetails(root, libSel);
+  if(libSel && !ui.libDetailsHidden) bindLibraryDetails(root, libSel);
 }
 function bindLibrary(root){
   var tf=document.getElementById("fTypeFilter"), sf=document.getElementById("fStatusFilter"), so=document.getElementById("fSort");
@@ -1066,6 +1071,7 @@ function bindLibrary(root){
   if(so) so.addEventListener("change", function(){ ui.sort=so.value; render(); });
   var cf=document.getElementById("btnClearFilter");
   if(cf) cf.addEventListener("click", function(){ ui.query=""; document.getElementById("globalSearch").value=""; ui.type="全部類型"; ui.status="全部狀態"; ui.tag=null; ui.collection=null; ui.view="all"; render(); });
+  var shd=document.getElementById("btnShowLibDetails"); if(shd) shd.addEventListener("click", function(){ ui.libDetailsHidden=false; render(); });
   var dbm=document.getElementById("btnDbManage");
   if(dbm) dbm.addEventListener("click", function(){ ui.view="links"; ui.collection=null; ui.readerId=null; render(); });
   root.querySelectorAll("[data-tag]").forEach(function(b){ b.addEventListener("click", function(){ var t=b.getAttribute("data-tag"); ui.tag = (ui.tag===t?null:t); render(); }); });
@@ -1101,6 +1107,7 @@ function bindLibrary(root){
 function selectLibraryPaper(id){
   if(!itemById(id)) return;
   ui.paperId=id;
+  ui.libDetailsHidden=false;
   ui.editingPaperNoteId=null;
   render();
   if(window.innerWidth<=1020){
@@ -1113,7 +1120,7 @@ function libraryDetailsHtml(it){
   var nN=(it.notes||[]).length, aN=(it.annotations||[]).length;
   var linkUrl=it.doi? ("https://doi.org/"+it.doi) : (it.url||"");
   var h='<section class="detail-panel" id="libDetailsPanel" aria-label="論文詳情">'
-    + '<div class="detail-panel-head"><h2>論文詳情</h2><button class="detail-star'+(it.starred?" on":"")+'" id="btnLibStar" title="星標" aria-label="星標">'+(it.starred?"★":"☆")+'</button></div>'
+    + '<div class="detail-panel-head"><h2>論文詳情</h2><span class="detail-head-btns"><button class="detail-star'+(it.starred?" on":"")+'" id="btnLibStar" title="星標" aria-label="星標">'+(it.starred?"★":"☆")+'</button><button class="detail-hide" id="btnLibHide" title="收起論文詳情欄，列表佔滿全闊" aria-label="收起論文詳情欄">✕</button></span></div>'
     + '<div class="detail-actions">'
     + '<button class="btn primary" id="btnLibRead">▷ 開始閱讀</button>'
     + '<button class="btn" id="btnLibPdf">'+(hasPdfSource(it)?"打開原 PDF":(it.doi?"⭳ 自動抓取 PDF（以 DOI）":"打開原 PDF（未上載）"))+'</button>'
@@ -1183,6 +1190,7 @@ function bindLibraryDetails(root, it){
   var be=q("#btnLibEdit"); if(be) be.addEventListener("click", function(){ openEdit(it.id); });
   var bk=q("#btnLibCheck"); if(bk) bk.addEventListener("click", function(){ checkRetraction(it.id, true); });
   var bs=q("#btnLibStar"); if(bs) bs.addEventListener("click", function(){ it.starred=!it.starred; it.updatedAt=Date.now(); save(); render(); });
+  var bh=q("#btnLibHide"); if(bh) bh.addEventListener("click", function(){ ui.libDetailsHidden=true; render(); });
   var bt=q("#btnLibTrans"); if(bt) bt.addEventListener("click", function(){ openReader(it.id); toast("已打開閱讀器，請按上方「翻譯全文」或選取文字翻譯；譯文會自動存入筆記欄。"); });
   var range=q("#libProgRange");
   if(range){
@@ -1362,6 +1370,7 @@ function openLinkModal(id){
 function openPaperDetails(id){
   if(!itemById(id)) return;
   ui.paperId=id;
+  ui.libDetailsHidden=false;
   ui.view="all";
   ui.readerId=null;
   ui.collection=null;
@@ -4517,7 +4526,7 @@ document.getElementById("btnSaveTransNote").addEventListener("click", function()
 });
 document.getElementById("btnReadme").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnDlReadme").addEventListener("click", function(){
-  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 「全部文獻」頁右邊設有常駐「論文詳情」欄，按文獻卡片或「詳情」掣即顯示該篇詳情；左欄「論文列表」是表格頁（題名、作者、年份、出處、狀態、進度），按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
+  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 「全部文獻」頁右邊設有「論文詳情」欄，按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（題名、作者、年份、出處、狀態、進度），按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
   download("README.md", md);
 });
 document.addEventListener("keydown", function(e){ if(e.key==="Escape"){ document.querySelectorAll(".overlay.open").forEach(function(o){ o.classList.remove("open"); }); closeSidebarMobile(); } });
