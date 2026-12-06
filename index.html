@@ -705,6 +705,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
       <div class="sb-foot-body" id="sbFootBody">
       <button class="nav-item" id="btnAiSettings"><span class="ic">譯</span>AI 設定（翻譯／對話）<span class="cnt ai-status" id="aiStatus">未設定</span></button>
       <button class="nav-item" id="btnAiUsage"><span class="ic">◔</span>AI 使用額度<span class="cnt" id="aiUsageCnt"></span></button>
+      <button class="nav-item" id="btnDrive"><span class="ic">雲</span>Google Drive<span class="cnt" id="driveStatus">未連結</span></button>
       <button class="nav-item" id="btnExportSel"><span class="ic">⤴</span>匯出至 NotebookLM</button>
       <button class="nav-item" id="btnFootnotes"><span class="ic">¶</span>匯出引用</button>
       <button class="nav-item" id="btnBackup"><span class="ic">⭳</span>匯出備份（JSON）</button>
@@ -745,7 +746,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
           <input id="fDoiLookup" placeholder="貼上網頁連結、DOI 或 ISBN，按「智能識別」自動擷取">
           <button class="btn" id="btnSmart">智能識別</button>
         </div>
-        <div class="hint">貼上後會自動識別。支援：一般網頁（讀取 citation／Open Graph 標籤）、國立國會圖書館數位典藏 dl.ndl.go.jp（經 NDL Search）、DOI（Crossref，連不到時自動改用 OpenAlex／Semantic Scholar 後備來源，再連不到會經後備通道重試）、ISBN（Google Books／Open Library）。擷取到的資料會填入下方表格並以底色標示，請核對修正後再儲存。識別到 DOI 後，會同時自動嘗試抓取該文獻的開放取用 PDF（見下方狀態）。</div>
+        <div class="hint">貼上後會自動識別。支援：一般網頁（讀取 citation／Open Graph 標籤）、JSTOR 穩定連結 jstor.org/stable/…（先試以 10.2307 DOI 向 Crossref 查詢；JSTOR 本身唔開放自動讀取，擷取唔到嗰陣會自動填好連結同類型，你手動補返題名、作者、年份、章節同頁數，一樣可以儲存）、國立國會圖書館數位典藏 dl.ndl.go.jp（經 NDL Search）、DOI（Crossref，連不到時自動改用 OpenAlex／Semantic Scholar 後備來源，再連不到會經後備通道重試）、ISBN（Google Books／Open Library）。擷取到的資料會填入下方表格並以底色標示，請核對修正後再儲存。識別到 DOI 後，會同時自動嘗試抓取該文獻的開放取用 PDF（見下方狀態）。</div>
         <div class="status-line" id="doiStatus"></div>
         <div class="smart-chips" id="smartChips" style="display:none"></div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">
@@ -783,9 +784,10 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
         <div class="field"><label>筆記編號</label><input id="fNoteNo" placeholder="例如 19" inputmode="numeric"><div class="hint">對應你筆記／試算表入面嘅編號，顯示喺「論文列表」；冇可留空。</div></div>
         <div class="field"><label>研究方法</label><input id="fMethod" placeholder="例如 系統性回顧、橫斷面調查、縱貫研究、質性訪談"><div class="hint">顯示喺「論文列表」最右欄，例如：系統性回顧、橫斷面調查（分層隨機抽樣）、縱貫研究（發展軌跡分析）。</div></div>
       </div>
-      <div class="field-row">
+      <div class="field-row3">
         <div class="field"><label>出處（期刊／書名／檔案系列）</label><input id="fContainer" placeholder="期刊名、書名或檔案編號"></div>
         <div class="field"><label>出版社／館藏機構</label><input id="fPublisher"></div>
+        <div class="field"><label>頁數</label><input id="fPages" placeholder="例如 81–136"><div class="hint">書籍章節／期刊論文嘅頁數範圍，冇可留空。</div></div>
       </div>
       <div class="field-row3">
         <div class="field"><label>連結 URL</label><input id="fUrl" placeholder="https://…"></div>
@@ -925,8 +927,9 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
       <details>
         <summary>新增與整理</summary>
         <ul>
-          <li>智能識別支援一般網頁、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。自動填入的欄位會以底色標示，請核對後再儲存。</li>
+          <li>智能識別支援一般網頁、JSTOR 穩定連結（先以 10.2307 DOI 向 Crossref／OpenAlex 查詢；JSTOR 本身唔開放自動讀取，擷取唔到時會自動填好連結同類型，等你手動補題名、作者、年份、章節、出處同頁數再儲存）、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。自動填入的欄位會以底色標示，請核對後再儲存。任何連結即使擷取失敗，連結都會自動填入「連結 URL」欄，補填資料後照樣可以儲存。</li>
           <li>以 DOI 自動抓取 PDF：識別到 DOI 後（或在表單按「以 DOI 自動抓取 PDF」、在閱讀器／論文詳情按「自動抓取 PDF」），系統會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻，同時擷取全文。只有合法公開的開放取用版本才可自動抓取；付費牆版本未能自動下載時，請經圖書館／原文連結取得 PDF 後上載。</li>
+          <li>直接讀 Google Drive：左欄「工具與設定 → Google Drive」，貼上你自己嘅 Google OAuth Client ID 授權（drive.readonly 唯讀，唔會改動 Drive 檔案），就可以搜尋你 Drive 入面嘅 PDF、Google 文件同文字檔，一按「加入文獻庫」下載並行自動辨識；存取權杖只留喺頁面記憶體，唔入備份。</li>
           <li>無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。</li>
           <li>上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者。</li>
           <li>以左欄「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。</li>
@@ -1042,6 +1045,45 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
       <button class="btn" id="btnAiClear" style="margin-right:auto">清除金鑰</button>
       <button class="btn" id="btnAiTest">測試連接</button>
       <button class="btn primary" id="btnAiSave">儲存設定</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ GOOGLE DRIVE MODAL ============ -->
+<div class="overlay" id="driveOverlay">
+  <div class="modal wide">
+    <div class="modal-head"><h2>Google Drive（唯讀連結）</h2><button data-close="driveOverlay">✕</button></div>
+    <div class="modal-body">
+      <div class="ai-note">連結你自己嘅 Google Drive，<strong>唯讀</strong>瀏覽同搜尋入面嘅 PDF、Google 文件同文字檔，下載後直接加入文獻庫（PDF／Google 文件會行同上載 PDF 一樣嘅自動辨識）。授權範圍只有 <strong>drive.readonly</strong>，唔會改動或刪除你 Drive 入面任何檔案；存取權杖只留喺頁面記憶體，唔會儲存，重新整理頁面後要再連結。Google 要求每個網站用自己嘅 OAuth Client ID，所以要先免費建立一個（見下方步驟）；Client ID 只存喺呢個瀏覽器，唔入備份。</div>
+      <div class="field"><label>Google OAuth Client ID</label>
+        <input id="drvClientId" placeholder="例如 1234567890-abcd1234.apps.googleusercontent.com" autocomplete="off">
+        <div class="hint">建立方法：去 Google Cloud Console 建立專案 →「API 和服務」啟用 Google Drive API →「OAuth 同意畫面」揀外部並填寫基本資料 →「憑證」建立「OAuth 用戶端 ID」（應用程式類型：網頁應用程式），喺「已授權的 JavaScript 來源」加入本網站嘅來源（即網址嘅協議＋域名，例如 https://clarissalo4.github.io）→ 複製 Client ID 貼上嚟，再撳「連結 Google Drive」。</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button class="btn primary" id="btnDrvConnect">連結 Google Drive</button>
+        <button class="btn" id="btnDrvDisconnect" disabled>中斷連結</button>
+        <span class="hint" id="drvConnState" style="margin:0">尚未連結。</span>
+      </div>
+      <div class="status-line" id="drvStatus"></div>
+      <div id="drvBrowser" style="display:none;margin-top:6px">
+        <div class="field" style="margin-bottom:8px"><label>搜尋你嘅 Drive</label>
+          <div class="doi-row">
+            <input id="drvQuery" placeholder="輸入檔案名關鍵字，留空顯示最近修改嘅檔案">
+            <span class="select-wrap"><select id="drvType">
+              <option value="">全部類型</option>
+              <option value="application/pdf">PDF</option>
+              <option value="application/vnd.google-apps.document">Google 文件</option>
+              <option value="text/plain">文字檔</option>
+            </select></span>
+            <button class="btn" id="btnDrvSearch">搜尋</button>
+          </div>
+        </div>
+        <div id="drvList"></div>
+        <div style="display:flex;justify-content:center;margin-top:10px"><button class="btn small" id="btnDrvMore" style="display:none">載入更多</button></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="driveOverlay">關閉</button>
     </div>
   </div>
 </div>
@@ -1287,7 +1329,7 @@ Object.assign(EN, {
 "複製首次註腳":"Copy First Footnote","複製後續註腳":"Copy Subsequent Footnote","複製 APA":"Copy APA","譯 翻譯全文":"Translate Full Text","摘 AI 摘要":"AI Summary","💬 問 AI":"💬 Ask AI","↩ 復原":"↩ Undo",
 "復原上一步新增嘅標註或筆記（Ctrl/⌘+Z）":"Undo the last mark or note added (Ctrl/⌘+Z)","⭱ 更換 PDF":"⭱ Replace PDF","⭱ 上載 PDF":"⭱ Upload PDF","⭳ 自動抓取 PDF":"⭳ Fetch PDF",
 "PDF 原稿僅存於今個工作階段":"PDF kept for this session only","原文連結 ↗":"Original Link ↗",
-"上一頁":"Prev","下一頁":"Next","頁碼":"Page number","縮小":"Zoom Out","放大":"Zoom In","適合寬度":"Fit Width",
+"上一頁":"Prev","下一頁":"Next","頁碼":"Page number","頁數":"Pages","書籍章節／期刊論文嘅頁數範圍，冇可留空。":"Page range of a book chapter / journal article; leave blank if none.","未連結":"Not Linked","Google Drive（唯讀連結）":"Google Drive (Read-Only Link)","連結 Google Drive":"Connect Google Drive","中斷連結":"Disconnect","尚未連結。":"Not connected.","搜尋你嘅 Drive":"Search Your Drive","文字檔":"Text File","載入更多":"Load More","加入文獻庫":"Add to Library","Google 文件":"Google Docs","輸入檔案名關鍵字，留空顯示最近修改嘅檔案":"Type a file-name keyword; leave blank for most recently modified","連結你自己嘅 Google Drive，唯讀瀏覽同搜尋入面嘅 PDF、Google 文件同文字檔，下載後直接加入文獻庫（PDF／Google 文件會行同上載 PDF 一樣嘅自動辨識）。授權範圍只有 drive.readonly，唔會改動或刪除你 Drive 入面任何檔案；存取權杖只留喺頁面記憶體，唔會儲存，重新整理頁面後要再連結。Google 要求每個網站用自己嘅 OAuth Client ID，所以要先免費建立一個（見下方步驟）；Client ID 只存喺呢個瀏覽器，唔入備份。":"Connect your own Google Drive to browse and search its PDFs, Google Docs and text files read-only, and add downloads straight to your library (PDFs / Google Docs go through the same auto-detection as an uploaded PDF). The authorisation scope is drive.readonly only — nothing in your Drive is changed or deleted. The access token stays in page memory and is never stored, so you reconnect after a reload. Google requires each site to use its own OAuth Client ID, so create one for free first (see the steps below); the Client ID is stored only in this browser and never included in backups.","建立方法：去 Google Cloud Console 建立專案 →「API 和服務」啟用 Google Drive API →「OAuth 同意畫面」揀外部並填寫基本資料 →「憑證」建立「OAuth 用戶端 ID」（應用程式類型：網頁應用程式），喺「已授權的 JavaScript 來源」加入本網站嘅來源（即網址嘅協議＋域名，例如 https://clarissalo4.github.io）→ 複製 Client ID 貼上嚟，再撳「連結 Google Drive」。":"How to create one: in Google Cloud Console create a project → under “APIs & Services” enable the Google Drive API → set up the “OAuth consent screen” as External with basic details → under “Credentials” create an “OAuth client ID” (application type: Web application), add this site's origin (protocol + domain of the address, e.g. https://clarissalo4.github.io) to “Authorised JavaScript origins” → copy the Client ID, paste it here, then click “Connect Google Drive”.","縮小":"Zoom Out","放大":"Zoom In","適合寬度":"Fit Width",
 "搜尋原稿關鍵字":"Search the PDF","喺 PDF 原稿全文搜尋關鍵字（Ctrl/⌘+F）":"Search the whole PDF (Ctrl/⌘+F)","上一個結果":"Previous result","下一個結果":"Next result",
 "✏️ 筆":"✏️ Pen","畫筆：喺原稿頁面自由繪畫":"Pen: draw freely on the page","底線工具：開啟後選取文字即自動加底線":"Underline tool: when on, selected text is underlined automatically","標註顏色":"Annotation colour",
 "紅":"Red","藍":"Blue","綠":"Green","橙":"Orange","紅色":"Red","藍色":"Blue","綠色":"Green","橙色":"Orange","正在載入 PDF 原稿…":"Loading PDF…",
@@ -1300,7 +1342,7 @@ Object.assign(EN, {
 "＋ 標記筆記":"＋ Mark Note","譯 AI 翻譯選取":"Translate Selection","摘 AI 摘要選取":"Summarise Selection","底線：":"Underline:","紅色底線":"Red underline","藍色底線":"Blue underline","綠色底線":"Green underline","橙色底線":"Orange underline",
 "拖拉調整筆記欄寬度":"Drag to resize the notes panel",
 "新增文獻":"Add Source","編輯文獻":"Edit Source","智能識別：貼上連結、DOI 或 ISBN":"Smart Detect: Paste a Link, DOI or ISBN","貼上網頁連結、DOI 或 ISBN，按「智能識別」自動擷取":"Paste a web link, DOI or ISBN, then click Smart Detect","智能識別":"Smart Detect",
-"貼上後會自動識別。支援：一般網頁（讀取 citation／Open Graph 標籤）、國立國會圖書館數位典藏 dl.ndl.go.jp（經 NDL Search）、DOI（Crossref，連不到時自動改用 OpenAlex／Semantic Scholar 後備來源，再連不到會經後備通道重試）、ISBN（Google Books／Open Library）。擷取到的資料會填入下方表格並以底色標示，請核對修正後再儲存。識別到 DOI 後，會同時自動嘗試抓取該文獻的開放取用 PDF（見下方狀態）。":"Pasting auto-detects the input. Supported: regular web pages (citation / Open Graph tags), the National Diet Library Digital Collections dl.ndl.go.jp (via NDL Search), DOIs (Crossref, falling back to OpenAlex / Semantic Scholar, then a relay channel), and ISBNs (Google Books / Open Library). Detected details fill the form below, highlighted — please check and fix them before saving. When a DOI is detected, the open-access PDF is fetched automatically (see the status below).",
+"貼上後會自動識別。支援：一般網頁（讀取 citation／Open Graph 標籤）、JSTOR 穩定連結 jstor.org/stable/…（先試以 10.2307 DOI 向 Crossref 查詢；JSTOR 本身唔開放自動讀取，擷取唔到嗰陣會自動填好連結同類型，你手動補返題名、作者、年份、章節同頁數，一樣可以儲存）、國立國會圖書館數位典藏 dl.ndl.go.jp（經 NDL Search）、DOI（Crossref，連不到時自動改用 OpenAlex／Semantic Scholar 後備來源，再連不到會經後備通道重試）、ISBN（Google Books／Open Library）。擷取到的資料會填入下方表格並以底色標示，請核對修正後再儲存。識別到 DOI 後，會同時自動嘗試抓取該文獻的開放取用 PDF（見下方狀態）。":"Pasting auto-detects the input. Supported: regular web pages (citation / Open Graph tags), JSTOR stable links jstor.org/stable/… (looked up via Crossref as a 10.2307 DOI first; JSTOR itself blocks automatic reading, so when nothing can be fetched the link and type are filled in for you and you can type the title, author, year, chapter and pages manually and still save), the National Diet Library Digital Collections dl.ndl.go.jp (via NDL Search), DOIs (Crossref, falling back to OpenAlex / Semantic Scholar, then a relay channel), and ISBNs (Google Books / Open Library). Detected details fill the form below, highlighted — please check and fix them before saving. When a DOI is detected, the open-access PDF is fetched automatically (see the status below).",
 "⭳ 以 DOI 自動抓取 PDF":"⭳ Fetch PDF by DOI","向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 等開放取用來源尋找合法公開的 PDF，找到會直接下載並存入文獻（按「儲存文獻」後保存）。只有開放取用（Open Access）版本才可自動抓取；付費牆後的出版社版本無法自動下載，會提示你經圖書館／原文連結取得後再上載。":"Searches Unpaywall, OpenAlex, Semantic Scholar and Europe PMC for a legally public PDF; if found, it is downloaded and attached (saved when you click “Save Source”). Only open-access versions can be fetched automatically; paywalled publisher versions cannot — you will be prompted to get the PDF via your library or the original link and upload it.",
 "上載 PDF（自動辨識）":"Upload PDF (Auto-Detect)","尚未上載 PDF。":"No PDF uploaded yet.",
 "上載後會自動辨識：讀取 PDF metadata 同頭幾頁文字，搵 DOI／ISBN／題名／作者。有 DOI 會自動向 Crossref／OpenAlex 查書目資料填入下方表格；冇 DOI 就用 PDF 題名 metadata 同第一頁文字建議題名／作者。辨識到的欄位會以底色標示，請核對修正後再儲存。PDF 原稿亦會一併保存：閱讀器會以 pdf.js 直接顯示原稿版面、字體、圖片與分頁，同時擷取全文供搜尋、標記與翻譯；掃描 PDF 無文字層時仍可直接閱讀原稿，但無法擷取文字或辨識。":"Uploads are auto-detected: the PDF metadata and first pages are read for a DOI / ISBN / title / authors. With a DOI, bibliographic details are looked up via Crossref / OpenAlex and filled in below; without one, the PDF title metadata and first-page text suggest a title and authors. Detected fields are highlighted — check and fix before saving. The original PDF is saved too: the reader shows the original layout, fonts, images and pagination via pdf.js, and extracts the full text for search, marking and translation. Scanned PDFs without a text layer can still be read, but text cannot be extracted or detected.",
@@ -1379,7 +1421,7 @@ Object.assign(EN, {
 "原文有「關鍵詞」欄優先採用；否則有 AI 金鑰用 AI，冇金鑰用本機詞頻。":"The source's own keyword list is used first; otherwise your AI (with a key) or local word-frequency extraction.",
 "關鍵詞":"Keywords"
 });
-var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. All data is stored only in this browser.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. Back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library).\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- The All Sources page has a details panel on the right; the Paper List page is a table (No., Note No., First Author, Year Published, Article Title, Article Link, Keywords, Article Type, Research Method) — Note No. and Research Method are filled in on the add/edit form.\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and sources sharing tags, authors, a folder or a source are linked — thicker lines mean more in common, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are kept in this browser under Chat History (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export & Backup\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk.\n- Export to NotebookLM as a merged text file. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n\n## Limitations\n\n- No server or accounts: data lives only in this browser. Clearing browser data loses it — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
+var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. All data is stored only in this browser.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. Back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, JSTOR stable links (looked up via Crossref / OpenAlex as a 10.2307 DOI; when JSTOR blocks automatic reading, the link and type are filled in so you can type the title, author, year, chapter, source and pages manually and still save), DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library). The form has a Pages field; a chapter / article page range is carried into Chicago bibliography, APA and BibTeX citations.\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- Read Google Drive directly: under Tools & Settings → Google Drive, authorise with your own Google OAuth Client ID (drive.readonly scope) to search and download PDFs, Google Docs and text files from your Drive into the library; the token stays in page memory and is never backed up.\n- The All Sources page has a details panel on the right; the Paper List page is a table (No., Note No., First Author, Year Published, Article Title, Article Link, Keywords, Article Type, Research Method) — Note No. and Research Method are filled in on the add/edit form.\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and sources sharing tags, authors, a folder or a source are linked — thicker lines mean more in common, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are kept in this browser under Chat History (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export & Backup\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk.\n- Export to NotebookLM as a merged text file. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n\n## Limitations\n\n- No server or accounts: data lives only in this browser. Clearing browser data loses it — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
 function trNorm(s){ return String(s==null?"":s).replace(/\s+/g," ").trim(); }
 function trStr(s){
   if(uiLang!=="en" || s==null) return s;
@@ -1733,6 +1775,7 @@ function libraryDetailsHtml(it){
     + '<dt>研究方法</dt><dd>'+esc(it.method||"—")+'</dd>'
     + '<dt>出處</dt><dd>'+esc(it.container||"—")+'</dd>'
     + '<dt>出版社</dt><dd>'+esc(it.publisher||"—")+'</dd>'
+    + '<dt>頁數</dt><dd>'+esc(it.pages||"—")+'</dd>'
     + '<dt>DOI</dt><dd>'+esc(it.doi||"—")+'</dd>'
     + '<dt>連結</dt><dd>'+(linkUrl?'<a href="'+esc(linkUrl)+'" target="_blank" rel="noopener">'+esc(linkUrl)+'</a>':"—")+'</dd>'
     + '<dt>添加</dt><dd>'+fmtAddedDate(it.createdAt)+' · 上次打開 '+fmtLastRead(it.lastReadAt)+'</dd>'
@@ -5156,6 +5199,14 @@ function detectInput(raw){
     if(/(?:dx\.)?doi\.org\//i.test(url)) return {kind:"doi", value:normalizeDoi(url)};
     var pidM=url.match(/dl\.ndl\.go\.jp\/(?:pid|info:ndljp\/pid)\/(\d+)/) || url.match(/[?&]pid=(\d+)/);
     if(/ndl\.go\.jp/i.test(url) && pidM) return {kind:"ndl", value:pidM[1], url:url};
+    /* JSTOR 穩定連結（jstor.org/stable/<id>）獨立處理：JSTOR 會阻擋
+       瀏覽器跨站讀取佢嘅頁面，一般網頁路徑必然失敗。jstorLookup()
+       先試將 stable id 當 10.2307 DOI 向 Crossref／OpenAlex 查
+       （期刊文章多數查到），再試讀頁面 metadata；全部唔得就交返
+       一份「手動填寫」結果，令用戶補返題名／作者／年份／章節／頁數
+       照樣可以儲存，唔會因為擷取失敗而加唔到。 */
+    var jstorM=url.match(/jstor\.org\/stable\/([A-Za-z0-9][A-Za-z0-9._-]*(?:\/[A-Za-z0-9._-]+)?)/i);
+    if(jstorM) return {kind:"jstor", value:jstorM[1].replace(/[.]$/,""), url:"https://www.jstor.org/stable/"+jstorM[1].replace(/[.]$/,"")};
     return {kind:"url", value:url};
   }
   var doiM=s.match(/10\.\d{4,9}\/[^\s"'<>]+/);
@@ -5213,6 +5264,34 @@ function pageMetaLookup(url){
     };
   });
 }
+/* JSTOR 穩定連結：JSTOR 頁面本身阻擋瀏覽器跨站讀取（登入牆＋機械人
+   封鎖），唔可以直接讀佢嘅 citation metadata。處理順序：
+   1) 將 stable id 當作 DOI「10.2307/<id>」向 Crossref 查詢 —— JSTOR
+      期刊文章嘅 stable id 本身就係呢個 DOI，多數查到完整書目
+      （題名／作者／年份／期刊／頁數）；
+   2) 連唔到 Crossref 就改向 OpenAlex 查同一個 DOI；
+   3) 再試直接讀 JSTOR 頁面 metadata（通常失敗，保留作最後嘗試）；
+   4) 全部失敗唔當錯誤：交返一份只含連結（同書籍內容嘅類型）嘅
+      「手動填寫」結果，等用戶自己補題名、作者、年份、章節、出處
+      同頁數再儲存 —— 加唔加到文獻，唔應該取決於擷取成唔成功。 */
+function jstorLookup(id, url){
+  var doi="10.2307/"+id;
+  var tm={"journal-article":"期刊論文","book":"書籍","book-chapter":"書籍章節","dissertation":"學位論文","report":"報告","posted-content":"網頁"};
+  function fromMsg(msg, srcLabel){
+    return { title:(msg.title&&msg.title[0])||"", authors:authorsOf(msg), year:yearOf(msg),
+      container:(msg["container-title"]&&msg["container-title"][0])||"", publisher:msg.publisher||"",
+      pages:msg.page||"", doi:msg.DOI||doi, url:url,
+      abstract:(msg.abstract||"").replace(/<[^>]+>/g,""), type:tm[msg.type]||"", source:srcLabel, _crossrefMsg:msg };
+  }
+  var plainUrl="https://api.crossref.org/works/"+doi.split("/").map(function(seg){ return encodeURIComponent(seg); }).join("/");
+  var p=withTimeout(crossrefFetch(plainUrl), 15000).then(function(j){ return fromMsg(j.message, "Crossref（JSTOR stable 連結）"); })
+    .catch(function(){ return withTimeout(openAlexWork(doi), 15000).then(function(m){ return fromMsg(m, "OpenAlex（JSTOR stable 連結）"); }); })
+    .catch(function(){ return pageMetaLookup(url); });
+  return p.catch(function(){
+    return { title:"", authors:"", year:"", container:"", publisher:"", pages:"", doi:"", url:url,
+      type: /^j\./i.test(id)? "書籍章節" : "", source:"JSTOR", _manual:true };
+  });
+}
 function googleBooksLookup(isbn){
   return fetch("https://www.googleapis.com/books/v1/volumes?q=isbn:"+encodeURIComponent(isbn)).then(function(r){ return r.json(); }).then(function(j){
     if(!j.items || !j.items.length){ var e=new Error("ISBN not found"); e.code="NOT_FOUND"; throw e; }
@@ -5250,7 +5329,7 @@ function openLibraryLookup(isbn){
     });
   });
 }
-var SMART_LABELS={fTitle:"題名",fAuthors:"作者／編者",fYear:"年份",fType:"類型",fContainer:"出處",fPublisher:"出版社／館藏機構",fDoi:"DOI",fUrl:"連結",fAccessed:"存取日期",fAbstract:"摘要"};
+var SMART_LABELS={fTitle:"題名",fAuthors:"作者／編者",fYear:"年份",fType:"類型",fContainer:"出處",fPublisher:"出版社／館藏機構",fPages:"頁數",fDoi:"DOI",fUrl:"連結",fAccessed:"存取日期",fAbstract:"摘要"};
 function markSmart(id, val){
   var el=document.getElementById(id); if(!el) return false;
   el.value=val; el.classList.add("smart-filled"); return true;
@@ -5264,6 +5343,7 @@ function applySmartMeta(meta, pageUrl){
   if(meta.type) put("fType", meta.type);
   put("fContainer", meta.container);
   put("fPublisher", meta.publisher);
+  put("fPages", meta.pages);
   put("fDoi", meta.doi);
   put("fUrl", meta.url || pageUrl || "");
   if(pageUrl || meta.url) put("fAccessed", todayStr());
@@ -5284,6 +5364,7 @@ function smartRecognize(){
       var tm={"journal-article":"期刊論文","book":"書籍","book-chapter":"書籍章節","dissertation":"學位論文","report":"報告","posted-content":"網頁"};
       return { title:(msg.title&&msg.title[0])||"", authors:authorsOf(msg), year:yearOf(msg),
         container:(msg["container-title"]&&msg["container-title"][0])||"", publisher:msg.publisher||"",
+        pages:msg.page||"",
         doi:msg.DOI||det.value, url:msg.URL||("https://doi.org/"+det.value),
         abstract:msg.abstract||"", type:tm[msg.type]||"", source: msg._source || "Crossref", _crossrefMsg: msg };
     });
@@ -5294,6 +5375,10 @@ function smartRecognize(){
     pageUrl=det.url;
     st.textContent="智能識別：偵測到國立國會圖書館數位典藏連結，正在向 NDL Search 擷取 …"; st.className="status-line";
     p=ndlLookup(det.value).catch(function(){ return pageMetaLookup(det.url); });
+  } else if(det.kind==="jstor"){
+    pageUrl=det.url;
+    st.textContent="智能識別：偵測到 JSTOR 穩定連結，正在嘗試擷取書目資料（先以 10.2307 DOI 向 Crossref／OpenAlex 查詢）…"; st.className="status-line";
+    p=jstorLookup(det.value, det.url);
   } else {
     pageUrl=det.value;
     st.textContent="智能識別：正在讀取網頁的 citation／Open Graph 資料 …"; st.className="status-line";
@@ -5302,16 +5387,29 @@ function smartRecognize(){
   p.then(function(meta){
     var filled=applySmartMeta(meta, pageUrl);
     if(!filled.length){ st.textContent="識別完成，但對方沒有提供可用書目資料，請手動填寫下方表格。"; st.className="status-line err"; return; }
+    if(meta._manual){
+      /* 擷取唔到 metadata 唔等於加唔到：連結（同類型）已經填好，
+         提示用戶手動補返其餘欄位就可以儲存。 */
+      st.textContent="JSTOR 唔開放自動擷取書目資料，已經幫你填好「連結 URL」"+(meta.type?"同類型「"+meta.type+"」":"")+"。請喺下方手動填返題名（書籍章節就填章節名）、作者、年份、出處（書名）同頁數，再按「儲存文獻」就可以加入，唔使等自動識別成功。"; st.className="status-line";
+      chips.innerHTML=filled.map(function(f){ return '<span class="smart-chip">✓ '+esc(f)+'</span>'; }).join("");
+      chips.style.display="flex";
+      var ftEl=document.getElementById("fTitle"); if(ftEl) ftEl.focus();
+      return;
+    }
     st.textContent="已自動填入（來源："+(meta.source||"網頁")+"）。綠色底色的欄位是自動填的，請逐項核對、可直接修改，確認後按「儲存文獻」。"; st.className="status-line good";
     chips.innerHTML=filled.map(function(f){ return '<span class="smart-chip">✓ '+esc(f)+'</span>'; }).join("");
     chips.style.display="flex";
     if(det.kind==="doi") startFormPdfAutoFetch(det.value, meta._crossrefMsg || null);
     else if(meta.doi) startFormPdfAutoFetch(meta.doi, null);
   }).catch(function(err){
+    /* 連結類輸入即使擷取失敗，都先將連結同存取日期填入表格：
+       用戶補返題名等欄位就可以照樣儲存，唔會因為讀唔到
+       metadata 而加唔到呢條連結。 */
+    if((det.kind==="url"||det.kind==="jstor") && pageUrl){ markSmart("fUrl", pageUrl); markSmart("fAccessed", todayStr()); }
     if(err && err.code==="NOT_FOUND"){
       st.textContent = det.kind==="doi" ? "識別失敗：Crossref 找不到 DOI「"+det.value+"」，請核對是否正確，或手動填寫下方資料。"
         : det.kind==="isbn" ? "識別失敗：Google Books 與 Open Library 都找不到 ISBN「"+det.value+"」，請核對號碼，或手動填寫下方資料。"
-        : "識別失敗：這個連結讀不到書目資料（可能需要登入或網站未提供 metadata），請手動填寫下方資料，連結可貼到「連結 URL」欄。";
+        : "識別失敗：這個連結讀不到書目資料（可能需要登入或網站未提供 metadata）。連結已經填入下方「連結 URL」欄，請手動填寫題名、作者、年份等資料，再按「儲存文獻」即可加入。";
     } else {
       st.textContent="識別失敗：瀏覽器連接不到資料來源（網絡問題，或網絡環境阻擋了跨站請求）。請檢查網絡後重試，或手動填寫下方資料。"
         + (det.kind==="doi" ? "已嘗試 Crossref、OpenAlex、Semantic Scholar、doi.org 及後備通道，均無法連接。可以試下：暫時停用瀏覽器的廣告攔截／隱私擴充功能、改用其他網絡（例如手機熱點）再試一次。" : "")
@@ -5334,7 +5432,8 @@ function chicago(it){
   var acc=it.accessed? " Accessed "+fmtAccessed(it.accessed)+"." : "";
   if(it.type==="書籍") return (auth?auth+". ":"")+t+(it.publisher?". "+it.publisher:"")+(it.year?", "+it.year:"")+(it.url?". "+it.url:"")+"."+acc;
   if(it.type==="期刊論文") return (auth?auth+". ":"")+"“"+t+".” "+(it.container||"")+(it.year?" ("+it.year+")":"")+(it.doi?". https://doi.org/"+it.doi : it.url?". "+it.url : "")+".";
-  return (auth?auth+". ":"")+"“"+t+".” "+(it.container||"")+(it.year?", "+it.year:"")+(it.url?". "+it.url:"")+"."+acc;
+  var cont=(it.container||"")+(it.pages? (it.container?", ":"")+it.pages : "");
+  return (auth?auth+". ":"")+"“"+t+".” "+cont+(it.year?", "+it.year:"")+(it.url?". "+it.url:"")+"."+acc;
 }
 /* Chicago 註腳（Notes 式）：首次引用用完整式，後續引用用簡式。
    作者欄位以「姓, 名」儲存，註腳需轉回自然順序「名 姓」。 */
@@ -5424,7 +5523,7 @@ function apaReference(it){
   } else if(it.type==="書籍"){
     if(it.publisher) body+=(body?" ":"")+it.publisher+".";
   } else if(it.type==="書籍章節"){
-    if(it.container) body+=(body?" ":"")+"In "+it.container+".";
+    if(it.container) body+=(body?" ":"")+"In "+it.container+(it.pages? " (pp. "+it.pages+")":"")+".";
     if(it.publisher) body+=" "+it.publisher+".";
   } else {
     if(it.container) body+=(body?" ":"")+it.container+".";
@@ -5448,6 +5547,7 @@ function bibtex(it){
   if(it.container) lines.push("  journal = {"+it.container+"},");
   if(it.publisher) lines.push("  publisher = {"+it.publisher+"},");
   if(it.year) lines.push("  year = {"+it.year+"},");
+  if(it.pages) lines.push("  pages = {"+it.pages+"},");
   if(it.doi) lines.push("  doi = {"+it.doi+"},");
   if(it.accessed) lines.push("  urldate = {"+it.accessed+"},");
   if(it.url) lines.push("  url = {"+it.url+"}");
@@ -5568,6 +5668,7 @@ function openEdit(id){
   document.getElementById("fCollection").value=it? (it.collection||"") : (ui.collection? ui.collection : "");
   document.getElementById("fContainer").value=it?it.container||"":"";
   document.getElementById("fPublisher").value=it?it.publisher||"":"";
+  var fpg=document.getElementById("fPages"); if(fpg) fpg.value=it?it.pages||"":"";
   document.getElementById("fDoi").value=it?it.doi||"":"";
   document.getElementById("fUrl").value=it?it.url||"":"";
   document.getElementById("fAccessed").value=it?it.accessed||"":"";
@@ -5595,6 +5696,7 @@ function saveItem(){
     collection:col,
     container:document.getElementById("fContainer").value.trim(),
     publisher:document.getElementById("fPublisher").value.trim(),
+    pages:(document.getElementById("fPages")? document.getElementById("fPages").value.trim() : ""),
     doi:normalizeDoi(document.getElementById("fDoi").value),
     url:urlVal,
     accessed:document.getElementById("fAccessed").value||"",
@@ -5885,6 +5987,7 @@ function processPdfUploadForForm(file){
         var tm={"journal-article":"期刊論文","book":"書籍","book-chapter":"書籍章節","dissertation":"學位論文","report":"報告","posted-content":"網頁"};
         var meta={ title:(msg.title&&msg.title[0])||"", authors:authorsOf(msg), year:yearOf(msg),
           container:(msg["container-title"]&&msg["container-title"][0])||"", publisher:msg.publisher||"",
+          pages:msg.page||"",
           doi:msg.DOI||doi, url:msg.URL||("https://doi.org/"+doi),
           abstract:msg.abstract||"", type:tm[msg.type]||"", source: msg._source || "Crossref" };
         if(!meta.title) meta.title=guess.title;
@@ -6064,6 +6167,160 @@ document.getElementById("btnAiTest").addEventListener("click", function(){
     st.textContent="連接失敗："+(err && err.message ? err.message : "請檢查金鑰與模型。"); st.className="status-line err";
   });
 });
+/* ================= Google Drive（唯讀連結） =================
+   用戶以自己嘅 Google OAuth Client ID 授權（Google Identity
+   Services token client，scope 只係 drive.readonly 唯讀，唔會
+   改動用戶 Drive 任何檔案）。存取權杖只留喺頁面記憶體，唔寫入
+   任何儲存，重新整理後要再連結；Client ID 存 localStorage
+   （paperease-drive-v1），唔入備份，同 AI 金鑰同一處理方式。
+   揀咗檔案之後：PDF 直接下載，行返上載 PDF 嗰套自動辨識
+   （processPdfUploadForForm）；Google 文件先匯出做 PDF 再行
+   同一套；純文字檔就擷取文字填入表格，並以 Drive 連結作來源。 */
+var DRV_KEY="paperease-drive-v1";
+var drv={ clientId:"", token:null, expiresAt:0, nextPage:"", files:[] };
+try{ var drvRaw=localStorage.getItem(DRV_KEY); if(drvRaw){ var drvParsed=JSON.parse(drvRaw); if(drvParsed && drvParsed.clientId) drv.clientId=drvParsed.clientId; } }catch(e){}
+function saveDrvSettings(){ try{ localStorage.setItem(DRV_KEY, JSON.stringify({clientId:drv.clientId})); }catch(e){} }
+function drvSetStatus(msg, cls){ var st=document.getElementById("drvStatus"); if(st){ st.textContent=msg||""; st.className="status-line"+(cls?" "+cls:""); } }
+function drvRenderConn(){
+  var on=!!(drv.token && Date.now()<drv.expiresAt);
+  var badge=document.getElementById("driveStatus"); if(badge){ badge.textContent=on? "已連結":"未連結"; badge.classList.toggle("on", on); }
+  var cs=document.getElementById("drvConnState"); if(cs) cs.textContent= on? "已連結（唯讀）。權杖到期後再撳「連結 Google Drive」即可。":"尚未連結。";
+  var dc=document.getElementById("btnDrvDisconnect"); if(dc) dc.disabled=!on;
+  var br=document.getElementById("drvBrowser"); if(br) br.style.display= on? "block":"none";
+}
+function loadGis(){
+  if(window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+  return new Promise(function(resolve, reject){
+    var s=document.createElement("script"); s.src="https://accounts.google.com/gsi/client"; s.async=true;
+    s.onload=function(){ resolve(); };
+    s.onerror=function(){ reject(new Error("載入唔到 Google 登入元件，請檢查網絡後再試。")); };
+    document.head.appendChild(s);
+  });
+}
+function drvConnect(){
+  var cid=document.getElementById("drvClientId").value.trim();
+  if(!cid){ drvSetStatus("請先貼上你嘅 Google OAuth Client ID，再撳「連結 Google Drive」。","err"); document.getElementById("drvClientId").focus(); return; }
+  drv.clientId=cid; saveDrvSettings();
+  drvSetStatus("正在開啟 Google 登入…");
+  loadGis().then(function(){
+    var tc=google.accounts.oauth2.initTokenClient({
+      client_id: drv.clientId,
+      scope: "https://www.googleapis.com/auth/drive.readonly",
+      callback: function(resp){
+        if(resp && resp.access_token){
+          drv.token=resp.access_token; drv.expiresAt=Date.now()+((resp.expires_in||3600)-60)*1000;
+          drvSetStatus("已連結 Google Drive（唯讀），可以搜尋同加入你嘅檔案。","good");
+          drvRenderConn(); drvSearch(true);
+        } else {
+          drvSetStatus("連結失敗：Google 冇回傳存取權杖，請再試一次。","err");
+        }
+      },
+      error_callback: function(err){
+        drvSetStatus("連結失敗："+(err && err.message? err.message : "Google 登入被取消或受阻。請確認 Client ID 正確，而且本網站來源已加入該 Client ID 嘅「已授權的 JavaScript 來源」。"),"err");
+      }
+    });
+    tc.requestAccessToken({prompt:""});
+  }).catch(function(err){ drvSetStatus("連結失敗："+(err && err.message? err.message:"未知錯誤"),"err"); });
+}
+function drvDisconnect(){
+  if(drv.token && window.google && google.accounts && google.accounts.oauth2){ try{ google.accounts.oauth2.revoke(drv.token, function(){}); }catch(e){} }
+  drv.token=null; drv.expiresAt=0; drv.files=[]; drv.nextPage="";
+  var list=document.getElementById("drvList"); if(list) list.innerHTML="";
+  drvSetStatus("已中斷連結。"); drvRenderConn();
+}
+function drvApi(url){
+  return fetch(url, {headers:{Authorization:"Bearer "+drv.token}}).then(function(r){
+    if(r.status===401){ var e=new Error("授權已過期，請重新連結 Google Drive。"); e.code="AUTH"; throw e; }
+    if(!r.ok){ var e2=new Error("Drive API 回覆 HTTP "+r.status); throw e2; }
+    return r;
+  });
+}
+function drvQueryStr(){
+  var parts=["trashed=false"];
+  var t=document.getElementById("drvType").value;
+  if(t) parts.push("mimeType='"+t+"'");
+  else parts.push("(mimeType='application/pdf' or mimeType='application/vnd.google-apps.document' or mimeType='text/plain')");
+  var q=document.getElementById("drvQuery").value.trim().replace(/'/g,"\\'");
+  if(q) parts.push("name contains '"+q+"'");
+  return parts.join(" and ");
+}
+function drvSearch(reset){
+  if(!drv.token){ drvSetStatus("請先連結 Google Drive。","err"); return; }
+  if(reset){ drv.nextPage=""; drv.files=[]; }
+  drvSetStatus("正在讀取 Drive 檔案清單…");
+  var url="https://www.googleapis.com/drive/v3/files?pageSize=30&orderBy=modifiedTime desc&fields="+encodeURIComponent("nextPageToken,files(id,name,mimeType,modifiedTime,size,webViewLink)")+"&q="+encodeURIComponent(drvQueryStr());
+  if(drv.nextPage) url+="&pageToken="+encodeURIComponent(drv.nextPage);
+  drvApi(url).then(function(r){ return r.json(); }).then(function(j){
+    drv.files=drv.files.concat(j.files||[]);
+    drv.nextPage=j.nextPageToken||"";
+    drvSetStatus(""); drvRenderList();
+  }).catch(function(err){
+    drvSetStatus("讀取失敗："+(err && err.message? err.message:"未知錯誤"),"err");
+    if(err && err.code==="AUTH"){ drv.token=null; drvRenderConn(); }
+  });
+}
+function drvFmtSize(n){
+  if(n==null || n==="") return "";
+  n=parseInt(n,10); if(isNaN(n)) return "";
+  if(n<1024) return n+" B"; if(n<1048576) return Math.round(n/1024)+" KB"; return (n/1048576).toFixed(1)+" MB";
+}
+function drvRenderList(){
+  var box=document.getElementById("drvList"); if(!box) return;
+  var more=document.getElementById("btnDrvMore"); if(more) more.style.display= drv.nextPage? "":"none";
+  if(!drv.files.length){ box.innerHTML='<div class="hint" style="padding:8px 0">搵唔到符合嘅檔案。試下改搜尋字眼或者檔案類型。</div>'; return; }
+  box.innerHTML=drv.files.map(function(f, i){
+    var kind= f.mimeType==="application/pdf"? "PDF" : f.mimeType==="application/vnd.google-apps.document"? "Google 文件" : f.mimeType==="text/plain"? "文字檔" : (f.mimeType||"");
+    var meta=[kind, (f.modifiedTime||"").slice(0,10), drvFmtSize(f.size)].filter(Boolean).join(" · ");
+    return '<div style="display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--border2)">'
+      +'<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+esc(f.name||"")+'">'+esc(f.name||"")+'</div>'
+      +'<div class="hint" style="margin:2px 0 0">'+esc(meta)+'</div></div>'
+      +'<button class="btn small primary" data-drv-add="'+i+'">加入文獻庫</button></div>';
+  }).join("");
+  box.querySelectorAll("[data-drv-add]").forEach(function(b){
+    b.addEventListener("click", function(){ drvImport(drv.files[parseInt(b.getAttribute("data-drv-add"),10)], b); });
+  });
+}
+function drvImport(f, btn){
+  if(!f) return;
+  if(btn){ btn.disabled=true; btn.textContent="下載中…"; }
+  drvSetStatus("正在從 Drive 下載「"+f.name+"」…");
+  var isDoc=f.mimeType==="application/vnd.google-apps.document";
+  var isText=f.mimeType==="text/plain";
+  var url= isDoc? "https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(f.id)+"/export?mimeType=application/pdf"
+               : "https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(f.id)+"?alt=media";
+  drvApi(url).then(function(r){ return isText? r.text() : r.blob(); }).then(function(data){
+    closeOverlay("driveOverlay");
+    openEdit(null);
+    if(isText){
+      var tEl=document.getElementById("fTitle"); if(tEl && !tEl.value) tEl.value=(f.name||"").replace(/\.(txt|md)$/i,"");
+      var ta=document.getElementById("fText"); if(ta){ ta.value=String(data||""); ta.classList.add("smart-filled"); }
+      if(f.webViewLink) markSmart("fUrl", f.webViewLink);
+      markSmart("fAccessed", todayStr());
+    } else {
+      var file=new File([data], isDoc? (f.name||"Google 文件")+".pdf" : (f.name||"drive.pdf"), {type:"application/pdf"});
+      processPdfUploadForForm(file);
+      if(f.webViewLink){ var fu=document.getElementById("fUrl"); if(fu && !fu.value){ fu.value=f.webViewLink; fu.classList.add("smart-filled"); } }
+      var fa=document.getElementById("fAccessed"); if(fa && !fa.value) fa.value=todayStr();
+    }
+    toast("已從 Google Drive 加入「"+(f.name||"檔案")+"」，請核對表格資料後按「儲存文獻」。");
+  }).catch(function(err){
+    drvSetStatus("下載失敗："+(err && err.message? err.message:"未知錯誤"),"err");
+    if(err && err.code==="AUTH"){ drv.token=null; drvRenderConn(); }
+  }).then(function(){ if(btn){ btn.disabled=false; btn.textContent="加入文獻庫"; } });
+}
+document.getElementById("btnDrive").addEventListener("click", function(){
+  closeSidebarMobile();
+  document.getElementById("drvClientId").value=drv.clientId||"";
+  drvRenderConn();
+  openOverlay("driveOverlay");
+});
+document.getElementById("btnDrvConnect").addEventListener("click", drvConnect);
+document.getElementById("btnDrvDisconnect").addEventListener("click", drvDisconnect);
+document.getElementById("btnDrvSearch").addEventListener("click", function(){ drvSearch(true); });
+document.getElementById("btnDrvMore").addEventListener("click", function(){ drvSearch(false); });
+document.getElementById("drvQuery").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); drvSearch(true); } });
+document.getElementById("drvClientId").addEventListener("change", function(){ drv.clientId=this.value.trim(); saveDrvSettings(); });
+
 document.getElementById("selNote").addEventListener("click", function(){
   hideSelBar();
   if(!ui.pendingQuote) return;
@@ -6106,7 +6363,7 @@ document.getElementById("btnSaveTransNote").addEventListener("click", function()
 });
 document.getElementById("btnReadme").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnDlReadme").addEventListener("click", function(){
-  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 「全部文獻」頁右邊設有「論文詳情」欄，按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（編號、筆記編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法），筆記編號與研究方法在新增／編輯表單填寫，按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 關鍵詞自動生成：喺表單「標籤／關鍵詞」欄下方或詳情欄按「✦ 自動生成關鍵詞」。原文有「Keywords／關鍵詞」欄優先照抄；否則有 AI 金鑰用 AI 根據題名、摘要、全文生成（用量計入 AI 使用額度，功能名「關鍵詞」），冇金鑰用本機詞頻抽取。生成嘅詞只加埋入現有標籤，唔覆蓋。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
+  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、JSTOR 穩定連結（先以 10.2307 DOI 向 Crossref／OpenAlex 查詢；擷取唔到時自動填好連結同類型，手動補題名、作者、年份、章節、出處同頁數即可儲存）、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。表單設有「頁數」欄，書籍章節／期刊論文嘅頁數範圍會帶入 Chicago 書目、APA 同 BibTeX 引用。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 直接讀 Google Drive：左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID 授權（drive.readonly 唯讀），可搜尋並下載你 Drive 嘅 PDF、Google 文件同文字檔加入文獻庫；權杖只留喺頁面記憶體，唔入備份。\n- 「全部文獻」頁右邊設有「論文詳情」欄，按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（編號、筆記編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法），筆記編號與研究方法在新增／編輯表單填寫，按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 關鍵詞自動生成：喺表單「標籤／關鍵詞」欄下方或詳情欄按「✦ 自動生成關鍵詞」。原文有「Keywords／關鍵詞」欄優先照抄；否則有 AI 金鑰用 AI 根據題名、摘要、全文生成（用量計入 AI 使用額度，功能名「關鍵詞」），冇金鑰用本機詞頻抽取。生成嘅詞只加埋入現有標籤，唔覆蓋。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
   md += "\n## 介面語言\n\n- 右上角可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。\n\n## AI 對話與用量\n\n- 「AI 對話」可開新對話，舊對話保存於本瀏覽器（唔入備份），喺「對話紀錄」隨時開返。\n- 可揀「回答長度」（簡短／標準／詳細）控制 token 用量；翻譯不受影響。\n- 左欄「AI 使用額度」顯示本機統計（本月／總次數與 tokens），並連去服務商官方用量頁對數。\n";
   if(uiLang==="en") md = EN_README_MD;
   download("README.md", md);
