@@ -418,6 +418,63 @@ a{color:inherit}
   .pt-prog{min-width:0;flex:1}
 }
 
+/* ---------- AI 對話 ---------- */
+.wrap.chat-mode{max-width:none;width:100%;height:100%;padding:0;display:flex;flex-direction:column}
+.main-scroll.chat-scroll{overflow:hidden}
+.chat-top{padding:16px 20px 12px;border-bottom:1px solid var(--border)}
+.chat-top-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.chat-top h1{font-size:21px;margin:0}
+.chat-top .sub{color:var(--text2);font-size:13px}
+.chat-ai-state{margin-left:auto;font-size:12.5px;color:var(--text3);display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chat-ai-state .dot-on{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.chat-ai-state .dot-off{width:8px;height:8px;border-radius:50%;background:var(--danger);display:inline-block}
+.scope-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.scope-label{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--text3)}
+.scope-seg{display:inline-flex;border:1px solid var(--border2);flex-wrap:wrap}
+.scope-seg button{padding:6px 13px;font-size:12.5px;min-height:34px;color:var(--text2);border-right:1px solid var(--border)}
+.scope-seg button:last-child{border-right:none}
+.scope-seg button.on{background:var(--accent);color:var(--accent-text);font-weight:700}
+.chat-ctx-info{font-size:12.5px;color:var(--text2)}
+.chat-ctx-info.warn{color:var(--warn)}
+.chat-pick{margin-top:10px;border:1px solid var(--border);max-height:190px;overflow-y:auto;background:var(--bg)}
+.chat-pick-row{display:flex;gap:9px;align-items:flex-start;padding:8px 12px;border-bottom:1px solid var(--border);font-size:13.5px;cursor:pointer}
+.chat-pick-row:last-child{border-bottom:none}
+.chat-pick-row:hover{background:var(--sidebar-hover)}
+.chat-pick-row input{width:17px;height:17px;margin-top:3px;accent-color:#0d0d0d;flex:0 0 17px}
+.chat-pick-row .t{flex:1;min-width:0;line-height:1.5}
+.chat-pick-row .m{font-size:12px;color:var(--text3)}
+.chat-quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chat-quick button{border:1px solid var(--border2);background:var(--bg);padding:5px 11px;font-size:12.5px;min-height:30px;color:var(--text2)}
+.chat-quick button:hover{background:var(--chip);color:var(--text)}
+.chat-msgs{flex:1;overflow-y:auto;min-height:0;padding:18px 20px 10px}
+.chat-msgs-inner{max-width:860px;margin:0 auto}
+.chat-empty{border:1px dashed var(--border2);padding:40px 26px;text-align:center;margin-top:12px}
+.chat-empty h2{margin:0 0 8px;font-size:18px}
+.chat-empty p{color:var(--text2);margin:0 auto;max-width:520px;font-size:13.5px;line-height:1.7}
+.msg{display:flex;margin-bottom:16px;animation:fadeUp .2s ease both}
+.msg.user{justify-content:flex-end}
+.msg-bubble{max-width:82%;padding:11px 15px;font-size:14px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+.msg.user .msg-bubble{background:var(--accent);color:var(--accent-text)}
+.msg.ai .msg-bubble{background:var(--sidebar);border:1px solid var(--border);color:var(--text)}
+.msg.err .msg-bubble{background:var(--danger-bg);border:1px solid var(--danger);color:var(--text)}
+.msg-role{font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--text3);margin-bottom:5px}
+.msg-actions{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.msg-loading{display:inline-flex;align-items:center;gap:9px;color:var(--text2);font-size:13.5px}
+.msg-loading .spin{display:inline-block;width:17px;height:17px;border:3px solid var(--border2);border-top-color:var(--text);border-radius:50%;animation:spin .8s linear infinite}
+.chat-inputbar{border-top:1px solid var(--border);padding:12px 20px 14px;background:var(--bg)}
+.chat-input-inner{max-width:860px;margin:0 auto}
+.chat-input-row{display:flex;gap:8px;align-items:flex-end}
+.chat-input-row textarea{flex:1;border:1px solid var(--border2);padding:10px 12px;font-size:14.5px;line-height:1.6;resize:vertical;min-height:46px;max-height:150px;background:var(--bg)}
+.chat-input-row textarea:focus{outline:2px solid var(--text3);outline-offset:-1px}
+.chat-input-hint{font-size:11.5px;color:var(--text3);margin-top:7px;line-height:1.6}
+@media (max-width:720px){
+  .chat-top{padding:13px 14px 10px}
+  .chat-msgs{padding:14px 12px 8px}
+  .chat-inputbar{padding:10px 12px 12px}
+  .msg-bubble{max-width:94%}
+  .chat-ai-state{margin-left:0}
+}
+
 /* ---------- Modal ---------- */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;z-index:60;padding:28px 14px}
 .overlay.open{display:flex}
@@ -518,6 +575,7 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
       <button class="nav-item" data-view="recent"><span class="ic">◷</span>最近閱讀</button>
       <button class="nav-item" data-view="reading"><span class="ic">▤</span>閱讀中<span class="cnt" id="cntReading"></span></button>
       <button class="nav-item" data-view="papers"><span class="ic">☰</span>論文列表<span class="cnt" id="cntPapers"></span></button>
+      <button class="nav-item" data-view="chat"><span class="ic">💬</span>AI 對話</button>
       <div class="sb-label">常用資料庫<span class="sb-hint">一按開啟 ↗</span></div>
       <div id="quickLinks"></div>
       <button class="nav-item" data-view="links"><span class="ic">↗</span>管理連結</button>
@@ -533,7 +591,7 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
     <div class="sb-foot" id="sbFoot">
       <button class="sb-foot-toggle" id="sbFootToggle" aria-expanded="true" aria-controls="sbFootBody"><span class="sb-foot-label">工具與設定</span><span class="sb-foot-state" aria-hidden="true"></span><span class="sb-foot-chev" aria-hidden="true">▾</span></button>
       <div class="sb-foot-body" id="sbFootBody">
-      <button class="nav-item" id="btnAiSettings"><span class="ic">譯</span>AI 翻譯設定<span class="cnt ai-status" id="aiStatus">未設定</span></button>
+      <button class="nav-item" id="btnAiSettings"><span class="ic">譯</span>AI 設定（翻譯／對話）<span class="cnt ai-status" id="aiStatus">未設定</span></button>
       <button class="nav-item" id="btnExportSel"><span class="ic">⤴</span>匯出至 NotebookLM</button>
       <button class="nav-item" id="btnFootnotes"><span class="ic">¶</span>匯出引用</button>
       <button class="nav-item" id="btnBackup"><span class="ic">⭳</span>匯出備份（JSON）</button>
@@ -767,9 +825,10 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
       <details>
         <summary>AI 功能（需自備金鑰）</summary>
         <ul>
-          <li>於左欄「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq）。金鑰僅儲存於本瀏覽器，不會納入備份。</li>
+          <li>於左欄「AI 設定（翻譯／對話）」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq）。金鑰僅儲存於本瀏覽器，不會納入備份。翻譯、摘要與對話共用同一金鑰與模型設定。</li>
           <li>閱讀器可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。</li>
           <li>「AI 摘要」可摘要全文或選取部分，結果顯示於右欄，可複製或存為筆記。</li>
+          <li>左欄「AI 對話」：揀提問範圍（目前列表／全部文獻／自選文獻／單篇），輸入問題後，AI 會根據所選文獻的題名、摘要、筆記與全文節錄回答，並以 [1]、[2] 標示引用來源；亦可用頁面上的快捷問題（總結重點、共通點與分歧、分類整理、研究缺口、文獻回顧大綱）。在「全部文獻」詳情欄按「問 AI（以此篇提問）」或在閱讀器按「問 AI」，會直接以該篇為範圍開啟對話。範圍只有單篇時，回答下方可按「存為呢篇嘅筆記」保存。對話內容只保留於今個工作階段，不會寫入備份；提問時所選文獻內容會傳送給你自選的 AI 服務商，費用按你的帳戶計算。</li>
           <li>新增／編輯表單的「生成摘要」會先查閱公開摘要，查不到才以 AI 依全文生成，填入欄位供核對。</li>
         </ul>
       </details>
@@ -798,9 +857,9 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
 <!-- ============ AI SETTINGS MODAL ============ -->
 <div class="overlay" id="aiOverlay">
   <div class="modal">
-    <div class="modal-head"><h2>AI 翻譯設定（連結自己的 AI）</h2><button data-close="aiOverlay">✕</button></div>
+    <div class="modal-head"><h2>AI 設定（連結自己的 AI）</h2><button data-close="aiOverlay">✕</button></div>
     <div class="modal-body">
-      <div class="ai-note"><strong>你的 API 金鑰只會存在這個瀏覽器</strong>（localStorage），不會上載到任何伺服器、不會寫入備份檔，分享這個網站給朋友也不會帶走你的金鑰。翻譯時，瀏覽器會直接連去你選的 AI 服務商，費用按你自己的帳戶計算；<strong>OpenRouter 同 Groq 有免費金鑰同免費模型，唔使畀錢</strong>（有每分鐘／每日用量上限）。清除瀏覽器資料或按下方「清除金鑰」即可移除。</div>
+      <div class="ai-note"><strong>你的 API 金鑰只會存在這個瀏覽器</strong>（localStorage），不會上載到任何伺服器、不會寫入備份檔，分享這個網站給朋友也不會帶走你的金鑰。翻譯、摘要同「AI 對話」時，瀏覽器會直接連去你選的 AI 服務商，並將你揀選範圍內的文獻內容（題名、摘要、筆記、全文節錄）傳送給該服務商作答，費用按你自己的帳戶計算；<strong>OpenRouter 同 Groq 有免費金鑰同免費模型，唔使畀錢</strong>（有每分鐘／每日用量上限）。清除瀏覽器資料或按下方「清除金鑰」即可移除。</div>
       <div class="field"><label>AI 服務商</label>
         <span class="select-wrap"><select id="aiProvider">
           <option value="gemini">Google Gemini</option>
@@ -892,7 +951,7 @@ var DEFAULT_LINKS = [
   {id:"dl5", name:"NotebookLM", url:"https://notebooklm.google.com/", note:""}
 ];
 var state = load();
-var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, sort:"recent", selectMode:false, selected:{}, readerId:null, paperId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null, editingNoteId:null, editingPaperNoteId:null, libDetailsHidden:false };
+var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, sort:"recent", selectMode:false, selected:{}, readerId:null, paperId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null, editingNoteId:null, editingPaperNoteId:null, libDetailsHidden:false, chatScope:"filtered", chatPick:{}, chatSingleId:null, chatMessages:[], chatBusy:false };
 
 function load(){
   try{
@@ -978,7 +1037,7 @@ function allTags(){
 function viewTitle(){
   if(ui.view==="links") return "常用資料庫連結";
   if(ui.collection) return "📁 "+ui.collection;
-  return {all:"全部文獻",pinned:"置頂",starred:"星標",recent:"最近閱讀",reading:"閱讀中",papers:"論文列表"}[ui.view] || "全部文獻";
+  return {all:"全部文獻",pinned:"置頂",starred:"星標",recent:"最近閱讀",reading:"閱讀中",papers:"論文列表",chat:"AI 對話"}[ui.view] || "全部文獻";
 }
 
 /* ================= Library view ================= */
@@ -990,8 +1049,8 @@ function retrBadge(it){
 }
 function renderLibrary(){
   var root = document.getElementById("viewRoot");
-  root.classList.remove("reader-mode"); root.classList.remove("papers-mode"); root.classList.add("lib-mode");
-  document.getElementById("mainScroll").classList.remove("reader-scroll"); document.getElementById("mainScroll").classList.remove("papers-scroll");
+  root.classList.remove("reader-mode"); root.classList.remove("papers-mode"); root.classList.remove("chat-mode"); root.classList.add("lib-mode");
+  document.getElementById("mainScroll").classList.remove("reader-scroll"); document.getElementById("mainScroll").classList.remove("papers-scroll"); document.getElementById("mainScroll").classList.remove("chat-scroll");
   var list = filteredItems();
   var libSel=null;
   if(state.items.length && list.length){
@@ -1135,6 +1194,7 @@ function libraryDetailsHtml(it){
     + '<button class="btn" id="btnLibPdf">'+(hasPdfSource(it)?"打開原 PDF":(it.doi?"⭳ 自動抓取 PDF（以 DOI）":"打開原 PDF（未上載）"))+'</button>'
     + '<div class="detail-actions-row"><button class="btn" id="btnLibCopyCite">複製引用</button><button class="btn" id="btnLibCiteBox">引用格式</button><button class="btn" id="btnLibEdit">編輯</button></div>'
     + '<button class="btn" id="btnLibCheck">查撤稿</button>'
+    + '<button class="btn" id="btnLibChat">💬 問 AI（以此篇提問）</button>'
     + '<div>'+retrBadge(it)+'</div>'
     + '</div>'
     + '<h3 class="detail-title">'+esc(it.title||"（無題名）")+'</h3>'
@@ -1198,6 +1258,7 @@ function bindLibraryDetails(root, it){
   var bx=q("#btnLibCiteBox"); if(bx) bx.addEventListener("click", function(){ openCite(it.id); });
   var be=q("#btnLibEdit"); if(be) be.addEventListener("click", function(){ openEdit(it.id); });
   var bk=q("#btnLibCheck"); if(bk) bk.addEventListener("click", function(){ checkRetraction(it.id, true); });
+  var bch=q("#btnLibChat"); if(bch) bch.addEventListener("click", function(){ openChatWithItem(it.id); });
   var bs=q("#btnLibStar"); if(bs) bs.addEventListener("click", function(){ it.starred=!it.starred; it.updatedAt=Date.now(); save(); render(); });
   var bh=q("#btnLibHide"); if(bh) bh.addEventListener("click", function(){ ui.libDetailsHidden=true; render(); });
   var bt=q("#btnLibTrans"); if(bt) bt.addEventListener("click", function(){ openReader(it.id); toast("已打開閱讀器，請按上方「翻譯全文」或選取文字翻譯；譯文會自動存入筆記欄。"); });
@@ -1284,8 +1345,8 @@ function translationInfo(it){
 }
 function renderPapers(){
   var root=document.getElementById("viewRoot");
-  root.classList.remove("reader-mode","lib-mode"); root.classList.add("papers-mode");
-  var ms=document.getElementById("mainScroll"); ms.classList.remove("reader-scroll"); ms.classList.add("papers-scroll");
+  root.classList.remove("reader-mode","lib-mode","chat-mode"); root.classList.add("papers-mode");
+  var ms=document.getElementById("mainScroll"); ms.classList.remove("reader-scroll"); ms.classList.remove("chat-scroll"); ms.classList.add("papers-scroll");
   var list=filteredItems();
   var types=["全部類型","期刊論文","書籍","書籍章節","檔案","報紙","報告","學位論文","網頁","其他"];
   var html='<div class="papers-top"><h1>論文列表</h1><span class="sub">'+list.length+' 篇論文 · 表格一覽。按任何一行，會去「全部文獻」頁喺右邊詳情欄顯示該篇詳情。</span>'
@@ -1339,11 +1400,196 @@ function bindPapersFilters(root){
   var cf=document.getElementById("btnPapersClear");
   if(cf) cf.addEventListener("click", function(){ ui.query=""; var gs=document.getElementById("globalSearch"); if(gs) gs.value=""; ui.type="全部類型"; ui.status="全部狀態"; ui.tag=null; ui.collection=null; render(); });
 }
+/* ================= AI 對話（NotebookLM 式，BYOK 同一金鑰） =================
+   用左欄「AI 設定」同一條金鑰。提問範圍可揀：目前列表（跟篩選／搜尋）、
+   全部文獻、自選文獻、單篇。送出時只將範圍內文獻的題名／作者／年份／
+   出處／標籤／摘要／筆記／全文節錄傳給用戶自選的 AI 服務商；對話內容
+   只保留喺今個工作階段的記憶體（ui.chatMessages），唔寫入文獻庫備份。 */
+var CHAT_CTX_BUDGET = 26000;   /* 傳送給 AI 的來源內容總字數上限 */
+var CHAT_PER_ITEM = 3200;      /* 每篇全文＋筆記節錄上限 */
+function chatScopeItems(){
+  if(ui.chatScope==="all") return state.items.slice();
+  if(ui.chatScope==="single"){
+    var it = ui.chatSingleId ? itemById(ui.chatSingleId) : null;
+    if(it) return [it];
+    if(ui.paperId && itemById(ui.paperId)) return [itemById(ui.paperId)];
+    return state.items.length ? [state.items[0]] : [];
+  }
+  if(ui.chatScope==="pick") return state.items.filter(function(i){ return ui.chatPick[i.id]; });
+  return filteredItems();
+}
+function chatItemBlock(it, idx, budget){
+  var head = "["+(idx+1)+"] 題名："+(it.title||"（無題名）")
+    +"\n作者："+(it.authors||"—")+"｜年份："+(it.year||"—")+"｜出處："+(it.container||"—")
+    +(it.collection? "｜資料夾："+it.collection : "")
+    +((it.tags&&it.tags.length)? "｜標籤："+it.tags.join("、") : "");
+  var parts=[head];
+  if(it.abstract) parts.push("摘要："+it.abstract);
+  var notes=(it.notes||[]).map(function(n){ return (n.quote? "引文：「"+n.quote+"」 " : "")+(n.text||""); }).filter(function(s){ return s.trim(); }).join("\n");
+  if(notes) parts.push("我的筆記：\n"+notes);
+  if(it.fullText) parts.push("全文節錄：\n"+it.fullText);
+  var block=parts.join("\n");
+  if(block.length>budget) block=block.slice(0,budget)+"\n（此篇內容較長，已節錄）";
+  return block;
+}
+function buildChatContext(items){
+  var blocks=[], used=0, truncated=false;
+  items.forEach(function(it, idx){
+    var remain = CHAT_CTX_BUDGET - used;
+    if(remain<=0){ truncated=true; return; }
+    var budget = Math.min(CHAT_PER_ITEM, remain);
+    var b = chatItemBlock(it, idx, budget);
+    if(b.length>=budget && (it.fullText||"").length + (it.abstract||"").length > budget) truncated=true;
+    blocks.push(b); used+=b.length;
+  });
+  return { text: blocks.join("\n\n———\n\n"), chars: used, truncated: truncated, count: blocks.length };
+}
+function chatPrompt(question, ctx){
+  var hist = ui.chatMessages.filter(function(m){ return m.role==="user" || m.role==="ai"; }).slice(-6).map(function(m){
+    return (m.role==="user"? "使用者：" : "AI：")+String(m.text||"").slice(0,1500);
+  }).join("\n\n");
+  return "你是一個學術研究助理，正在協助一位歷史研究者使用佢自己的文獻庫。請只根據下方提供的來源內容回答；來源無提及的，不要當作事實陳述，要講明「所選文獻未有提及」。\n"
+    + "回答要求：\n"
+    + "・以繁體中文回答（除非使用者用其他語言提問，就跟返該語言）。\n"
+    + "・引用來源時用方括號編號標示，例如 [1]、[2]，編號對應下方來源清單順序。\n"
+    + "・涉及比較、共通點或分歧時，逐篇對照，不要混為一談。\n"
+    + "・保持學術語氣，準確保留人名、年份、地名與術語；不要捏造頁碼或引文。\n"
+    + "・答案長短視問題而定：簡單問題簡潔答，分析型問題可用分點組織。\n\n"
+    + "===== 來源（共 "+ctx.count+" 篇） =====\n"+ctx.text+"\n===== 來源完 =====\n\n"
+    + (hist? "先前對話：\n"+hist+"\n\n" : "")
+    + "使用者問題："+question;
+}
+function openChatWithItem(id){
+  if(!itemById(id)) return;
+  ui.chatScope="single"; ui.chatSingleId=id; ui.paperId=id;
+  ui.readerId=null; ui.view="chat"; ui.collection=null;
+  closeSidebarMobile(); render();
+}
+function renderChat(){
+  var root=document.getElementById("viewRoot");
+  root.classList.remove("reader-mode","papers-mode","lib-mode"); root.classList.add("chat-mode");
+  var ms=document.getElementById("mainScroll"); ms.classList.remove("reader-scroll","papers-scroll"); ms.classList.add("chat-scroll");
+  if(ui.chatScope==="pick" && !Object.keys(ui.chatPick).length && state.items.length){
+    /* 首次入自選模式：預設勾選目前列表，方便微調 */
+    filteredItems().forEach(function(i){ ui.chatPick[i.id]=1; });
+  }
+  var items=chatScopeItems();
+  var ctx=buildChatContext(items);
+  var scopes=[["filtered","目前列表"],["all","全部文獻"],["pick","自選文獻"],["single","單篇"]];
+  var singleIt = ui.chatScope==="single" ? (items[0]||null) : null;
+  var html='<div class="chat-top"><div class="chat-top-row"><h1>AI 對話</h1><span class="sub">根據你揀選的文獻提問，例如比較共通點、總結重點、整理研究缺口。</span>'
+    + '<span class="chat-ai-state">'+(ai.key? '<span class="dot-on"></span>已連結 '+esc(aiProviderName())+' · '+esc(ai.model||AI_DEFAULT_MODEL[ai.provider]||"") : '<span class="dot-off"></span>尚未設定 AI 金鑰')+'<button class="btn small" id="btnChatAiSettings">AI 設定</button></span></div>'
+    + '<div class="scope-row"><span class="scope-label">提問範圍</span><span class="scope-seg" role="group" aria-label="提問範圍">'
+    + scopes.map(function(s){ return '<button data-scope="'+s[0]+'"'+(ui.chatScope===s[0]?' class="on"':"")+'>'+s[1]+'</button>'; }).join("")
+    + '</span>'
+    + (ui.chatScope==="single"
+        ? '<span class="select-wrap"><select id="chatSingleSel" aria-label="選擇單篇文獻">'+state.items.map(function(i){ return '<option value="'+i.id+'"'+(singleIt&&i.id===singleIt.id?" selected":"")+'>'+esc((i.title||"（無題名）").slice(0,60))+'</option>'; }).join("")+'</select></span>'
+        : "")
+    + '<span class="chat-ctx-info'+(ctx.truncated?" warn":"")+'">將傳送 '+ctx.count+' 篇 · 約 '+ctx.chars.toLocaleString()+' 字'+(ctx.truncated?"（內容較長，已節錄每篇開頭部分）":"")+'</span>'
+    + (ui.chatMessages.length? '<button class="btn small" id="btnChatClear" style="margin-left:auto">清除對話</button>' : "")
+    + '</div>';
+  if(ui.chatScope==="pick"){
+    html+='<div class="chat-pick" id="chatPickList">'
+      + (state.items.length? state.items.map(function(i){
+          return '<label class="chat-pick-row"><input type="checkbox" data-chatpick="'+i.id+'"'+(ui.chatPick[i.id]?" checked":"")+'><span class="t">'+esc(i.title||"（無題名）")+'<div class="m">'+esc(i.authors||"")+(i.year?" · "+esc(i.year):"")+(i.container?" · "+esc(i.container):"")+'</div></span></label>';
+        }).join("") : '<div style="padding:14px;font-size:13px;color:var(--text3)">文獻庫尚無文獻。</div>')
+      + '</div>';
+  }
+  html+='<div class="chat-quick">'
+    + ["總結呢批文獻嘅重點","呢批文獻有咩共通點同分歧？","按主題幫我分類整理呢批文獻","呢批文獻有咩研究缺口或未答嘅問題？","幫我寫一段文獻回顧大綱"].map(function(q){ return '<button data-quick="'+esc(q)+'">'+esc(q)+'</button>'; }).join("")
+    + '</div></div>'
+    + '<div class="chat-msgs" id="chatMsgs"><div class="chat-msgs-inner" id="chatMsgsInner"></div></div>'
+    + '<div class="chat-inputbar"><div class="chat-input-inner"><div class="chat-input-row">'
+    + '<textarea id="chatInput" rows="2" placeholder="輸入問題，例如：呢幾篇講日佔教育有咩共通點？（Enter 傳送，Shift+Enter 換行）" aria-label="輸入問題"></textarea>'
+    + '<button class="btn primary" id="btnChatSend"'+(ui.chatBusy?" disabled":"")+'>'+(ui.chatBusy?"傳送中…":"傳送")+'</button>'
+    + '</div><div class="chat-input-hint">提問會將上方範圍內的文獻內容（題名、摘要、筆記、全文節錄）傳送給你自選的 AI 服務商作答，費用按你的帳戶計算。AI 回答可能有誤，引用前請對照原文核實。</div></div></div>';
+  root.innerHTML=html;
+  renderChatMessages();
+  bindChat(root);
+}
+function renderChatMessages(){
+  var inner=document.getElementById("chatMsgsInner"); if(!inner) return;
+  var items=chatScopeItems();
+  if(!ui.chatMessages.length && !ui.chatBusy){
+    inner.innerHTML='<div class="chat-empty"><h2>揀好範圍，就可以開始問</h2><p>上方揀提問範圍（目前列表／全部／自選／單篇），再輸入問題。AI 會根據所選文獻的摘要、筆記同全文節錄回答，並以 [1]、[2] 標示引用來源。例如可以問：「呢幾篇有咩共通點？」「幫我總結呢篇」「邊篇最支持我嘅論點？」</p></div>';
+    return;
+  }
+  var canSaveNote = items.length===1;
+  var h=ui.chatMessages.map(function(m, idx){
+    if(m.role==="user") return '<div class="msg user"><div class="msg-bubble">'+esc(m.text)+'</div></div>';
+    if(m.role==="err") return '<div class="msg err"><div class="msg-bubble"><div class="msg-role">未能完成</div>'+esc(m.text)+'</div></div>';
+    return '<div class="msg ai"><div class="msg-bubble"><div class="msg-role">AI 回答'+(m.scopeLabel?' · 根據 '+esc(m.scopeLabel):"")+'</div>'+esc(m.text)
+      + '<div class="msg-actions"><button class="mini-btn" data-chat-copy="'+idx+'">複製回答</button>'
+      + (canSaveNote? '<button class="mini-btn" data-chat-note="'+idx+'">存為呢篇嘅筆記</button>' : "")
+      + '</div></div></div>';
+  }).join("");
+  if(ui.chatBusy) h+='<div class="msg ai"><div class="msg-bubble"><span class="msg-loading"><span class="spin"></span>AI 正在閱讀所選文獻並思考…</span></div></div>';
+  inner.innerHTML=h;
+  var box=document.getElementById("chatMsgs"); if(box) box.scrollTop=box.scrollHeight;
+  inner.querySelectorAll("[data-chat-copy]").forEach(function(b){ b.addEventListener("click", function(){
+    var m=ui.chatMessages[parseInt(b.getAttribute("data-chat-copy"),10)]; if(m) copyText(m.text, "回答已複製。");
+  }); });
+  inner.querySelectorAll("[data-chat-note]").forEach(function(b){ b.addEventListener("click", function(){
+    var m=ui.chatMessages[parseInt(b.getAttribute("data-chat-note"),10)];
+    var it=chatScopeItems()[0]; if(!m||!it) return;
+    it.notes=it.notes||[];
+    it.notes.unshift({ id:uid(), quote:"", text:"【AI 對話】\n問題："+(m.q||"")+"\n\n"+m.text, createdAt:Date.now() });
+    it.updatedAt=Date.now(); save(); toast("已存為「"+(it.title||"文獻")+"」的筆記。");
+  }); });
+}
+function sendChat(question){
+  question=String(question||"").trim();
+  if(!question || ui.chatBusy) return;
+  if(!aiReady()) return;
+  var items=chatScopeItems();
+  if(!items.length){ toast("提問範圍內未有文獻，請先加入文獻或調整範圍。"); return; }
+  var ctx=buildChatContext(items);
+  if(!ctx.count){ toast("未能整理所選文獻內容，請調整範圍再試。"); return; }
+  var scopeLabel = ctx.count+" 篇文獻";
+  var prompt = chatPrompt(question, ctx);
+  ui.chatMessages.push({ role:"user", text:question });
+  ui.chatBusy=true;
+  var ta=document.getElementById("chatInput"); if(ta) ta.value="";
+  var sendBtn=document.getElementById("btnChatSend"); if(sendBtn){ sendBtn.disabled=true; sendBtn.textContent="傳送中…"; }
+  renderChatMessages();
+  aiCallRaw(prompt).then(function(out){
+    ui.chatBusy=false;
+    ui.chatMessages.push({ role:"ai", text:String(out||"").trim()||"AI 沒有回傳內容。", q:question, scopeLabel:scopeLabel });
+    if(ui.view==="chat"){ renderChatMessages(); var b=document.getElementById("btnChatSend"); if(b){ b.disabled=false; b.textContent="傳送"; } var t=document.getElementById("chatInput"); if(t) t.focus(); }
+  }).catch(function(err){
+    ui.chatBusy=false;
+    ui.chatMessages.push({ role:"err", text:"回答失敗："+(err && err.message? err.message : "請稍後再試。")+" 請喺「AI 設定」檢查金鑰與模型名稱，或稍後再試。" });
+    if(ui.view==="chat"){ renderChatMessages(); var b2=document.getElementById("btnChatSend"); if(b2){ b2.disabled=false; b2.textContent="傳送"; } }
+  });
+}
+function bindChat(root){
+  var st=document.getElementById("btnChatAiSettings"); if(st) st.addEventListener("click", openAiSettings);
+  root.querySelectorAll("[data-scope]").forEach(function(b){ b.addEventListener("click", function(){
+    ui.chatScope=b.getAttribute("data-scope");
+    if(ui.chatScope==="single" && !ui.chatSingleId && ui.paperId) ui.chatSingleId=ui.paperId;
+    render();
+  }); });
+  var sel=document.getElementById("chatSingleSel"); if(sel) sel.addEventListener("change", function(){ ui.chatSingleId=sel.value; ui.paperId=sel.value; render(); });
+  root.querySelectorAll("[data-chatpick]").forEach(function(c){ c.addEventListener("change", function(){
+    var id=c.getAttribute("data-chatpick");
+    if(c.checked) ui.chatPick[id]=1; else delete ui.chatPick[id];
+    render();
+  }); });
+  root.querySelectorAll("[data-quick]").forEach(function(b){ b.addEventListener("click", function(){ sendChat(b.getAttribute("data-quick")); }); });
+  var clear=document.getElementById("btnChatClear"); if(clear) clear.addEventListener("click", function(){ ui.chatMessages=[]; render(); toast("已清除對話。"); });
+  var send=document.getElementById("btnChatSend"); if(send) send.addEventListener("click", function(){ var ta=document.getElementById("chatInput"); sendChat(ta? ta.value : ""); });
+  var ta=document.getElementById("chatInput");
+  if(ta){
+    ta.addEventListener("keydown", function(e){ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); sendChat(ta.value); } });
+    ta.focus();
+  }
+}
+
 /* ================= Links view ================= */
 function renderLinks(){
   var root=document.getElementById("viewRoot");
-  root.classList.remove("reader-mode"); root.classList.remove("papers-mode"); root.classList.remove("lib-mode");
-  document.getElementById("mainScroll").classList.remove("reader-scroll"); document.getElementById("mainScroll").classList.remove("papers-scroll");
+  root.classList.remove("reader-mode"); root.classList.remove("papers-mode"); root.classList.remove("lib-mode"); root.classList.remove("chat-mode");
+  document.getElementById("mainScroll").classList.remove("reader-scroll"); document.getElementById("mainScroll").classList.remove("papers-scroll"); document.getElementById("mainScroll").classList.remove("chat-scroll");
   var html='<div class="page-head"><h1>常用資料庫連結</h1><span class="sub">'+state.links.length+' 個連結</span></div>'
     + '<p style="color:var(--text2);font-size:14px;margin:6px 0 4px">自訂常用檢索平台，按「開啟」直接跳轉搜尋。用每張卡的 ↑ ↓ 掣或拖放 ⋮⋮ 手柄調整順序，左欄捷徑與文獻庫頂部會跟住同一順序顯示。</p>'
     + '<div style="margin-top:12px"><button class="btn primary" id="btnNewLink">＋ 新增連結</button></div>';
@@ -1761,8 +2007,8 @@ function jumpToNote(it, note){
 function renderReader(){
   var it=itemById(ui.readerId); if(!it){ ui.view="all"; renderLibrary(); return; }
   var root=document.getElementById("viewRoot");
-  root.classList.add("reader-mode"); root.classList.remove("papers-mode"); root.classList.remove("lib-mode");
-  document.getElementById("mainScroll").classList.add("reader-scroll"); document.getElementById("mainScroll").classList.remove("papers-scroll");
+  root.classList.add("reader-mode"); root.classList.remove("papers-mode"); root.classList.remove("lib-mode"); root.classList.remove("chat-mode");
+  document.getElementById("mainScroll").classList.add("reader-scroll"); document.getElementById("mainScroll").classList.remove("papers-scroll"); document.getElementById("mainScroll").classList.remove("chat-scroll");
   var bodyText = it.fullText || it.abstract || "";
   var pdfMode = hasPdfSource(it) && ui.pdfFailedFor!==it.id;
   var html='<div class="reader-shell'+(ui.readerTopHidden?' top-collapsed':'')+'"><button class="btn small btn-topshow" id="btnTopShow" title="顯示頂部搜尋欄、標題工具列同 PDF 工具列">⌄ 工具列</button><div id="readerTop"><div class="reader-toprow"><span style="display:inline-flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="btnBack">← 返回列表</button><button class="btn small" id="btnReaderDetails">論文詳情</button></span><button class="btn small" id="btnTopHide" title="收起頂部搜尋欄、標題工具列同 PDF 工具列，騰出更多閱讀空間">收起工具列 ⌃</button></div>'
@@ -1777,6 +2023,7 @@ function renderReader(){
    +   '<button class="btn small" id="btnCheck2">查撤稿</button>'
    +   '<button class="btn small" id="btnTransFull">譯 翻譯全文</button>'
    +   '<button class="btn small" id="btnSummary">摘 AI 摘要</button>'
+   +   '<button class="btn small" id="btnReaderChat">💬 問 AI</button>'
    +   '<button class="btn small" id="btnUndo" title="復原上一步新增嘅標註或筆記（Ctrl/⌘+Z）">↩ 復原</button>'
    +   '<button class="btn small" id="btnTransSettings">AI 設定</button>'
    +   '<button class="btn small" id="btnPdfReader">'+(pdfMode?"⭱ 更換 PDF":"⭱ 上載 PDF")+'</button>'
@@ -1841,6 +2088,7 @@ function renderReader(){
   });
   document.getElementById("btnTransSettings").addEventListener("click", openAiSettings);
   document.getElementById("btnSummary").addEventListener("click", function(){ startSummary(it.fullText || it.abstract || ""); });
+  document.getElementById("btnReaderChat").addEventListener("click", function(){ if(syncPdfProgress._t){ clearTimeout(syncPdfProgress._t); syncPdfProgress._t=null; save(); } openChatWithItem(it.id); });
   bindNotesPanel(it);
   bindColDivider();
   document.getElementById("btnPdfReader").addEventListener("click", function(){ document.getElementById("pdfFileReader").click(); });
@@ -4106,7 +4354,7 @@ function render(){
   if(ui.readerId && itemById(ui.readerId)){ renderReader(); return; }
   ui.readerId=null;
   document.querySelector(".app").classList.remove("topbar-hidden");
-  if(ui.view==="links") renderLinks(); else if(ui.view==="papers") renderPapers(); else renderLibrary();
+  if(ui.view==="links") renderLinks(); else if(ui.view==="papers") renderPapers(); else if(ui.view==="chat") renderChat(); else renderLibrary();
 }
 function closeSidebarMobile(){ document.getElementById("sidebar").classList.remove("open"); document.getElementById("scrim").classList.remove("show"); }
 
