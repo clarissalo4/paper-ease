@@ -353,7 +353,7 @@ a{color:inherit}
 .detail-actions-row .btn{flex:1}
 .detail-title{font-family:"Noto Serif TC",Georgia,serif;font-size:18px;font-weight:700;line-height:1.5;margin:16px 0 2px}
 .detail-authors{font-size:13.5px;color:var(--text2);line-height:1.6}
-.detail-dl{display:grid;grid-template-columns:52px minmax(0,1fr);gap:7px 12px;margin-top:16px;font-size:13.5px}
+.detail-dl{display:grid;grid-template-columns:68px minmax(0,1fr);gap:7px 12px;margin-top:16px;font-size:13.5px}
 .detail-dl dt{color:var(--text3);font-size:12.5px;padding-top:1px}
 .detail-dl dd{margin:0;word-break:break-word;line-height:1.6}
 .detail-dl dd a{color:inherit;text-decoration:underline;text-underline-offset:2px}
@@ -396,26 +396,36 @@ a{color:inherit}
   .lib-side{position:static;max-height:none}
 }
 
-/* ---------- 論文列表（表格） ---------- */
-.papers-table-wrap{flex:1;min-height:0;overflow-y:auto;padding:4px 18px 30px}
-.papers-table{width:100%;border-collapse:collapse;font-size:13.5px}
-.papers-table th{text-align:left;font-size:12px;letter-spacing:.05em;color:var(--text3);font-weight:700;padding:10px 12px;border-bottom:2px solid var(--border2);white-space:nowrap}
-.papers-table td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.55}
+/* ---------- 論文列表（表格：編號／筆記編號／第一作者／出版年份／文章題目／文章連結／關鍵字／文章類型／研究方法） ---------- */
+.papers-table-wrap{flex:1;min-height:0;overflow:auto;padding:4px 18px 30px}
+.papers-table{width:100%;min-width:1060px;border-collapse:collapse;font-size:13.5px}
+.papers-table th{text-align:left;font-size:12px;letter-spacing:.05em;color:var(--text3);font-weight:700;padding:10px 10px;border-bottom:2px solid var(--border2);white-space:nowrap;background:var(--bg)}
+.papers-table td{padding:11px 10px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.55;word-break:break-word}
 .papers-table tbody tr{cursor:pointer}
 .papers-table tbody tr:hover{background:var(--sidebar-hover)}
 .papers-table tbody tr.active{background:var(--sidebar-active)}
-.pt-title{font-family:"Noto Serif TC",Georgia,serif;font-size:14.5px;font-weight:700;line-height:1.45}
-.pt-sub{font-size:11.5px;color:var(--text3);margin-top:3px;white-space:nowrap}
-.pt-prog{display:flex;align-items:center;gap:8px;min-width:108px}
-.pt-prog .progress-track{flex:1}
-@media (max-width:720px){
+.papers-table th.pt-c,.papers-table td.pt-c{text-align:center;white-space:nowrap}
+.papers-table td.pt-num{font-weight:700;color:var(--text2)}
+.papers-table td.pt-note-no{color:var(--text2)}
+.pt-title{font-family:"Noto Serif TC",Georgia,"Times New Roman",serif;font-size:14.5px;font-weight:700;line-height:1.5;min-width:230px}
+.pt-first-author{min-width:110px}
+.pt-kw{min-width:150px;color:var(--text)}
+.pt-method{min-width:150px}
+.pt-type{white-space:nowrap}
+.pt-link a{color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:600;white-space:nowrap}
+.pt-link a:hover{opacity:.7}
+.pt-dash{color:var(--text3)}
+@media (max-width:900px){
   .papers-table-wrap{padding:4px 12px 24px;overflow:visible}
+  .papers-table{min-width:0}
   .papers-table thead{display:none}
   .papers-table,.papers-table tbody{display:block}
   .papers-table tr{display:block;border:1px solid var(--border);margin-bottom:10px;padding:6px 2px;background:var(--bg)}
-  .papers-table td{display:flex;gap:10px;border-bottom:none;padding:5px 12px}
-  .papers-table td::before{content:attr(data-label);font-size:11.5px;font-weight:700;color:var(--text3);flex:0 0 44px;padding-top:2px}
-  .pt-prog{min-width:0;flex:1}
+  .papers-table td{display:flex;gap:10px;border-bottom:none;padding:5px 12px;white-space:normal}
+  .papers-table td.pt-c{text-align:left}
+  .papers-table td::before{content:attr(data-label);font-size:11.5px;font-weight:700;color:var(--text3);flex:0 0 76px;padding-top:2px}
+  .pt-title,.pt-first-author,.pt-kw,.pt-method{min-width:0;flex:1}
+  .pt-type{white-space:normal}
 }
 
 /* ---------- AI 對話 ---------- */
@@ -769,6 +779,10 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
         <div class="field"><label>作者／編者</label><input id="fAuthors" placeholder="姓氏, 名字；編者可寫「○○ 編」；多位以分號分隔"></div>
         <div class="field"><label>資料夾</label><span class="select-wrap"><select id="fCollection"></select></span></div>
       </div>
+      <div class="field-row" style="grid-template-columns:1fr 2fr">
+        <div class="field"><label>筆記編號</label><input id="fNoteNo" placeholder="例如 19" inputmode="numeric"><div class="hint">對應你筆記／試算表入面嘅編號，顯示喺「論文列表」；冇可留空。</div></div>
+        <div class="field"><label>研究方法</label><input id="fMethod" placeholder="例如 系統性回顧、橫斷面調查、縱貫研究、質性訪談"><div class="hint">顯示喺「論文列表」最右欄，例如：系統性回顧、橫斷面調查（分層隨機抽樣）、縱貫研究（發展軌跡分析）。</div></div>
+      </div>
       <div class="field-row">
         <div class="field"><label>出處（期刊／書名／檔案系列）</label><input id="fContainer" placeholder="期刊名、書名或檔案編號"></div>
         <div class="field"><label>出版社／館藏機構</label><input id="fPublisher"></div>
@@ -920,7 +934,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
           <li>頂部搜尋欄可搜尋題名、作者、標籤與筆記內容。</li>
           <li>文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。</li>
           <li>「全部文獻」頁右邊設有「論文詳情」欄：按任何一篇文獻的卡片或「詳情」掣，詳情欄即顯示該篇的詳情與操作（開始閱讀（有原稿會直接在閱讀器顯示原 PDF）、未有原稿時自動抓取 PDF、複製引用、星標、作者／年份／出處／連結／加入日期／翻譯／筆記與劃線數量／摘要），並可直接喺詳情欄寫同改筆記。按詳情欄右上角「✕」可收起詳情欄，文獻列表即佔滿全闊；收起後按列表上方「顯示論文詳情」，或再按任何一篇文獻，即可重新顯示。</li>
-          <li>左欄「論文列表」是表格頁：每行一篇論文，欄位包括題名、作者、年份、出處、狀態同進度；按任何一行會去「全部文獻」頁顯示該篇詳情。</li>
+          <li>左欄「論文列表」是表格頁：每行一篇論文，欄位依次係編號、筆記編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法；筆記編號同研究方法喺新增／編輯表單填寫，第一作者自動取作者欄第一位，文章連結自動取連結 URL（冇 URL 就用 DOI 連結），關鍵字即標籤；按任何一行會去「全部文獻」頁顯示該篇詳情，按「連結」會直接開原文。</li>
           <li>左欄「關係圖」以圖形顯示選取文獻之間的關聯：揀「目前列表／全部文獻／自選文獻」，有共同標籤、共同作者、同一資料夾或同一出處的文獻會連成線，線愈粗代表共同點愈多，圓點顏色代表資料夾。按圓點睇單篇的關聯與獨有標籤，按連線睇一對文獻的共通點與差異對比，右欄另有關係總覽（共通點、差異、關聯最強的配對）；圓點可以拖動。關係全部在本機計算，唔使 AI 金鑰；亦可按「問 AI 分析呢批文獻嘅關係」將選取文獻交 AI 對話深入分析。</li>
         </ul>
       </details>
@@ -1132,6 +1146,8 @@ function fmtDateEn(y, mo, d){
 var EN = {
 "介面語言":"Language","研究文獻庫":"Research Library","關閉選單":"Close menu","開啟選單":"Open menu",
 "全部文獻":"All Sources","置頂":"Pinned","星標":"Starred","最近閱讀":"Recently Read","閱讀中":"Reading","論文列表":"Paper List","AI 對話":"AI Chat",
+"編號":"No.","筆記編號":"Note No.","第一作者":"First Author","出版年份":"Year Published","文章題目":"Article Title","文章連結":"Article Link","關鍵字":"Keywords","文章類型":"Article Type","研究方法":"Research Method",
+"例如 19":"e.g. 19","對應你筆記／試算表入面嘅編號，顯示喺「論文列表」；冇可留空。":"The number in your notes / spreadsheet, shown in the Paper List; leave blank if none.","例如 系統性回顧、橫斷面調查、縱貫研究、質性訪談":"e.g. Systematic Review, Cross-Sectional Survey, Longitudinal Study, Qualitative Interviews","顯示喺「論文列表」最右欄，例如：系統性回顧、橫斷面調查（分層隨機抽樣）、縱貫研究（發展軌跡分析）。":"Shown in the rightmost column of the Paper List, e.g. Systematic Review, Cross-Sectional Survey (stratified random sampling), Longitudinal Study (trajectory analysis).",
 "常用資料庫":"Quick Databases","一按開啟 ↗":"Tap to open ↗","管理連結":"Manage Links","資料夾（主題分類）":"Folders (by Topic)","＋ 新增資料夾":"＋ New Folder","建立":"Create",
 "工具與設定":"Tools & Settings","AI 設定（翻譯／對話）":"AI Settings (Translate / Chat)","AI 使用額度":"AI Usage","未設定":"Not Set","已連結":"Connected",
 "匯出至 NotebookLM":"Export to NotebookLM","匯出引用":"Export Citations","匯出備份（JSON）":"Export Backup (JSON)","匯入備份":"Import Backup","使用說明 / README":"Help / README",
@@ -1363,7 +1379,7 @@ Object.assign(EN, {
 "原文有「關鍵詞」欄優先採用；否則有 AI 金鑰用 AI，冇金鑰用本機詞頻。":"The source's own keyword list is used first; otherwise your AI (with a key) or local word-frequency extraction.",
 "關鍵詞":"Keywords"
 });
-var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. All data is stored only in this browser.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. Back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library).\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- The All Sources page has a details panel on the right; the Paper List page is a table (title, author, year, source, status, progress).\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and sources sharing tags, authors, a folder or a source are linked — thicker lines mean more in common, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are kept in this browser under Chat History (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export & Backup\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk.\n- Export to NotebookLM as a merged text file. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n\n## Limitations\n\n- No server or accounts: data lives only in this browser. Clearing browser data loses it — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
+var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. All data is stored only in this browser.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. Back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library).\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- The All Sources page has a details panel on the right; the Paper List page is a table (No., Note No., First Author, Year Published, Article Title, Article Link, Keywords, Article Type, Research Method) — Note No. and Research Method are filled in on the add/edit form.\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and sources sharing tags, authors, a folder or a source are linked — thicker lines mean more in common, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are kept in this browser under Chat History (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export & Backup\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk.\n- Export to NotebookLM as a merged text file. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n\n## Limitations\n\n- No server or accounts: data lives only in this browser. Clearing browser data loses it — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
 function trNorm(s){ return String(s==null?"":s).replace(/\s+/g," ").trim(); }
 function trStr(s){
   if(uiLang!=="en" || s==null) return s;
@@ -1525,7 +1541,7 @@ function filteredItems(){
   if(ui.status!=="全部狀態") list = list.filter(function(i){return statusOf(i)===ui.status;});
   if(ui.tag) list = list.filter(function(i){return (i.tags||[]).indexOf(ui.tag)>=0;});
   if(q) list = list.filter(function(i){
-    var hay = [i.title,i.authors,i.container,i.collection,(i.tags||[]).join(" "),i.abstract,(i.notes||[]).map(function(n){return n.text+" "+n.quote;}).join(" ")].join(" ").toLowerCase();
+    var hay = [i.title,i.authors,i.container,i.collection,i.noteNo||"",i.method||"",(i.tags||[]).join(" "),i.abstract,(i.notes||[]).map(function(n){return n.text+" "+n.quote;}).join(" ")].join(" ").toLowerCase();
     return hay.indexOf(q)>=0;
   });
   if(ui.view!=="recent"){
@@ -1710,8 +1726,11 @@ function libraryDetailsHtml(it){
     + '<h3 class="detail-title">'+esc(it.title||"（無題名）")+'</h3>'
     + '<div class="detail-authors">'+esc(it.authors||"")+'</div>'
     + '<dl class="detail-dl">'
+    + '<dt>筆記編號</dt><dd>'+esc(it.noteNo||"—")+'</dd>'
     + '<dt>作者</dt><dd>'+esc(it.authors||"—")+'</dd>'
     + '<dt>年份</dt><dd>'+esc(it.year||"—")+'</dd>'
+    + '<dt>文章類型</dt><dd>'+esc(it.type||"—")+'</dd>'
+    + '<dt>研究方法</dt><dd>'+esc(it.method||"—")+'</dd>'
     + '<dt>出處</dt><dd>'+esc(it.container||"—")+'</dd>'
     + '<dt>出版社</dt><dd>'+esc(it.publisher||"—")+'</dd>'
     + '<dt>DOI</dt><dd>'+esc(it.doi||"—")+'</dd>'
@@ -1855,6 +1874,18 @@ function translationInfo(it){
   if(it.abstract) return { label:"未翻譯", detail:"只有摘要，可在閱讀器翻譯摘要" };
   return { label:"未翻譯", detail:"尚未加入全文，未能翻譯" };
 }
+function firstAuthorOf(it){
+  var parts=(it.authors||"").split(";").map(function(x){ return x.trim(); }).filter(Boolean);
+  if(!parts.length) return "—";
+  if(parts.length===1) return parts[0];
+  var first=parts[0];
+  return first + (/[\u3400-\u9fff]/.test(first) ? " 等" : " et al.");
+}
+function paperLinkOf(it){
+  if(it.url) return it.url;
+  if(it.doi) return "https://doi.org/"+it.doi;
+  return "";
+}
 function renderPapers(){
   var root=document.getElementById("viewRoot");
   root.classList.remove("reader-mode","lib-mode","chat-mode","graph-mode"); root.classList.add("papers-mode");
@@ -1872,18 +1903,20 @@ function renderPapers(){
   } else if(!list.length){
     html+='<div style="padding:28px"><div class="empty"><h2>沒有符合篩選的論文</h2><p>試著清除搜尋或篩選條件。</p><button class="btn" id="btnPapersClear">清除篩選</button></div></div>';
   } else {
-    html+='<div class="papers-table-wrap"><table class="papers-table"><thead><tr><th>題名</th><th>作者</th><th>年份</th><th>出處</th><th>狀態</th><th>進度</th><th>操作</th></tr></thead><tbody>'
-      + list.map(function(it){
-          var authors=(it.authors||"未填作者").split(";").map(function(x){ return x.trim(); }).filter(Boolean).join(", ");
-          var notesN=(it.notes||[]).length, annoN=(it.annotations||[]).length;
+    html+='<div class="papers-table-wrap"><table class="papers-table"><thead><tr><th class="pt-c">編號</th><th class="pt-c">筆記編號</th><th>第一作者</th><th class="pt-c">出版年份</th><th>文章題目</th><th class="pt-c">文章連結</th><th>關鍵字</th><th>文章類型</th><th>研究方法</th></tr></thead><tbody>'
+      + list.map(function(it, idx){
+          var linkUrl=paperLinkOf(it);
+          var kws=(it.tags||[]).filter(Boolean);
           return '<tr data-row="'+it.id+'"'+(ui.paperId===it.id?' class="active"':"")+'>'
-            + '<td data-label="題名"><div class="pt-title">'+esc(it.title||"（無題名）")+'</div><div class="pt-sub">'+(it.starred?"★ 星標 · ":"")+'筆記 '+notesN+' · 劃線 '+annoN+(hasPdfSource(it)?' · 有 PDF':"")+'</div></td>'
-            + '<td data-label="作者">'+esc(authors)+'</td>'
-            + '<td data-label="年份">'+esc(it.year||"—")+'</td>'
-            + '<td data-label="出處">'+esc(it.container||"—")+'</td>'
-            + '<td data-label="狀態">'+statusPill(it)+'</td>'
-            + '<td data-label="進度"><div class="pt-prog"><span class="progress-track"><span class="progress-fill" style="display:block;width:'+(it.progress||0)+'%"></span></span><span class="progress-txt">'+(it.progress||0)+'%</span></div></td>'
-            + '<td data-label="操作"><span style="display:inline-flex;gap:2px;flex-wrap:wrap"><button class="mini-btn" data-tbl-details="'+it.id+'">詳情</button><button class="mini-btn" data-tbl-read="'+it.id+'">閱讀</button><button class="mini-btn" data-tbl-edit="'+it.id+'">編輯</button></span></td>'
+            + '<td data-label="編號" class="pt-c pt-num">'+(idx+1)+'</td>'
+            + '<td data-label="筆記編號" class="pt-c pt-note-no">'+(it.noteNo? esc(it.noteNo) : '<span class="pt-dash">—</span>')+'</td>'
+            + '<td data-label="第一作者"><span class="pt-first-author">'+esc(firstAuthorOf(it))+'</span></td>'
+            + '<td data-label="出版年份" class="pt-c">'+esc(it.year||"—")+'</td>'
+            + '<td data-label="文章題目"><div class="pt-title">'+esc(it.title||"（無題名）")+'</div></td>'
+            + '<td data-label="文章連結" class="pt-c pt-link">'+(linkUrl? '<a href="'+esc(linkUrl)+'" target="_blank" rel="noopener">連結</a>' : '<span class="pt-dash">—</span>')+'</td>'
+            + '<td data-label="關鍵字"><span class="pt-kw">'+(kws.length? esc(kws.join("、")) : '<span class="pt-dash">—</span>')+'</span></td>'
+            + '<td data-label="文章類型"><span class="pt-type">'+esc(it.type||"—")+'</span></td>'
+            + '<td data-label="研究方法"><span class="pt-method">'+(it.method? esc(it.method) : '<span class="pt-dash">—</span>')+'</span></td>'
             + '</tr>';
         }).join("")
       + '</tbody></table></div>';
@@ -1895,13 +1928,10 @@ function renderPapers(){
 function bindPapersTable(root){
   root.querySelectorAll("[data-row]").forEach(function(tr){
     tr.addEventListener("click", function(e){
-      if(e.target.closest("button")) return;
+      if(e.target.closest("button") || e.target.closest("a")) return;
       openPaperDetails(tr.getAttribute("data-row"));
     });
   });
-  root.querySelectorAll("[data-tbl-details]").forEach(function(b){ b.addEventListener("click", function(){ openPaperDetails(b.getAttribute("data-tbl-details")); }); });
-  root.querySelectorAll("[data-tbl-read]").forEach(function(b){ b.addEventListener("click", function(){ openReader(b.getAttribute("data-tbl-read")); }); });
-  root.querySelectorAll("[data-tbl-edit]").forEach(function(b){ b.addEventListener("click", function(){ openEdit(b.getAttribute("data-tbl-edit")); }); });
 }
 
 function bindPapersFilters(root){
@@ -5533,6 +5563,8 @@ function openEdit(id){
   document.getElementById("fYear").value=it?it.year||"":"";
   document.getElementById("fType").value=it?it.type||"期刊論文":"期刊論文";
   document.getElementById("fAuthors").value=it?it.authors||"":"";
+  var fnn=document.getElementById("fNoteNo"); if(fnn) fnn.value=it?it.noteNo||"":"";
+  var fme=document.getElementById("fMethod"); if(fme) fme.value=it?it.method||"":"";
   document.getElementById("fCollection").value=it? (it.collection||"") : (ui.collection? ui.collection : "");
   document.getElementById("fContainer").value=it?it.container||"":"";
   document.getElementById("fPublisher").value=it?it.publisher||"":"";
@@ -5558,6 +5590,8 @@ function saveItem(){
     year:document.getElementById("fYear").value.trim(),
     type:document.getElementById("fType").value,
     authors:document.getElementById("fAuthors").value.trim(),
+    noteNo:(document.getElementById("fNoteNo")? document.getElementById("fNoteNo").value.trim() : ""),
+    method:(document.getElementById("fMethod")? document.getElementById("fMethod").value.trim() : ""),
     collection:col,
     container:document.getElementById("fContainer").value.trim(),
     publisher:document.getElementById("fPublisher").value.trim(),
@@ -6072,7 +6106,7 @@ document.getElementById("btnSaveTransNote").addEventListener("click", function()
 });
 document.getElementById("btnReadme").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnDlReadme").addEventListener("click", function(){
-  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 「全部文獻」頁右邊設有「論文詳情」欄，按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（題名、作者、年份、出處、狀態、進度），按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 關鍵詞自動生成：喺表單「標籤／關鍵詞」欄下方或詳情欄按「✦ 自動生成關鍵詞」。原文有「Keywords／關鍵詞」欄優先照抄；否則有 AI 金鑰用 AI 根據題名、摘要、全文生成（用量計入 AI 使用額度，功能名「關鍵詞」），冇金鑰用本機詞頻抽取。生成嘅詞只加埋入現有標籤，唔覆蓋。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
+  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 「全部文獻」頁右邊設有「論文詳情」欄，按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（編號、筆記編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法），筆記編號與研究方法在新增／編輯表單填寫，按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 關鍵詞自動生成：喺表單「標籤／關鍵詞」欄下方或詳情欄按「✦ 自動生成關鍵詞」。原文有「Keywords／關鍵詞」欄優先照抄；否則有 AI 金鑰用 AI 根據題名、摘要、全文生成（用量計入 AI 使用額度，功能名「關鍵詞」），冇金鑰用本機詞頻抽取。生成嘅詞只加埋入現有標籤，唔覆蓋。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
   md += "\n## 介面語言\n\n- 右上角可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。\n\n## AI 對話與用量\n\n- 「AI 對話」可開新對話，舊對話保存於本瀏覽器（唔入備份），喺「對話紀錄」隨時開返。\n- 可揀「回答長度」（簡短／標準／詳細）控制 token 用量；翻譯不受影響。\n- 左欄「AI 使用額度」顯示本機統計（本月／總次數與 tokens），並連去服務商官方用量頁對數。\n";
   if(uiLang==="en") md = EN_README_MD;
   download("README.md", md);
