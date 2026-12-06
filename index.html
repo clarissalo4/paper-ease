@@ -361,8 +361,16 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
         <div class="field"><label>存取日期</label><input id="fAccessed" type="date"></div>
       </div>
       <div class="hint" style="margin:-6px 0 13px">書籍、檔案、報紙與網頁通常沒有 DOI，留空即可：貼上連結（例如國立國會圖書館數位典藏、檔案館線上目錄）再填題名、作者／編者、出版社與年份即可入庫；網上來源建議填存取日期。</div>
-      <div class="field"><label>標籤（以逗號分隔）</label><input id="fTags" placeholder="日佔時期, 教育, 婦女"></div>
-      <div class="field"><label>摘要</label><textarea id="fAbstract" rows="3"></textarea></div>
+      <div class="field"><label>標籤（以逗號分隔）</label><input id="fTags" placeholder="日佔時期, 教育, 婦女"><div class="hint">以逗號分隔，例如：日佔時期, 教育, 婦女</div></div>
+      <div class="field">
+        <label>摘要</label>
+        <textarea id="fAbstract" rows="4" placeholder="可手動填寫，或按下方「生成摘要」自動取得／生成"></textarea>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:7px">
+          <button class="btn small" id="btnGenAbstract" type="button">✦ 生成摘要</button>
+          <span class="hint" style="margin:0;flex:1;min-width:220px">有 DOI 時先向 OpenAlex／Semantic Scholar 查公開摘要（Crossref 多數無摘要）；查不到才用你的 AI 金鑰根據全文／PDF 文字生成。生成後會填入上方欄位，請核對修改後再儲存。</span>
+        </div>
+        <div class="status-line" id="abstractStatus"></div>
+      </div>
       <div class="field">
         <label>全文（供閱讀器搜尋與標記）</label>
         <textarea id="fText" rows="5" placeholder="貼上全文，或用上方「上載 PDF」自動擷取文字層"></textarea>
@@ -482,6 +490,7 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
       <strong>核查</strong>：有 DOI 的文獻可向 Crossref 檢查撤稿狀態與被引用次數。<br>
       <strong>AI 翻譯</strong>：左欄「AI 翻譯設定」貼上你自己的 Gemini 或 OpenAI API 金鑰（只存本機瀏覽器，不入備份），之後在閱讀器選取文字可即時翻譯，或按「翻譯全文」整篇翻譯，原文與譯文並排顯示，可存為筆記。<br>
       <strong>AI 摘要</strong>：閱讀器按「AI 摘要」可用同一金鑰摘要全文，或選取文字後摘要選取部分；摘要以繁體中文列出重點與一段短摘要，顯示於右欄，可複製或存為筆記。未設定金鑰時會先提示設定。<br>
+      <strong>生成摘要（新增／編輯表單）</strong>：摘要欄下方按「生成摘要」，有 DOI 時會先向 OpenAlex／Semantic Scholar 查公開摘要（Crossref 多數無摘要），填入欄位；查不到才用同一 AI 金鑰根據全文／PDF 文字生成一段短摘要（原文語言或繁體中文），同樣填入欄位讓你核對修改後才儲存。未有 DOI 又未有全文時，需先上載 PDF 或貼上全文。<br>
       <strong>匯出</strong>：Chicago 書目／BibTeX 引用、Chicago 註腳（首次完整式與後續簡式；閱讀器工具列可一按複製，亦可經左欄「匯出註腳」多篇或全庫匯出）、JSON 備份、合併文字檔至 NotebookLM。<br>
       <strong>連結</strong>：左欄「常用資料庫」可自訂檢索平台連結，一按跳轉。</p>
       <p><strong>限制</strong>：靜態版資料只存於本瀏覽器（localStorage），清除瀏覽器資料或換裝置會遺失，請定期匯出備份。PDF 附件不保存原檔，只擷取文字。撤稿檢查依賴 Crossref 資料，結果僅供參考。</p>
@@ -1304,6 +1313,106 @@ function crossrefWork(rawDoi){
     throw lastErr || err || new Error("DOI lookup failed");
   });
 }
+/* ================= 生成摘要（表單） =================
+   優先序：1) DOI → OpenAlex 2) DOI → Semantic Scholar 3) DOI → Crossref
+   （Crossref 多數論文無摘要，所以先查前兩者）；三者都無摘要，
+   才用用戶自己的 BYOK AI 金鑰，根據「全文」欄的 PDF 文字／頭幾頁
+   生成一段短摘要，填入摘要欄讓用戶修改後才儲存。 */
+function cleanAbstractText(t){
+  return String(t||"").replace(/<[^>]+>/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&").replace(/\s+/g," ").trim();
+}
+function fetchAbstractByDoi(doi){
+  var cleanDoi=normalizeDoi(doi);
+  if(!cleanDoi) return Promise.resolve(null);
+  function attemptOA(){
+    return withTimeout(openAlexWork(cleanDoi), 15000).then(function(m){
+      var abs=cleanAbstractText(m.abstract||"");
+      if(abs && abs.length>30) return {abstract:abs, source:"OpenAlex"};
+      throw new Error("no abstract");
+    });
+  }
+  function attemptSS(){
+    return withTimeout(semanticScholarWork(cleanDoi), 15000).then(function(m){
+      var abs=cleanAbstractText(m.abstract||"");
+      if(abs && abs.length>30) return {abstract:abs, source:"Semantic Scholar"};
+      throw new Error("no abstract");
+    });
+  }
+  function attemptCR(){
+    var plainUrl="https://api.crossref.org/works/"+cleanDoi.split("/").map(function(seg){ return encodeURIComponent(seg); }).join("/");
+    return withTimeout(crossrefFetch(plainUrl), 15000).then(function(j){
+      var abs=cleanAbstractText((j.message && j.message.abstract)||"");
+      if(abs && abs.length>30) return {abstract:abs, source:"Crossref"};
+      throw new Error("no abstract");
+    });
+  }
+  return attemptOA().catch(function(){ return attemptSS(); }).catch(function(){ return attemptCR(); }).catch(function(){ return null; });
+}
+function generateAbstractWithAi(){
+  var title=document.getElementById("fTitle").value.trim();
+  var authors=document.getElementById("fAuthors").value.trim();
+  var fullText=document.getElementById("fText").value.trim();
+  var excerpt=fullText.slice(0,12000);
+  var prompt="You are an academic research assistant. Write a concise abstract for the following source, based ONLY on the text provided. "
+    +"Write in Traditional Chinese (繁體中文) if the source text is in Chinese or Japanese; otherwise write in the same language as the source text, or in Traditional Chinese if the language is uncertain. "
+    +"Length: about 150-250 words in English, or about 200-350 Chinese characters if writing in Chinese. "
+    +"Cover the topic or research question, the sources or method, the main findings or argument, and the significance. "
+    +"Do not invent information that is not in the text. Do not add headings, do not start with 'Abstract:' or '摘要：', output ONLY the abstract paragraph(s).\n\n"
+    +(title? "Title: "+title+"\n":"")+(authors? "Authors: "+authors+"\n":"")+"\nText:\n"+excerpt;
+  return aiCallRaw(prompt);
+}
+function generateAbstractForForm(){
+  var btn=document.getElementById("btnGenAbstract");
+  var st=document.getElementById("abstractStatus");
+  var ta=document.getElementById("fAbstract");
+  if(!btn || !ta) return;
+  function setStatus(msg, cls){ if(st){ st.textContent=msg; st.className="status-line"+(cls?" "+cls:""); } }
+  var doiVal=normalizeDoi(document.getElementById("fDoi").value||"");
+  if(!doiVal){
+    var det=detectInput(document.getElementById("fDoiLookup").value||"");
+    if(det && det.kind==="doi") doiVal=det.value;
+  }
+  var origText=btn.textContent;
+  btn.disabled=true; btn.textContent="正在生成…";
+  function done(){ btn.disabled=false; btn.textContent=origText; }
+  function aiFallback(reasonPrefix){
+    var fullText=document.getElementById("fText").value.trim();
+    if(!fullText || fullText.length<120){
+      setStatus((reasonPrefix? reasonPrefix+" ":"")+"目前未有足夠全文，未能用 AI 生成：請先在上方上載 PDF（會自動擷取文字到「全文」欄），或在「全文」欄貼上文字／頭幾頁內容，再按「生成摘要」。你亦可手動填寫摘要。","err");
+      done(); return;
+    }
+    if(!ai.key){
+      setStatus((reasonPrefix? reasonPrefix+" ":"")+"如要用 AI 根據全文自動生成，請先設定你的 Gemini／OpenAI 金鑰。","err");
+      done(); aiReady(); return;
+    }
+    setStatus((reasonPrefix? reasonPrefix+" ":"")+"正在用你的 AI 金鑰根據全文生成摘要（只會將全文節錄傳送到你選的 AI 服務商）…");
+    generateAbstractWithAi().then(function(out){
+      var cleaned=String(out||"").trim().replace(/^摘要[:：]\s*/,"").replace(/^Abstract[:：]\s*/i,"").trim();
+      if(!cleaned){ setStatus("AI 未有回傳摘要，請稍後再試或手動填寫。","err"); done(); return; }
+      ta.value=cleaned; ta.classList.add("smart-filled");
+      setStatus("已用 AI 根據全文生成摘要並填入上方欄位（來源："+(ai.provider==="openai"?"OpenAI":"Gemini")+"）。AI 生成內容可能有偏差，請務必對照原文核對、修改後再按「儲存文獻」。","good");
+      done();
+    }).catch(function(err){
+      setStatus("AI 生成失敗："+(err && err.message? err.message:"網絡或金鑰問題")+"。請在「AI 翻譯設定」檢查金鑰與模型後再試，或手動填寫。","err");
+      done();
+    });
+  }
+  if(doiVal){
+    setStatus("正在向 OpenAlex／Semantic Scholar 查詢 DOI "+doiVal+" 的公開摘要（Crossref 多數無摘要，故先查此兩者）…");
+    fetchAbstractByDoi(doiVal).then(function(found){
+      if(found && found.abstract){
+        ta.value=found.abstract; ta.classList.add("smart-filled");
+        setStatus("已從 "+found.source+" 取得摘要並填入上方欄位，請核對及修改後再按「儲存文獻」。","good");
+        done(); return;
+      }
+      aiFallback("OpenAlex／Semantic Scholar／Crossref 均未提供此 DOI 的摘要，改用 AI 生成：");
+    }).catch(function(){
+      aiFallback("查詢公開摘要時連接失敗，改用 AI 生成：");
+    });
+  } else {
+    aiFallback("");
+  }
+}
 function authorsOf(msg){
   return (msg.author||[]).map(function(a){ return ((a.family||"")+(a.given?(", "+a.given):"")).trim(); }).filter(Boolean).join("; ");
 }
@@ -1697,6 +1806,8 @@ function openEdit(id){
   document.getElementById("pdfStatus").textContent = (it && it.fullText) ? "此文獻已存有全文；再上載 PDF 會擷取文字附加於全文之後。" : "尚未上載 PDF。";
   var prs=document.getElementById("pdfRecogStatus"); if(prs){ prs.textContent=""; prs.className="status-line"; }
   var pch=document.getElementById("pdfChips"); if(pch){ pch.style.display="none"; pch.innerHTML=""; }
+  var absSt=document.getElementById("abstractStatus"); if(absSt){ absSt.textContent=""; absSt.className="status-line"; }
+  var absBtn=document.getElementById("btnGenAbstract"); if(absBtn){ absBtn.disabled=false; absBtn.textContent="✦ 生成摘要"; }
   fillCollectionSelect(document.getElementById("fCollection"));
   document.getElementById("fTitle").value=it?it.title||"":"";
   document.getElementById("fYear").value=it?it.year||"":"";
@@ -1802,6 +1913,7 @@ document.getElementById("fType").addEventListener("change", function(){
 });
 document.getElementById("btnSaveItem").addEventListener("click", saveItem);
 document.getElementById("btnSmart").addEventListener("click", smartRecognize);
+document.getElementById("btnGenAbstract").addEventListener("click", generateAbstractForForm);
 document.getElementById("fDoiLookup").addEventListener("paste", function(){
   var input=this;
   setTimeout(function(){ if(input.value.trim()) smartRecognize(); }, 60);
@@ -2153,7 +2265,7 @@ document.getElementById("btnSaveTransNote").addEventListener("click", function()
 });
 document.getElementById("btnReadme").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnDlReadme").addEventListener("click", function(){
-  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具：結合書目管理（Zotero 式）與筆記整理（Notion 式），純前端運行，可部署於 GitHub Pages。\n\n## 功能\n\n- 智能識別：貼上連結、DOI 或 ISBN 自動擷取書目資料。一般網頁讀取 citation／Open Graph 標籤；國立國會圖書館數位典藏（dl.ndl.go.jp）經 NDL Search API；DOI 經 Crossref（貼 DOI 本身或完整 doi.org 連結均可）；ISBN 經 Google Books／Open Library。自動填入的欄位會標示，核對修正後才儲存\n- DOI 匯入：經 Crossref API 自動擷取書目資料（貼 DOI 本身或完整 doi.org 連結均可）；Crossref 連不到時自動改用 OpenAlex、Semantic Scholar 後備來源，再連不到會經後備通道（allorigins 中轉）重試 Crossref／OpenAlex\n- 無 DOI 來源：書籍、檔案、報紙、網頁可直接以 URL 入庫，含作者／編者、出版社、年份與存取日期，卡片與閱讀器均顯示可點擊的原文連結\n- 撤稿檢查：經 Crossref 檢查 update-to／撤稿記錄與被引用次數\n- 分類、標籤、置頂、星標、閱讀進度\n- 全域關鍵字搜尋（題名／作者／標籤／筆記）\n- 閱讀器：全文關鍵字搜尋、選取文字新增標記筆記、進度追蹤\n- PDF 文字層擷取（pdf.js）\n- PDF 自動辨識：上載 PDF 時讀取 metadata 與頭幾頁文字尋找 DOI／ISBN／題名／作者；有 DOI 自動查 Crossref／OpenAlex 等來源填表，冇 DOI 則以 metadata 題名與第一頁文字建議題名／作者，辨識結果會顯示訊息，核對修正後才儲存\n- 引用匯出：Chicago 書目、BibTeX 與 Chicago 註腳（首次完整式與後續簡式，閱讀器可一按複製，亦可多篇或全庫匯出）\n- NotebookLM 匯出：合併文字檔／連結清單（NotebookLM 無公開匯入 API）\n- 常用資料庫連結：自訂檢索平台，一按跳轉\n- AI 翻譯（BYOK）：在「AI 翻譯設定」貼上自己的 Gemini 或 OpenAI API 金鑰（只存本機瀏覽器獨立儲存區，不入備份、不經任何中轉伺服器），閱讀器可翻譯選取文字或全文，原文譯文並排顯示，譯文可存為筆記\n- JSON 備份匯出／匯入（不含 API 金鑰）\n\n## 使用\n\n直接以瀏覽器開啟 index.html，或部署至 GitHub Pages。資料存於瀏覽器 localStorage，換裝置前請先匯出備份。\n\n## 限制\n\n- 無伺服器與帳戶系統，每位使用者在本機瀏覽器各自保存資料\n- PDF 只擷取文字，不保存原檔；掃描 PDF 無文字層時無法擷取\n- 撤稿與引用數據來自 Crossref，僅供參考\n";
+  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具：結合書目管理（Zotero 式）與筆記整理（Notion 式），純前端運行，可部署於 GitHub Pages。\n\n## 功能\n\n- 智能識別：貼上連結、DOI 或 ISBN 自動擷取書目資料。一般網頁讀取 citation／Open Graph 標籤；國立國會圖書館數位典藏（dl.ndl.go.jp）經 NDL Search API；DOI 經 Crossref（貼 DOI 本身或完整 doi.org 連結均可）；ISBN 經 Google Books／Open Library。自動填入的欄位會標示，核對修正後才儲存\n- DOI 匯入：經 Crossref API 自動擷取書目資料（貼 DOI 本身或完整 doi.org 連結均可）；Crossref 連不到時自動改用 OpenAlex、Semantic Scholar 後備來源，再連不到會經後備通道（allorigins 中轉）重試 Crossref／OpenAlex\n- 無 DOI 來源：書籍、檔案、報紙、網頁可直接以 URL 入庫，含作者／編者、出版社、年份與存取日期，卡片與閱讀器均顯示可點擊的原文連結\n- 撤稿檢查：經 Crossref 檢查 update-to／撤稿記錄與被引用次數\n- 分類、標籤、置頂、星標、閱讀進度\n- 全域關鍵字搜尋（題名／作者／標籤／筆記）\n- 閱讀器：全文關鍵字搜尋、選取文字新增標記筆記、進度追蹤\n- PDF 文字層擷取（pdf.js）\n- PDF 自動辨識：上載 PDF 時讀取 metadata 與頭幾頁文字尋找 DOI／ISBN／題名／作者；有 DOI 自動查 Crossref／OpenAlex 等來源填表，冇 DOI 則以 metadata 題名與第一頁文字建議題名／作者，辨識結果會顯示訊息，核對修正後才儲存\n- 引用匯出：Chicago 書目、BibTeX 與 Chicago 註腳（首次完整式與後續簡式，閱讀器可一按複製，亦可多篇或全庫匯出）\n- NotebookLM 匯出：合併文字檔／連結清單（NotebookLM 無公開匯入 API）\n- 常用資料庫連結：自訂檢索平台，一按跳轉\n- AI 翻譯（BYOK）：在「AI 翻譯設定」貼上自己的 Gemini 或 OpenAI API 金鑰（只存本機瀏覽器獨立儲存區，不入備份、不經任何中轉伺服器），閱讀器可翻譯選取文字或全文，原文譯文並排顯示，譯文可存為筆記\n- 生成摘要（新增／編輯表單）：摘要欄按「生成摘要」，有 DOI 先向 OpenAlex／Semantic Scholar 查公開摘要（Crossref 多數無摘要），查不到才用 BYOK AI 根據全文／PDF 文字生成短摘要（原文語言或繁體中文），填入欄位供核對修改後才儲存；標籤以逗號分隔，例如 日佔時期, 教育, 婦女\n- JSON 備份匯出／匯入（不含 API 金鑰）\n\n## 使用\n\n直接以瀏覽器開啟 index.html，或部署至 GitHub Pages。資料存於瀏覽器 localStorage，換裝置前請先匯出備份。\n\n## 限制\n\n- 無伺服器與帳戶系統，每位使用者在本機瀏覽器各自保存資料\n- PDF 只擷取文字，不保存原檔；掃描 PDF 無文字層時無法擷取\n- 撤稿與引用數據來自 Crossref，僅供參考\n";
   download("README.md", md);
 });
 document.addEventListener("keydown", function(e){ if(e.key==="Escape"){ document.querySelectorAll(".overlay.open").forEach(function(o){ o.classList.remove("open"); }); closeSidebarMobile(); } });
