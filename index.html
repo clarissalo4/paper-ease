@@ -188,7 +188,16 @@ a{color:inherit}
 .link-card{border:1px solid var(--border);padding:16px;animation:fadeUp .25s ease both}
 .link-card h3{margin:0 0 4px;font-size:15px;font-family:"Noto Serif TC",Georgia,serif}
 .link-card p{margin:0 0 12px;font-size:12.5px;color:var(--text3);word-break:break-all}
-.link-card .row{display:flex;gap:8px}
+.link-card .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.link-card.dragging{opacity:.45}
+.link-card.drag-over{outline:2px dashed var(--text3);outline-offset:-2px}
+.link-order{display:flex;align-items:center;gap:2px;margin-left:auto}
+.link-order .ord-num{font-size:11.5px;color:var(--text3);font-weight:700;margin-right:4px;white-space:nowrap}
+.ord-btn{width:32px;height:32px;min-height:32px;border:1px solid var(--border2);background:var(--bg);font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;color:var(--text2)}
+.ord-btn:hover:not(:disabled){background:var(--chip);color:var(--text)}
+.ord-btn:disabled{opacity:.3;cursor:not-allowed}
+.drag-handle{cursor:grab;color:var(--text3);font-size:15px;padding:2px 4px;user-select:none;-webkit-user-select:none;touch-action:none}
+.drag-handle:active{cursor:grabbing}
 
 /* ---------- Reader ---------- */
 .main-scroll.reader-scroll{overflow:hidden}
@@ -739,7 +748,7 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
           <li>上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者。</li>
           <li>以左欄「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。</li>
           <li>頂部搜尋欄可搜尋題名、作者、標籤與筆記內容。</li>
-          <li>文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟。</li>
+          <li>文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。</li>
           <li>「全部文獻」頁右邊設有「論文詳情」欄：按任何一篇文獻的卡片或「詳情」掣，詳情欄即顯示該篇的詳情與操作（開始閱讀、打開／自動抓取 PDF、複製引用、星標、作者／年份／出處／連結／加入日期／翻譯／筆記與劃線數量／摘要），並可直接喺詳情欄寫同改筆記。按詳情欄右上角「✕」可收起詳情欄，文獻列表即佔滿全闊；收起後按列表上方「顯示論文詳情」，或再按任何一篇文獻，即可重新顯示。</li>
           <li>左欄「論文列表」是表格頁：每行一篇論文，欄位包括題名、作者、年份、出處、狀態同進度；按任何一行會去「全部文獻」頁顯示該篇詳情。</li>
         </ul>
@@ -1336,14 +1345,19 @@ function renderLinks(){
   root.classList.remove("reader-mode"); root.classList.remove("papers-mode"); root.classList.remove("lib-mode");
   document.getElementById("mainScroll").classList.remove("reader-scroll"); document.getElementById("mainScroll").classList.remove("papers-scroll");
   var html='<div class="page-head"><h1>常用資料庫連結</h1><span class="sub">'+state.links.length+' 個連結</span></div>'
-    + '<p style="color:var(--text2);font-size:14px;margin:6px 0 4px">自訂常用檢索平台，按「開啟」直接跳轉搜尋。</p>'
+    + '<p style="color:var(--text2);font-size:14px;margin:6px 0 4px">自訂常用檢索平台，按「開啟」直接跳轉搜尋。用每張卡的 ↑ ↓ 掣或拖放 ⋮⋮ 手柄調整順序，左欄捷徑與文獻庫頂部會跟住同一順序顯示。</p>'
     + '<div style="margin-top:12px"><button class="btn primary" id="btnNewLink">＋ 新增連結</button></div>';
   if(!state.links.length) html += '<div class="empty"><h2>尚未加入連結</h2><p>加入常用的資料庫，例如圖書館舊報紙系統、期刊資料庫。</p></div>';
-  else html += '<div class="link-grid">'+state.links.map(function(l){
-    return '<div class="link-card"><h3>'+esc(l.name)+'</h3><p>'+esc(l.url)+(l.note?'<br>'+esc(l.note):"")+'</p><div class="row">'
+  else html += '<div class="link-grid" id="linkGrid">'+state.links.map(function(l, idx){
+    var isFirst = idx===0, isLast = idx===state.links.length-1;
+    return '<div class="link-card" draggable="true" data-linkcard="'+l.id+'"><h3><span class="drag-handle" title="拖放調整順序" aria-hidden="true">⋮⋮</span> '+esc(l.name)+'</h3><p>'+esc(l.url)+(l.note?'<br>'+esc(l.note):"")+'</p><div class="row">'
       + '<a class="btn small primary" href="'+esc(l.url)+'" target="_blank" rel="noopener" style="text-decoration:none">開啟 ↗</a>'
       + '<button class="btn small" data-editlink="'+l.id+'">編輯</button>'
-      + '<button class="btn small" data-dellink="'+l.id+'">刪除</button></div></div>';
+      + '<button class="btn small" data-dellink="'+l.id+'">刪除</button>'
+      + '<span class="link-order"><span class="ord-num">'+(idx+1)+' / '+state.links.length+'</span>'
+      + '<button class="ord-btn" data-movelink="'+l.id+'" data-dir="-1" title="上移" aria-label="上移 ' + esc(l.name) + '"' + (isFirst?' disabled':'') + '>↑</button>'
+      + '<button class="ord-btn" data-movelink="'+l.id+'" data-dir="1" title="下移" aria-label="下移 ' + esc(l.name) + '"' + (isLast?' disabled':'') + '>↓</button>'
+      + '</span></div></div>';
   }).join("")+'</div>';
   root.innerHTML=html;
   document.getElementById("btnNewLink").addEventListener("click", function(){ openLinkModal(null); });
@@ -1352,6 +1366,31 @@ function renderLinks(){
     if(b.getAttribute("data-confirm")==="1"){ state.links=state.links.filter(function(x){return x.id!==b.getAttribute("data-dellink");}); save(); render(); toast("已刪除連結。"); }
     else { b.setAttribute("data-confirm","1"); b.textContent="確認刪除？"; setTimeout(function(){ b.removeAttribute("data-confirm"); b.textContent="刪除"; },2600); }
   }); });
+  root.querySelectorAll("[data-movelink]").forEach(function(b){ b.addEventListener("click", function(){ moveLink(b.getAttribute("data-movelink"), parseInt(b.getAttribute("data-dir"),10)); }); });
+  /* 拖放調順序（桌面拖卡片；手機用 ↑ ↓ 掣） */
+  var dragId=null;
+  root.querySelectorAll("[data-linkcard]").forEach(function(card){
+    card.addEventListener("dragstart", function(e){ dragId=card.getAttribute("data-linkcard"); card.classList.add("dragging"); try{ e.dataTransfer.effectAllowed="move"; e.dataTransfer.setData("text/plain", dragId); }catch(err){} });
+    card.addEventListener("dragend", function(){ dragId=null; root.querySelectorAll("[data-linkcard]").forEach(function(c){ c.classList.remove("dragging"); c.classList.remove("drag-over"); }); });
+    card.addEventListener("dragover", function(e){ e.preventDefault(); try{ e.dataTransfer.dropEffect="move"; }catch(err){} if(card.getAttribute("data-linkcard")!==dragId) card.classList.add("drag-over"); });
+    card.addEventListener("dragleave", function(){ card.classList.remove("drag-over"); });
+    card.addEventListener("drop", function(e){ e.preventDefault(); card.classList.remove("drag-over"); var targetId=card.getAttribute("data-linkcard"); if(dragId && dragId!==targetId) reorderLinkTo(dragId, targetId); });
+  });
+}
+function moveLink(id, dir){
+  var idx=-1; for(var i=0;i<state.links.length;i++) if(state.links[i].id===id){ idx=i; break; }
+  if(idx<0) return;
+  var to=idx+dir; if(to<0||to>=state.links.length) return;
+  var tmp=state.links[idx]; state.links[idx]=state.links[to]; state.links[to]=tmp;
+  save(); render(); toast("已調整連結順序。");
+}
+function reorderLinkTo(dragId, targetId){
+  var from=-1, to=-1;
+  for(var i=0;i<state.links.length;i++){ if(state.links[i].id===dragId) from=i; if(state.links[i].id===targetId) to=i; }
+  if(from<0||to<0||from===to) return;
+  var moved=state.links.splice(from,1)[0];
+  state.links.splice(to,0,moved);
+  save(); render(); toast("已調整連結順序。");
 }
 function openLinkModal(id){
   ui.editingLinkId=id;
@@ -4526,7 +4565,7 @@ document.getElementById("btnSaveTransNote").addEventListener("click", function()
 });
 document.getElementById("btnReadme").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnDlReadme").addEventListener("click", function(){
-  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 「全部文獻」頁右邊設有「論文詳情」欄，按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（題名、作者、年份、出處、狀態、進度），按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
+  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 「全部文獻」頁右邊設有「論文詳情」欄，按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（題名、作者、年份、出處、狀態、進度），按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
   download("README.md", md);
 });
 document.addEventListener("keydown", function(e){ if(e.key==="Escape"){ document.querySelectorAll(".overlay.open").forEach(function(o){ o.classList.remove("open"); }); closeSidebarMobile(); } });
