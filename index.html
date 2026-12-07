@@ -500,6 +500,34 @@ a{color:inherit}
 .chat-input-row textarea{flex:1;border:1px solid var(--border2);padding:10px 12px;font-size:14.5px;line-height:1.6;resize:vertical;min-height:46px;max-height:150px;background:var(--bg)}
 .chat-input-row textarea:focus{outline:2px solid var(--text3);outline-offset:-1px}
 .chat-input-hint{font-size:11.5px;color:var(--text3);margin-top:7px;line-height:1.6}
+/* 對話欄：好似聊天室咁，左邊常駐新／舊對話清單，撳邊段開邊段 */
+.chat-layout{flex:1;min-height:0;display:flex;position:relative}
+.chat-rail{width:264px;flex:0 0 264px;border-right:1px solid var(--border);background:var(--sidebar);display:flex;flex-direction:column;min-height:0}
+.chat-rail-head{padding:12px;border-bottom:1px solid var(--border)}
+.chat-rail-head .btn{width:100%}
+.chat-rail-list{flex:1;overflow-y:auto;padding:6px}
+.conv-item{display:flex;gap:8px;align-items:flex-start;padding:9px 10px;cursor:pointer;border:1px solid transparent;margin-bottom:2px}
+.conv-item:hover{background:var(--sidebar-hover)}
+.conv-item.on{background:var(--sidebar-active);border-color:var(--border)}
+.conv-item .t{flex:1;min-width:0;font-size:13.5px;line-height:1.45;word-break:break-word}
+.conv-item .m{font-size:11.5px;color:var(--text3);margin-top:2px;line-height:1.5}
+.conv-item .mini-btn{flex:0 0 auto;opacity:0}
+.conv-item:hover .mini-btn,.conv-item.on .mini-btn{opacity:1}
+.chat-rail-empty{padding:16px 12px;font-size:12.5px;color:var(--text3);line-height:1.7}
+.chat-main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.chat-rail-toggle{display:none}
+.chat-rail-backdrop{display:none}
+@media (max-width:860px){
+  .chat-rail-toggle{display:inline-flex}
+  .chat-rail{position:absolute;left:0;top:0;bottom:0;z-index:30;width:min(280px,84vw);flex:none;transform:translateX(-106%);transition:transform .22s ease;box-shadow:var(--shadow)}
+  .chat-rail.open{transform:none}
+  .chat-rail-backdrop{display:block;position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:25}
+  .chat-rail-backdrop[hidden]{display:none}
+  .conv-item .mini-btn{opacity:1}
+}
+@media (prefers-reduced-motion:reduce){
+  .chat-rail{transition:none}
+}
 @media (max-width:720px){
   .chat-top{padding:13px 14px 10px}
   .chat-msgs{padding:14px 12px 8px}
@@ -986,7 +1014,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
           <li>左欄「AI 使用額度」會顯示本機統計（本月／總呼叫次數同 tokens 用量），並連去服務商官方用量頁對數，唔怕無知無覺用曬額度。</li>
           <li>閱讀器可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。</li>
           <li>「AI 摘要」可摘要全文或選取部分，結果顯示於右欄，可複製或存為筆記。</li>
-          <li>左欄「AI 對話」：揀提問範圍（目前列表／全部文獻／自選文獻／單篇），輸入問題後，AI 會根據所選文獻的題名、摘要、筆記與全文節錄回答，並以 [1]、[2] 標示引用來源；亦可用頁面上的快捷問題（總結重點、共通點與分歧、分類整理、研究缺口、文獻回顧大綱）。在「全部文獻」詳情欄按「問 AI（以此篇提問）」或在閱讀器按「問 AI」，會直接以該篇為範圍開啟對話。範圍只有單篇時，回答下方可按「存為呢篇嘅筆記」保存。對話紀錄保存於本瀏覽器（唔會寫入備份），可隨時開新對話，舊對話喺「對話紀錄」開返；頁面可揀「回答長度」（簡短／標準／詳細）控制 token 用量。提問時所選文獻內容會傳送給你自選的 AI 服務商，費用按你的帳戶計算。</li>
+          <li>左欄「AI 對話」：揀提問範圍（目前列表／全部文獻／自選文獻／單篇），輸入問題後，AI 會根據所選文獻的題名、摘要、筆記與全文節錄回答，並以 [1]、[2] 標示引用來源；亦可用頁面上的快捷問題（總結重點、共通點與分歧、分類整理、研究缺口、文獻回顧大綱）。在「全部文獻」詳情欄按「問 AI（以此篇提問）」或在閱讀器按「問 AI」，會直接以該篇為範圍開啟對話。範圍只有單篇時，回答下方可按「存為呢篇嘅筆記」保存。對話紀錄保存於本瀏覽器（唔會寫入備份），左邊對話欄會列出新／舊對話，好似聊天室咁撳邊段開邊段；頁面可揀「回答長度」（簡短／標準／詳細）控制 token 用量。提問時所選文獻內容會傳送給你自選的 AI 服務商，費用按你的帳戶計算。</li>
           <li>新增／編輯表單的「生成摘要」會先查閱公開摘要，查不到才以 AI 依全文生成，填入欄位供核對。</li>
           <li>「自動生成關鍵詞」如用 AI 生成，用量會計入「AI 使用額度」（功能名「關鍵詞」）；用原文關鍵詞欄或本機詞頻就完全唔使用 AI 額度。</li>
         </ul>
@@ -1181,7 +1209,7 @@ var DEFAULT_LINKS = [
   {id:"dl5", name:"NotebookLM", url:"https://notebooklm.google.com/", note:""}
 ];
 var state = load();
-var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, tagsCollapsed:false, sort:"recent", selectMode:false, selected:{}, readerId:null, paperId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null, editingNoteId:null, editingPaperNoteId:null, libDetailsHidden:true, chatScope:"filtered", chatPick:{}, chatSingleId:null, chatMessages:[], chatBusy:false, chatPanelHidden:false, graphScope:"filtered", graphPick:{}, graphFocus:null, graphPair:null, graphPanelHidden:false };
+var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, tagsCollapsed:false, sort:"recent", selectMode:false, selected:{}, readerId:null, paperId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null, editingNoteId:null, editingPaperNoteId:null, libDetailsHidden:true, chatScope:"filtered", chatPick:{}, chatSingleId:null, chatMessages:[], chatBusy:false, chatPanelHidden:false, chatRailOpen:false, graphScope:"filtered", graphPick:{}, graphFocus:null, graphPair:null, graphPanelHidden:false };
 
 function load(){
   try{
@@ -1328,7 +1356,7 @@ var EN = {
 "提問會將上方範圍內的文獻內容（題名、摘要、筆記、全文節錄）傳送給你自選的 AI 服務商作答，費用按你的帳戶計算。AI 回答可能有誤，引用前請對照原文核實。":"Your question sends the sources in the scope above (titles, abstracts, notes and full-text excerpts) to the AI provider you chose; charges follow your own account. AI answers can be wrong — check the original text before citing.",
 "揀好範圍，就可以開始問":"Pick a scope, then start asking","上方揀提問範圍（目前列表／全部／自選／單篇），再輸入問題。AI 會根據所選文獻的摘要、筆記同全文節錄回答，並以 [1]、[2] 標示引用來源。例如可以問：「呢幾篇有咩共通點？」「幫我總結呢篇」「邊篇最支持我嘅論點？」":"Choose a scope above (current list / all / your pick / single paper), then type a question. The AI answers from the selected sources' abstracts, notes and full-text excerpts, marking citations as [1], [2]. Try: “What do these have in common?” “Summarise this one for me” “Which paper best supports my argument?”",
 "未能完成":"Failed","AI 回答":"AI Answer","複製回答":"Copy Answer","存為呢篇嘅筆記":"Save as a Note on This Paper","AI 正在閱讀所選文獻並思考…":"AI is reading the selected sources and thinking…",
-"＋ 新對話":"＋ New Chat","新對話":"New Chat","尚無對話紀錄。":"No chat history yet.","回答長度":"Answer Length","簡短":"Brief","標準":"Standard","詳細":"Detailed",
+"＋ 新對話":"＋ New Chat","對話清單":"Chats","開始提問之後，對話會出現喺呢度，撳邊段開邊段。":"Once you start asking, your chats will appear here — click one to open it.","新對話":"New Chat","尚無對話紀錄。":"No chat history yet.","回答長度":"Answer Length","簡短":"Brief","標準":"Standard","詳細":"Detailed",
 "簡短最慳 token；詳細會用多啲額度":"Brief uses the fewest tokens; Detailed uses more of your quota",
 "本月呼叫次數":"Calls This Month","總呼叫次數":"Total Calls","本月輸入 tokens":"Input Tokens This Month","本月輸出 tokens":"Output Tokens This Month",
 "按功能分類（全部時間）":"By Feature (All Time)","最近使用紀錄":"Recent Usage","尚無紀錄":"No records yet",
@@ -1366,7 +1394,7 @@ var ENP = [
  [/^(\d+) 篇論文$/, "$1 papers"],
  [/^(\d+) 個連結$/, "$1 links"],
  [/^(\d+) 則訊息$/, "$1 messages"],
- [/^對話紀錄（(\d+)）$/, "Chat History ($1)"],
+ [/^對話清單（(\d+)）$/, "Chats ($1)"],
  [/^匯出已選（(\d+)）$/, "Export Selected ($1)"],
  [/^被引用 (\d+) 次（Crossref）$/, "Cited $1 times (Crossref)"],
  [/^標記與筆記（(\d+)）$/, "Marks & Notes ($1)"],
@@ -1458,7 +1486,7 @@ Object.assign(EN, {
 "已刪除文獻。":"Source deleted.","筆記已儲存。":"Note saved.","筆記已更新。":"Note updated.","已刪除筆記。":"Note deleted.","已刪除標註。":"Mark deleted.",
 "已加入文獻庫。":"Added to your library.","已更新文獻。":"Source updated.","連結已儲存。":"Link saved.","已刪除連結。":"Link deleted.","已調整連結順序。":"Link order updated.",
 "請填寫題名。":"Please enter a title.","請填寫名稱與網址。":"Please enter a name and a URL.","已有同名資料夾。":"A folder with this name already exists.",
-"已將文獻移出資料夾。":"Source moved out of the folder.","已清除對話。":"Chat cleared.","已開新對話。舊對話喺「對話紀錄」隨時開返。":"New chat started. Past chats are under Chat History.","已刪除該段對話紀錄。":"Chat deleted.",
+"已將文獻移出資料夾。":"Source moved out of the folder.","已清除對話。":"Chat cleared.","已開新對話。舊對話喺左邊對話欄隨時開返。":"New chat started. Past chats are in the chat list on the left.","已刪除該段對話紀錄。":"Chat deleted.",
 "回答長度：簡短（最慳 token）。":"Answer length: Brief (fewest tokens).","回答長度：詳細（會用多啲 token）。":"Answer length: Detailed (uses more tokens).","回答長度：標準。":"Answer length: Standard.",
 "引用已複製（Chicago 書目格式），可直接貼入文件。":"Citation copied (Chicago bibliography format) — paste it straight into your document.",
 "首次註腳已複製，可直接貼入論文再補頁碼。":"First footnote copied — paste it into your paper and add the page number.","後續註腳（簡式）已複製。":"Subsequent footnote (short form) copied.","APA 7th 參考文獻已複製。":"APA 7th reference copied.",
@@ -1489,7 +1517,7 @@ Object.assign(EN, {
 "剛剛加入":"Just added","未記錄":"Not recorded","未曾打開":"Never opened","剛剛":"Just now"
 });
 Object.assign(EN, {
-"左欄「AI 對話」：揀提問範圍（目前列表／全部文獻／自選文獻／單篇），輸入問題後，AI 會根據所選文獻的題名、摘要、筆記與全文節錄回答，並以 [1]、[2] 標示引用來源；亦可用頁面上的快捷問題（總結重點、共通點與分歧、分類整理、研究缺口、文獻回顧大綱）。在「全部文獻」詳情欄按「問 AI（以此篇提問）」或在閱讀器按「問 AI」，會直接以該篇為範圍開啟對話。範圍只有單篇時，回答下方可按「存為呢篇嘅筆記」保存。對話紀錄保存於本瀏覽器（唔會寫入備份），可隨時開新對話，舊對話喺「對話紀錄」開返；頁面可揀「回答長度」（簡短／標準／詳細）控制 token 用量。提問時所選文獻內容會傳送給你自選的 AI 服務商，費用按你的帳戶計算。":"“AI Chat” in the sidebar: pick a scope (current list / all sources / your pick / single paper) and ask. The AI answers from the selected sources' titles, abstracts, notes and full-text excerpts, marking citations as [1], [2]; quick questions are provided (key points, common ground and disagreements, organising by theme, research gaps, a literature review outline). “Ask AI (About This Paper)” in the All Sources details panel, or “Ask AI” in the reader, opens a chat scoped to that paper. With a single-paper scope, an answer can be saved as a note on that paper. Chat history is kept in this browser (never in backups): start a new chat any time and reopen past ones under Chat History. Use Answer Length (Brief / Standard / Detailed) on the page to control token use. Asking sends the selected sources' content to your chosen AI provider; charges follow your account.",
+"左欄「AI 對話」：揀提問範圍（目前列表／全部文獻／自選文獻／單篇），輸入問題後，AI 會根據所選文獻的題名、摘要、筆記與全文節錄回答，並以 [1]、[2] 標示引用來源；亦可用頁面上的快捷問題（總結重點、共通點與分歧、分類整理、研究缺口、文獻回顧大綱）。在「全部文獻」詳情欄按「問 AI（以此篇提問）」或在閱讀器按「問 AI」，會直接以該篇為範圍開啟對話。範圍只有單篇時，回答下方可按「存為呢篇嘅筆記」保存。對話紀錄保存於本瀏覽器（唔會寫入備份），左邊對話欄會列出新／舊對話，好似聊天室咁撳邊段開邊段；頁面可揀「回答長度」（簡短／標準／詳細）控制 token 用量。提問時所選文獻內容會傳送給你自選的 AI 服務商，費用按你的帳戶計算。":"“AI Chat” in the sidebar: pick a scope (current list / all sources / your pick / single paper) and ask. The AI answers from the selected sources' titles, abstracts, notes and full-text excerpts, marking citations as [1], [2]; quick questions are provided (key points, common ground and disagreements, organising by theme, research gaps, a literature review outline). “Ask AI (About This Paper)” in the All Sources details panel, or “Ask AI” in the reader, opens a chat scoped to that paper. With a single-paper scope, an answer can be saved as a note on that paper. Chat history is kept in this browser (never in backups): the chat list on the left lists new and past chats, chat-room style — click any of them to reopen it. Use Answer Length (Brief / Standard / Detailed) on the page to control token use. Asking sends the selected sources' content to your chosen AI provider; charges follow your account.",
 "正在測試連接…":"Testing the connection…","請先貼上 API 金鑰。":"Paste an API key first.","未輸入入金鑰，翻譯功能尚未啟用。":"No key entered; the AI features are not enabled yet.","金鑰已從此瀏覽器清除。":"The key has been cleared from this browser.",
 "連接成功：金鑰有效，所選模型可用。設定已儲存。":"Connected: the key is valid and the selected model is available. Settings saved.",
 "正在翻譯…":"Translating…","已儲存到筆記欄":"Saved to Notes","此 PDF 無文字層（可能是掃描檔），無法自動擷取文字或辨識；PDF 原稿會於按「儲存文獻」後一併保存，閱讀器可直接顯示原稿版面。":"This PDF has no text layer (probably a scan), so text cannot be extracted or detected. The original will still be saved when you click “Save Source”, and the reader can display it directly.",
@@ -1502,7 +1530,7 @@ Object.assign(EN, {
 "原文有「關鍵詞」欄優先採用；否則有 AI 金鑰用 AI，冇金鑰用本機詞頻。":"The source's own keyword list is used first; otherwise your AI (with a key) or local word-frequency extraction.",
 "關鍵詞":"Keywords"
 });
-var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. All data is stored only in this browser.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. Back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, JSTOR stable links (looked up via Crossref / OpenAlex as a 10.2307 DOI; when JSTOR blocks automatic reading, the link and type are filled in so you can type the title, author, year, chapter, source and pages manually and still save), DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library). The form has a Pages field; a chapter / article page range is carried into Chicago bibliography, APA and BibTeX citations.\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- Read Google Drive directly: under Tools & Settings → Google Drive, authorise with your own Google OAuth Client ID (drive.readonly scope) to search and download PDFs, Google Docs and text files from your Drive into the library; the token stays in page memory and is never backed up.\n- The All Sources page has a details panel on the right, hidden by default — click a source card or its “Details” button to open it; the Paper List page is a table (No., Note No., First Author, Year Published, Article Title, Article Link, Keywords, Article Type, Research Method) — Note No. and Research Method are filled in on the add/edit form.\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and only content / topic links count — sources sharing tags (keywords), a shared place topic across Chinese and English (matched from titles and tags, e.g. 香港 / Hong Kong), or overlapping topic terms in their titles / abstracts, are linked; sharing a type, year, author, source or folder alone never counts as a link. Thicker lines mean more topical common ground, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are kept in this browser under Chat History (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export & Backup\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk. Chinese sources automatically follow the CUHK guide instead (CUHK Information Services Office style guide and the Institute of Chinese Studies journal style): bibliography, footnotes and a Chinese APA format with 《》/〈〉, full-width punctuation and 第 X 頁 page style. To cite a Chinese source in English style, its title must be in English too: fill in the “English Title” field on the edit form and the citation dialog additionally lists Chicago / APA versions generated with that English title; without an English title no English version is produced and titles are never auto-translated.\n- Export to NotebookLM as a merged text file. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n\n## Limitations\n\n- No server or accounts: data lives only in this browser. Clearing browser data loses it — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
+var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. All data is stored only in this browser.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. Back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, JSTOR stable links (looked up via Crossref / OpenAlex as a 10.2307 DOI; when JSTOR blocks automatic reading, the link and type are filled in so you can type the title, author, year, chapter, source and pages manually and still save), DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library). The form has a Pages field; a chapter / article page range is carried into Chicago bibliography, APA and BibTeX citations.\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- Read Google Drive directly: under Tools & Settings → Google Drive, authorise with your own Google OAuth Client ID (drive.readonly scope) to search and download PDFs, Google Docs and text files from your Drive into the library; the token stays in page memory and is never backed up.\n- The All Sources page has a details panel on the right, hidden by default — click a source card or its “Details” button to open it; the Paper List page is a table (No., Note No., First Author, Year Published, Article Title, Article Link, Keywords, Article Type, Research Method) — Note No. and Research Method are filled in on the add/edit form.\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and only content / topic links count — sources sharing tags (keywords), a shared place topic across Chinese and English (matched from titles and tags, e.g. 香港 / Hong Kong), or overlapping topic terms in their titles / abstracts, are linked; sharing a type, year, author, source or folder alone never counts as a link. Thicker lines mean more topical common ground, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are listed in the chat list on the left, chat-room style, and kept in this browser (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export & Backup\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk. Chinese sources automatically follow the CUHK guide instead (CUHK Information Services Office style guide and the Institute of Chinese Studies journal style): bibliography, footnotes and a Chinese APA format with 《》/〈〉, full-width punctuation and 第 X 頁 page style. To cite a Chinese source in English style, its title must be in English too: fill in the “English Title” field on the edit form and the citation dialog additionally lists Chicago / APA versions generated with that English title; without an English title no English version is produced and titles are never auto-translated.\n- Export to NotebookLM as a merged text file. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n\n## Limitations\n\n- No server or accounts: data lives only in this browser. Clearing browser data loses it — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
 function trNorm(s){ return String(s==null?"":s).replace(/\s+/g," ").trim(); }
 function trStr(s){
   if(uiLang!=="en" || s==null) return s;
@@ -2140,8 +2168,8 @@ function startNewChat(){
   syncActiveConv();
   var c={ id:uid(), title:"", createdAt:Date.now(), updatedAt:Date.now(), scope:ui.chatScope, singleId:ui.chatSingleId, messages:[] };
   chatStore.convs.unshift(c); chatStore.activeId=c.id;
-  ui.chatMessages=[]; ui.chatHistOpen=false; saveChats(); render();
-  toast("已開新對話。舊對話喺「對話紀錄」隨時開返。");
+  ui.chatMessages=[]; ui.chatRailOpen=false; saveChats(); render();
+  toast("已開新對話。舊對話喺左邊對話欄隨時開返。");
 }
 function openChatConv(id){
   syncActiveConv();
@@ -2151,7 +2179,7 @@ function openChatConv(id){
   ui.chatMessages=c.messages||[];
   if(c.scope) ui.chatScope=c.scope;
   ui.chatSingleId=c.singleId||null;
-  ui.chatHistOpen=false;
+  ui.chatRailOpen=false;
   saveChats(); render();
 }
 function deleteChatConv(id){
@@ -2240,7 +2268,17 @@ function renderChat(){
   var ctx=buildChatContext(items);
   var scopes=[["filtered","目前列表"],["all","全部文獻"],["pick","自選文獻"],["single","單篇"]];
   var singleIt = ui.chatScope==="single" ? (items[0]||null) : null;
-  var html='<div class="chat-top"><div class="chat-top-row"><h1>AI 對話</h1><span class="sub">根據你揀選的文獻提問，例如比較共通點、總結重點、整理研究缺口。</span>'
+  var convsSorted=chatStore.convs.slice().sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0); });
+  var railHtml='<aside class="chat-rail'+(ui.chatRailOpen?" open":"")+'" id="chatRail" aria-label="對話清單">'
+    + '<div class="chat-rail-head"><button class="btn primary" id="btnChatNew">＋ 新對話</button></div>'
+    + '<div class="chat-rail-list">'
+    + (convsSorted.length? convsSorted.map(function(c){
+        var n=(c.messages||[]).length;
+        return '<div class="conv-item'+(c.id===chatStore.activeId?" on":"")+'" data-conv="'+c.id+'"><span class="t">'+esc(c.title||"新對話")+'<div class="m">'+fmtLastRead(c.updatedAt)+' · '+n+' 則訊息'+(c.id===chatStore.activeId?" · 進行中":"")+'</div></span><button class="mini-btn" data-convdel="'+c.id+'">刪除</button></div>';
+      }).join("") : '<div class="chat-rail-empty">尚無對話紀錄。<br>開始提問之後，對話會出現喺呢度，撳邊段開邊段。</div>')
+    + '</div></aside>';
+  var html='<div class="chat-layout">'+railHtml+'<div class="chat-rail-backdrop" id="chatRailBackdrop"'+(ui.chatRailOpen?"":" hidden")+'></div><div class="chat-main">'
+    + '<div class="chat-top"><div class="chat-top-row"><button class="btn small chat-rail-toggle" id="btnChatRailToggle" aria-expanded="'+(ui.chatRailOpen?"true":"false")+'">對話清單（'+chatStore.convs.length+'）</button><h1>AI 對話</h1><span class="sub">根據你揀選的文獻提問，例如比較共通點、總結重點、整理研究缺口。</span>'
     + '<span class="chat-ai-state">'+(ai.key? '<span class="dot-on"></span>已連結 '+esc(aiProviderName())+' · '+esc(ai.model||AI_DEFAULT_MODEL[ai.provider]||"") : '<span class="dot-off"></span>尚未設定 AI 金鑰')+'<button class="btn small" id="btnChatAiSettings">AI 設定</button></span><button class="btn small" id="btnChatPanelToggle" aria-expanded="'+(ui.chatPanelHidden?"false":"true")+'">'+(ui.chatPanelHidden?"顯示設定 ⌄":"收起設定 ⌃")+'</button></div>';
   if(!ui.chatPanelHidden){
   html+='<div class="scope-row"><span class="scope-label">提問範圍</span><span class="scope-seg" role="group" aria-label="提問範圍">'
@@ -2252,20 +2290,9 @@ function renderChat(){
     + '<span class="chat-ctx-info'+(ctx.truncated?" warn":"")+'">將傳送 '+ctx.count+' 篇 · 約 '+ctx.chars.toLocaleString()+' 字'+(ctx.truncated?"（內容較長，已節錄每篇開頭部分）":"")+'</span>'
     + (ui.chatMessages.length? '<button class="btn small" id="btnChatClear" style="margin-left:auto">清除對話</button>' : "")
     + '</div>'
-    + '<div class="scope-row" style="margin-top:8px"><button class="btn small" id="btnChatNew">＋ 新對話</button>'
-    + '<button class="btn small" id="btnChatHist" aria-expanded="'+(ui.chatHistOpen?"true":"false")+'">對話紀錄（'+chatStore.convs.length+'）</button>'
-    + '<span class="scope-label" style="margin-left:10px">回答長度</span><span class="depth-seg" role="group" aria-label="回答長度">'
+    + '<div class="scope-row" style="margin-top:8px"><span class="scope-label">回答長度</span><span class="depth-seg" role="group" aria-label="回答長度">'
     + [["brief","簡短"],["standard","標準"],["deep","詳細"]].map(function(d){ return '<button data-depth="'+d[0]+'"'+((ai.depth||"standard")===d[0]?' class="on"':"")+'>'+d[1]+'</button>'; }).join("")
     + '</span><span class="chat-ctx-info">簡短最慳 token；詳細會用多啲額度</span></div>';
-  if(ui.chatHistOpen){
-    var convsSorted=chatStore.convs.slice().sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0); });
-    html+='<div class="chat-pick" id="chatHistList">'
-      + (convsSorted.length? convsSorted.map(function(c){
-          var n=(c.messages||[]).length;
-          return '<div class="chat-pick-row" data-conv="'+c.id+'" style="cursor:pointer;align-items:center'+(c.id===chatStore.activeId?";background:var(--sidebar-active)":"")+'"><span class="t">'+esc(c.title||"新對話")+'<div class="m">'+fmtLastRead(c.updatedAt)+' · '+n+' 則訊息'+(c.id===chatStore.activeId?" · 進行中":"")+'</div></span><button class="mini-btn" data-convdel="'+c.id+'" style="margin-left:auto">刪除</button></div>';
-        }).join("") : '<div style="padding:14px;font-size:13px;color:var(--text3)">尚無對話紀錄。</div>')
-      + '</div>';
-  }
   if(ui.chatScope==="pick"){
     html+='<div class="chat-pick" id="chatPickList">'
       + (state.items.length? state.items.map(function(i){
@@ -2282,7 +2309,7 @@ function renderChat(){
     + '<div class="chat-inputbar"><div class="chat-input-inner"><div class="chat-input-row">'
     + '<textarea id="chatInput" rows="2" placeholder="輸入問題，例如：呢幾篇有咩共通點同分歧？（Enter 傳送，Shift+Enter 換行）" aria-label="輸入問題"></textarea>'
     + '<button class="btn primary" id="btnChatSend"'+(ui.chatBusy?" disabled":"")+'>'+(ui.chatBusy?"傳送中…":"傳送")+'</button>'
-    + '</div><div class="chat-input-hint">提問會將上方範圍內的文獻內容（題名、摘要、筆記、全文節錄）傳送給你自選的 AI 服務商作答，費用按你的帳戶計算。AI 回答可能有誤，引用前請對照原文核實。</div></div></div>';
+    + '</div><div class="chat-input-hint">提問會將上方範圍內的文獻內容（題名、摘要、筆記、全文節錄）傳送給你自選的 AI 服務商作答，費用按你的帳戶計算。AI 回答可能有誤，引用前請對照原文核實。</div></div></div></div></div>';
   root.innerHTML=html;
   renderChatMessages();
   bindChat(root);
@@ -2367,7 +2394,8 @@ function bindChat(root){
     render(); toast("已清除對話。");
   });
   var bn=document.getElementById("btnChatNew"); if(bn) bn.addEventListener("click", startNewChat);
-  var bh=document.getElementById("btnChatHist"); if(bh) bh.addEventListener("click", function(){ ui.chatHistOpen=!ui.chatHistOpen; render(); });
+  var rt=document.getElementById("btnChatRailToggle"); if(rt) rt.addEventListener("click", function(){ ui.chatRailOpen=!ui.chatRailOpen; render(); });
+  var bd=document.getElementById("chatRailBackdrop"); if(bd) bd.addEventListener("click", function(){ ui.chatRailOpen=false; render(); });
   root.querySelectorAll("[data-conv]").forEach(function(row){ row.addEventListener("click", function(e){
     if(e.target.closest("[data-convdel]")) return;
     openChatConv(row.getAttribute("data-conv"));
@@ -6790,7 +6818,7 @@ document.getElementById("btnReadme").addEventListener("click", function(){ openO
 document.getElementById("btnReadmeTop").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnDlReadme").addEventListener("click", function(){
   var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、JSTOR 穩定連結（先以 10.2307 DOI 向 Crossref／OpenAlex 查詢；擷取唔到時自動填好連結同類型，手動補題名、作者、年份、章節、出處同頁數即可儲存）、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。表單設有「頁數」欄，書籍章節／期刊論文嘅頁數範圍會帶入 Chicago 書目、APA 同 BibTeX 引用。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 直接讀 Google Drive：左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID 授權（drive.readonly 唯讀），可搜尋並下載你 Drive 嘅 PDF、Google 文件同文字檔加入文獻庫；權杖只留喺頁面記憶體，唔入備份。\n- 「全部文獻」頁右邊設有「論文詳情」欄（預設收起），按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法），研究方法由系統按題名、摘要、全文同類型自動判定，唔使手動填寫；按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 關鍵詞自動生成：喺表單「標籤／關鍵詞」欄下方或詳情欄按「✦ 自動生成關鍵詞」。原文有「Keywords／關鍵詞」欄優先照抄；否則有 AI 金鑰用 AI 根據題名、摘要、全文生成（用量計入 AI 使用額度，功能名「關鍵詞」），冇金鑰用本機詞頻抽取。生成嘅詞只加埋入現有標籤，唔覆蓋。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。中文文獻自動改跟香港中文大學指引（中大資訊處《大學刊物編輯指引》及中國文化研究所學報體例）：書目、註腳與 APA 中文版用《》／〈〉、全形標點同「第 X 頁」。如要用英文格式引用中文文獻，題名要用返英文：喺編輯表單填「英文題名」後，引用視窗會另外列出用英文題名產生嘅 Chicago／APA 英文版；未填就唔產生英文版，亦唔會自動翻譯。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
-  md += "\n## 介面語言\n\n- 右上角可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。\n\n## AI 對話與用量\n\n- 「AI 對話」可開新對話，舊對話保存於本瀏覽器（唔入備份），喺「對話紀錄」隨時開返。\n- 可揀「回答長度」（簡短／標準／詳細）控制 token 用量；翻譯不受影響。\n- 左欄「AI 使用額度」顯示本機統計（本月／總次數與 tokens），並連去服務商官方用量頁對數。\n";
+  md += "\n## 介面語言\n\n- 右上角可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。\n\n## AI 對話與用量\n\n- 「AI 對話」可開新對話，舊對話保存於本瀏覽器（唔入備份），喺左邊對話欄隨時開返。\n- 可揀「回答長度」（簡短／標準／詳細）控制 token 用量；翻譯不受影響。\n- 左欄「AI 使用額度」顯示本機統計（本月／總次數與 tokens），並連去服務商官方用量頁對數。\n";
   if(uiLang==="en") md = EN_README_MD;
   download("README.md", md);
 });
