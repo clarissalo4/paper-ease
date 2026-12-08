@@ -229,6 +229,18 @@ a{color:inherit}
 .reader-body mark.userhl{background:var(--mark);border-bottom:2px solid var(--text3)}
 .reader-body mark.note-hl{background:rgba(255,224,102,.62);color:inherit;padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 @media (prefers-color-scheme: dark){ .reader-body mark.note-hl{background:rgba(255,212,59,.34)} }
+
+/* ---------- 閱讀器顯示模式：譯文／對照／原文 ---------- */
+.viewmode{display:inline-flex;border:1px solid var(--border2);background:var(--bg);border-radius:999px;overflow:hidden;flex:0 0 auto}
+.viewmode .vm-btn{padding:6px 14px;font-size:13px;min-height:32px;color:var(--text2)}
+.viewmode .vm-btn + .vm-btn{border-left:1px solid var(--border)}
+.viewmode .vm-btn:hover{background:var(--chip);color:var(--text)}
+.viewmode .vm-btn.active{background:var(--accent);color:var(--accent-text);font-weight:600}
+.reader-trans{overflow-y:auto;min-height:0;padding:18px 22px}
+.reader-trans .trans-hint{font-size:12.5px;color:var(--text3);margin:0 0 12px;line-height:1.6}
+.reader-trans .trans-pair{margin-bottom:12px}
+.reader-trans .trans-pair.trans-single{grid-template-columns:1fr}
+.reader-trans .trans-err{border:1px solid var(--danger);background:var(--danger-bg);padding:14px 16px;font-size:13.5px;line-height:1.7}
 .notes-panel{border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0;min-width:0}
 .notes-panel h3{margin:0;padding:13px 16px;font-size:13px;border-bottom:1px solid var(--border);letter-spacing:.05em}
 .notes-list{flex:1;overflow-y:auto;padding:10px 12px;min-height:0}
@@ -497,8 +509,9 @@ a{color:inherit}
 .chat-inputbar{border-top:1px solid var(--border);padding:12px 20px 14px;background:var(--bg)}
 .chat-input-inner{max-width:860px;margin:0 auto}
 .chat-input-row{display:flex;gap:8px;align-items:flex-end}
-.chat-input-row textarea{flex:1;border:1px solid var(--border2);padding:10px 12px;font-size:14.5px;line-height:1.6;resize:vertical;min-height:46px;max-height:150px;background:var(--bg)}
+.chat-input-row textarea{flex:1;border:1px solid var(--border2);border-radius:24px;padding:11px 18px;font-size:14.5px;line-height:1.6;resize:vertical;min-height:46px;max-height:150px;background:var(--bg)}
 .chat-input-row textarea:focus{outline:2px solid var(--text3);outline-offset:-1px}
+.chat-input-row .btn{border-radius:999px}
 .chat-input-hint{font-size:11.5px;color:var(--text3);margin-top:7px;line-height:1.6}
 /* 對話欄：好似聊天室咁，左邊常駐新／舊對話清單，撳邊段開邊段 */
 .chat-layout{flex:1;min-height:0;display:flex;position:relative}
@@ -597,6 +610,7 @@ input.smart-filled,textarea.smart-filled{background:var(--ok-bg)}
   .col-divider{display:none}
   .pdf-wrap{flex:1 1 54%;min-height:0}
   .reader-body{flex:1 1 54%;min-height:0}
+  .reader-trans{flex:1 1 54%;min-height:0}
   .notes-panel{flex:1 1 46%;min-height:0;border-left:none;border-top:1px solid var(--border)}
 }
 @media (max-width:720px){
@@ -751,8 +765,8 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
         </div>
       </div>
     </nav>
-    <div class="sb-foot" id="sbFoot">
-      <button class="sb-foot-toggle" id="sbFootToggle" aria-expanded="true" aria-controls="sbFootBody"><span class="sb-foot-label">工具與設定</span><span class="sb-foot-state" aria-hidden="true"></span><span class="sb-foot-chev" aria-hidden="true">▾</span></button>
+    <div class="sb-foot collapsed" id="sbFoot">
+      <button class="sb-foot-toggle" id="sbFootToggle" aria-expanded="false" aria-controls="sbFootBody"><span class="sb-foot-label">工具與設定</span><span class="sb-foot-state" aria-hidden="true"></span><span class="sb-foot-chev" aria-hidden="true">▾</span></button>
       <div class="sb-foot-body" id="sbFootBody">
       <button class="nav-item" id="btnAiSettings"><span class="ic">譯</span>AI 設定（翻譯／對話）<span class="cnt ai-status" id="aiStatus">未設定</span></button>
       <button class="nav-item" id="btnAiUsage"><span class="ic">◔</span>AI 使用額度<span class="cnt" id="aiUsageCnt"></span></button>
@@ -1012,7 +1026,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
         <ul>
           <li>於左欄「AI 設定（翻譯／對話）」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq）。金鑰僅儲存於本瀏覽器，不會納入備份。翻譯、摘要與對話共用同一金鑰與模型設定。</li>
           <li>左欄「AI 使用額度」會顯示本機統計（本月／總呼叫次數同 tokens 用量），並連去服務商官方用量頁對數，唔怕無知無覺用曬額度。</li>
-          <li>閱讀器可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。</li>
+          <li>閱讀器可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。閱讀器上方有「譯文／對照／原文」切換：譯文只睇譯文，對照原文譯文左右並排，原文睇返原稿。</li>
           <li>「AI 摘要」可摘要全文或選取部分，結果顯示於右欄，可複製或存為筆記。</li>
           <li>左欄「AI 對話」：揀提問範圍（目前列表／全部文獻／自選文獻／單篇），輸入問題後，AI 會根據所選文獻的題名、摘要、筆記與全文節錄回答，並以 [1]、[2] 標示引用來源；亦可用頁面上的快捷問題（總結重點、共通點與分歧、分類整理、研究缺口、文獻回顧大綱）。在「全部文獻」詳情欄按「問 AI（以此篇提問）」或在閱讀器按「問 AI」，會直接以該篇為範圍開啟對話。範圍只有單篇時，回答下方可按「存為呢篇嘅筆記」保存。對話紀錄保存於本瀏覽器（唔會寫入備份），左邊對話欄會列出新／舊對話，好似聊天室咁撳邊段開邊段；頁面可揀「回答長度」（簡短／標準／詳細）控制 token 用量。提問時所選文獻內容會傳送給你自選的 AI 服務商，費用按你的帳戶計算。</li>
           <li>新增／編輯表單的「生成摘要」會先查閱公開摘要，查不到才以 AI 依全文生成，填入欄位供核對。</li>
@@ -1209,7 +1223,7 @@ var DEFAULT_LINKS = [
   {id:"dl5", name:"NotebookLM", url:"https://notebooklm.google.com/", note:""}
 ];
 var state = load();
-var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, tagsCollapsed:false, sort:"recent", selectMode:false, selected:{}, readerId:null, paperId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null, editingNoteId:null, editingPaperNoteId:null, libDetailsHidden:true, chatScope:"filtered", chatPick:{}, chatSingleId:null, chatMessages:[], chatBusy:false, chatPanelHidden:false, chatRailOpen:false, graphScope:"filtered", graphPick:{}, graphFocus:null, graphPair:null, graphPanelHidden:false };
+var ui = { view:"all", collection:null, query:"", type:"全部類型", status:"全部狀態", tag:null, tagsCollapsed:false, sort:"recent", selectMode:false, selected:{}, readerId:null, paperId:null, findIdx:0, editingId:null, editingLinkId:null, citeId:null, pendingQuote:"", pendingPage:0, pendingRects:null, pendingOffset:-1, pdfFailedFor:null, notesW:300, noteDraft:null, editingNoteId:null, editingPaperNoteId:null, libDetailsHidden:true, chatScope:"filtered", chatPick:{}, chatSingleId:null, chatMessages:[], chatBusy:false, chatPanelHidden:false, chatRailOpen:false, graphScope:"filtered", graphPick:{}, graphFocus:null, graphPair:null, graphPanelHidden:false, readerViewMode:"orig", readerTrans:null };
 
 function load(){
   try{
@@ -1307,7 +1321,7 @@ var EN = {
 "全部類型":"All Types","全部狀態":"All Statuses","未讀":"Unread","已讀完":"Finished","已讀":"Read","在讀":"Reading",
 "最近更新":"Recently Updated","題名":"Title","年份（新至舊）":"Year (Newest First)","閱讀進度":"Reading Progress",
 "顯示論文詳情":"Show Details Panel","重新顯示右邊的論文詳情欄":"Show the details panel again",
-"全選本頁":"Select All on Page","已選引用":"Selected Citations",
+"全選本頁":"Select All on Page",
 "文獻庫是空的":"Your Library Is Empty","按右上角「＋ 新增文獻」加入第一篇：貼上連結、DOI 或 ISBN 即可自動識別書目資料，或手動填寫題名、作者與出處。":"Click “＋ Add Source” at the top right to add your first source: paste a link, DOI or ISBN to auto-fill the bibliographic details, or type the title, author and source manually.",
 "沒有符合的文獻":"No Matching Sources","試著清除搜尋或篩選條件。":"Try clearing the search or filters.","清除篩選":"Clear Filters",
 "（無題名）":"(Untitled)","無筆記":"No notes","有 PDF 原稿":"PDF attached","有全文":"Full text","原文連結 ↗":"Original Link ↗",
@@ -1482,7 +1496,7 @@ Object.assign(EN, {
 "回答長度／思考深度（慳 token）":"Answer Length / Depth (Save Tokens)","簡短：只講重點，最慳 token":"Brief: key points only, fewest tokens","標準：長短適中":"Standard: moderate length","詳細：深入分析，用多啲 token":"Detailed: in-depth analysis, uses more tokens",
 "套用於「AI 對話」、「AI 摘要」同表單「生成摘要」：簡短會限制 AI 輸出長度，問簡單問題時唔使浪費額度；翻譯唔受影響（譯文要完整，唔會截短）。亦可喺「AI 對話」頁即時切換。":"Applies to AI Chat, AI Summary and the form's Generate Abstract: Brief caps the AI's output length so simple questions don't waste quota. Translation is unaffected (translations must be complete and are never cut short). You can also switch instantly on the AI Chat page.",
 "清除金鑰":"Clear Key","測試連接":"Test Connection","儲存設定":"Save Settings",
-"AI 翻譯":"AI Translation","複製譯文":"Copy Translation","存為筆記":"Save as Note","關閉":"Close","原文":"Original",
+"AI 翻譯":"AI Translation","複製譯文":"Copy Translation","存為筆記":"Save as Note","關閉":"Close","原文":"Original","譯文":"Translation","對照":"Side by Side","譯文由你自己的 AI 帳戶生成，引用前請對照原文核實。":"Translations are generated with your own AI account; check against the original before citing.","重新翻譯":"Translate Again","原文模式先可用搜尋":"Search is available in Original mode",
 "已刪除文獻。":"Source deleted.","筆記已儲存。":"Note saved.","筆記已更新。":"Note updated.","已刪除筆記。":"Note deleted.","已刪除標註。":"Mark deleted.",
 "已加入文獻庫。":"Added to your library.","已更新文獻。":"Source updated.","連結已儲存。":"Link saved.","已刪除連結。":"Link deleted.","已調整連結順序。":"Link order updated.",
 "請填寫題名。":"Please enter a title.","請填寫名稱與網址。":"Please enter a name and a URL.","已有同名資料夾。":"A folder with this name already exists.",
@@ -1530,7 +1544,7 @@ Object.assign(EN, {
 "原文有「關鍵詞」欄優先採用；否則有 AI 金鑰用 AI，冇金鑰用本機詞頻。":"The source's own keyword list is used first; otherwise your AI (with a key) or local word-frequency extraction.",
 "關鍵詞":"Keywords"
 });
-var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. All data is stored only in this browser.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. Back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, JSTOR stable links (looked up via Crossref / OpenAlex as a 10.2307 DOI; when JSTOR blocks automatic reading, the link and type are filled in so you can type the title, author, year, chapter, source and pages manually and still save), DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library). The form has a Pages field; a chapter / article page range is carried into Chicago bibliography, APA and BibTeX citations.\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- Read Google Drive directly: under Tools & Settings → Google Drive, authorise with your own Google OAuth Client ID (drive.readonly scope) to search and download PDFs, Google Docs and text files from your Drive into the library; the token stays in page memory and is never backed up.\n- The All Sources page has a details panel on the right, hidden by default — click a source card or its “Details” button to open it; the Paper List page is a table (No., Note No., First Author, Year Published, Article Title, Article Link, Keywords, Article Type, Research Method) — Note No. and Research Method are filled in on the add/edit form.\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and only content / topic links count — sources sharing tags (keywords), a shared place topic across Chinese and English (matched from titles and tags, e.g. 香港 / Hong Kong), or overlapping topic terms in their titles / abstracts, are linked; sharing a type, year, author, source or folder alone never counts as a link. Thicker lines mean more topical common ground, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are listed in the chat list on the left, chat-room style, and kept in this browser (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export & Backup\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk. Chinese sources automatically follow the CUHK guide instead (CUHK Information Services Office style guide and the Institute of Chinese Studies journal style): bibliography, footnotes and a Chinese APA format with 《》/〈〉, full-width punctuation and 第 X 頁 page style. To cite a Chinese source in English style, its title must be in English too: fill in the “English Title” field on the edit form and the citation dialog additionally lists Chicago / APA versions generated with that English title; without an English title no English version is produced and titles are never auto-translated.\n- Export to NotebookLM as a merged text file. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n\n## Limitations\n\n- No server or accounts: data lives only in this browser. Clearing browser data loses it — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
+var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. All data is stored only in this browser.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. Back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, JSTOR stable links (looked up via Crossref / OpenAlex as a 10.2307 DOI; when JSTOR blocks automatic reading, the link and type are filled in so you can type the title, author, year, chapter, source and pages manually and still save), DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library). The form has a Pages field; a chapter / article page range is carried into Chicago bibliography, APA and BibTeX citations.\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- Read Google Drive directly: under Tools & Settings → Google Drive, authorise with your own Google OAuth Client ID (drive.readonly scope) to search and download PDFs, Google Docs and text files from your Drive into the library; the token stays in page memory and is never backed up.\n- The All Sources page has a details panel on the right, hidden by default — click a source card or its “Details” button to open it; the Paper List page is a table (No., Note No., First Author, Year Published, Article Title, Article Link, Keywords, Article Type, Research Method) — Note No. and Research Method are filled in on the add/edit form.\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and only content / topic links count — sources sharing tags (keywords), a shared place topic across Chinese and English (matched from titles and tags, e.g. 香港 / Hong Kong), or overlapping topic terms in their titles / abstracts, are linked; sharing a type, year, author, source or folder alone never counts as a link. Thicker lines mean more topical common ground, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; the reader has a Translation / Side by Side / Original switch — Translation shows only the translation, Side by Side shows original and translation next to each other, Original shows the source again. AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are listed in the chat list on the left, chat-room style, and kept in this browser (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export & Backup\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk. Chinese sources automatically follow the CUHK guide instead (CUHK Information Services Office style guide and the Institute of Chinese Studies journal style): bibliography, footnotes and a Chinese APA format with 《》/〈〉, full-width punctuation and 第 X 頁 page style. To cite a Chinese source in English style, its title must be in English too: fill in the “English Title” field on the edit form and the citation dialog additionally lists Chicago / APA versions generated with that English title; without an English title no English version is produced and titles are never auto-translated.\n- Export to NotebookLM as a merged text file. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n\n## Limitations\n\n- No server or accounts: data lives only in this browser. Clearing browser data loses it — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
 function trNorm(s){ return String(s==null?"":s).replace(/\s+/g," ").trim(); }
 function trStr(s){
   if(uiLang!=="en" || s==null) return s;
@@ -1746,7 +1760,7 @@ function renderLibrary(){
     + '<option value="year"'+(ui.sort==="year"?" selected":"")+'>年份（新至舊）</option>'
     + '<option value="progress"'+(ui.sort==="progress"?" selected":"")+'>閱讀進度</option></select></span>'
     + (libSel && ui.libDetailsHidden ? '<button class="btn small" id="btnShowLibDetails" title="重新顯示右邊的論文詳情欄">顯示論文詳情</button>' : '')
-    + (ui.selectMode ? '<button class="btn small" id="btnSelAll">全選本頁</button><button class="btn small primary" id="btnSelExport">匯出已選（'+Object.keys(ui.selected).length+'）</button><button class="btn small" id="btnSelFn">已選引用</button>' : '')
+    + (ui.selectMode ? '<button class="btn small" id="btnSelAll">全選本頁</button><button class="btn small primary" id="btnSelExport">匯出已選（'+Object.keys(ui.selected).length+'）</button><button class="btn small" id="btnSelFn">匯出引用</button>' : '')
     + '</div>';
   if(tags.length){
     html += '<div class="tag-head"><button class="tag-toggle" id="btnTagToggle" aria-expanded="'+(ui.tagsCollapsed?"false":"true")+'">'+(ui.tagsCollapsed?"顯示標籤":"收起標籤")+'<span class="tag-cnt">（'+tags.length+'）</span><span class="tag-caret">'+(ui.tagsCollapsed?"▸":"▾")+'</span></button></div>';
@@ -2952,7 +2966,7 @@ function openPaperDetails(id){
 }
 function openReader(id){
   var it=itemById(id); if(!it) return;
-  ui.readerId=id; ui.noteDraft=null; ui.editingNoteId=null; it.lastReadAt=Date.now(); it.updatedAt=Date.now(); save();
+  ui.readerId=id; ui.readerViewMode="orig"; ui.noteDraft=null; ui.editingNoteId=null; it.lastReadAt=Date.now(); it.updatedAt=Date.now(); save();
   renderReader(); renderSidebar();
   document.getElementById("mainScroll").scrollTop=0;
 }
@@ -3290,11 +3304,22 @@ function renderReader(){
   document.getElementById("mainScroll").classList.add("reader-scroll"); document.getElementById("mainScroll").classList.remove("papers-scroll"); document.getElementById("mainScroll").classList.remove("chat-scroll"); document.getElementById("mainScroll").classList.remove("graph-scroll");
   var bodyText = it.fullText || it.abstract || "";
   var pdfMode = hasPdfSource(it) && ui.pdfFailedFor!==it.id;
+  var transMode = ui.readerViewMode==="trans" || ui.readerViewMode==="pair";
+  if(transMode){
+    /* 譯文／對照模式：未有呢篇嘅譯文（或原文變咗）就即刻用同一條
+       翻譯線開始翻譯；譯文喺完成前，內容區先顯示翻譯進度。 */
+    var srcTxt = String(it.fullText || it.abstract || "").trim();
+    if(!srcTxt){ ui.readerViewMode="orig"; transMode=false; }
+    else if(!ui.readerTrans || ui.readerTrans.itemId!==it.id || ui.readerTrans.srcLen!==srcTxt.length){
+      if(ai.key) startReaderTranslate(it);
+    }
+  }
   var html='<div class="reader-shell'+(ui.readerTopHidden?' top-collapsed':'')+'"><button class="btn small btn-topshow" id="btnTopShow" title="顯示頂部搜尋欄、標題工具列同 PDF 工具列">⌄ 工具列</button><div id="readerTop"><div class="reader-toprow"><span style="display:inline-flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="btnBack">← 返回列表</button><button class="btn small" id="btnReaderDetails">論文詳情</button></span><button class="btn small" id="btnTopHide" title="收起頂部搜尋欄、標題工具列同 PDF 工具列，騰出更多閱讀空間">收起工具列 ⌃</button></div>'
    + '<h1 class="reader-title">'+esc(it.title||"（無題名）")+'</h1>'
    + '<div class="reader-meta">'+esc(it.authors||"")+(it.year?' · '+esc(it.year):"")+(it.container?' · '+esc(it.container):"")+(it.publisher?' · '+esc(it.publisher):"")+(it.doi?' · DOI: '+esc(it.doi):"")+(it.accessed?' · 存取日期 '+esc(it.accessed):"")+'</div>'
    + '<div class="reader-head" style="margin-top:14px">'
-   +   '<div class="findbar"><span style="color:var(--text3)">⌕</span><input id="findInput" placeholder="在本文搜尋關鍵字"><span class="cnt" id="findCount"></span><button id="findPrev" title="上一個">↑</button><button id="findNext" title="下一個">↓</button></div>'
+   +   '<div class="findbar"><span style="color:var(--text3)">⌕</span><input id="findInput" placeholder="在本文搜尋關鍵字"'+(transMode?' disabled title="原文模式先可用搜尋"':"")+'><span class="cnt" id="findCount"></span><button id="findPrev" title="上一個"'+(transMode?' disabled':"")+'>↑</button><button id="findNext" title="下一個"'+(transMode?' disabled':"")+'>↓</button></div>'
+   +   '<span class="viewmode" role="group" aria-label="閱讀顯示"><button class="vm-btn'+(ui.readerViewMode==="trans"?" active":"")+'" data-vm="trans">譯文</button><button class="vm-btn'+(ui.readerViewMode==="pair"?" active":"")+'" data-vm="pair">對照</button><button class="vm-btn'+(ui.readerViewMode==="orig"?" active":"")+'" data-vm="orig">原文</button></span>'
    +   '<button class="btn small" id="btnCite2">引用</button>'
    +   '<button class="btn small" id="btnFnFull">複製首次註腳</button>'
    +   '<button class="btn small" id="btnFnShort">複製後續註腳</button>'
@@ -3315,7 +3340,8 @@ function renderReader(){
    + '<div class="status-line" id="readerPdfFetchStatus"></div>'
    + '</div>'
    + '<div class="reader-grid" id="readerGrid" style="--notesw:'+(ui.notesW||300)+'px">'
-   +   (pdfMode
+   +   (transMode ? readerTransHtml(it)
+        : pdfMode
         ? '<div class="pdf-wrap"><div class="pdf-toolbar">'
           + '<button class="btn small" id="pdfPrev" title="上一頁">← 上一頁</button>'
           + '<span class="pdf-pageno"><input id="pdfPageInput" type="number" min="1" value="1" aria-label="頁碼"> <span id="pdfPageTotal">/ …</span></span>'
@@ -3366,6 +3392,7 @@ function renderReader(){
     startTranslate(t, "翻譯全文");
   });
   document.getElementById("btnTransSettings").addEventListener("click", openAiSettings);
+  root.querySelectorAll(".vm-btn").forEach(function(b){ b.addEventListener("click", function(){ setReaderViewMode(b.getAttribute("data-vm")); }); });
   document.getElementById("btnSummary").addEventListener("click", function(){ startSummary(it.fullText || it.abstract || ""); });
   document.getElementById("btnReaderChat").addEventListener("click", function(){ if(syncPdfProgress._t){ clearTimeout(syncPdfProgress._t); syncPdfProgress._t=null; save(); } openChatWithItem(it.id); });
   bindNotesPanel(it);
@@ -3404,7 +3431,8 @@ function renderReader(){
   range.addEventListener("change", function(){ it.progress=parseInt(range.value)||0; it.updatedAt=Date.now(); save(); renderReader(); renderSidebar(); });
 
 
-  if(pdfMode){ initPdfViewer(it); bindAnnoToolbar(it); }
+  if(transMode){ bindReaderTrans(it); }
+  else if(pdfMode){ initPdfViewer(it); bindAnnoToolbar(it); }
   else {
   /* in-text find */
   var rawText = bodyText;
@@ -4611,6 +4639,80 @@ function startTranslate(text, label, loc){
     var st=document.getElementById("transStatus");
     st.textContent = "翻譯失敗："+(err && err.message ? err.message : "網絡或金鑰問題")+"。請在「AI 翻譯設定」檢查金鑰與模型名稱。";
     st.className="status-line err";
+  });
+}
+/* ================= 閱讀器顯示模式：譯文／對照／原文 =================
+   譯文／對照模式共用「翻譯全文」同一條翻譯線（chunkText 段落切分 +
+   aiTranslateChunk，同一金鑰），譯文只留喺今個頁面記憶體
+   （ui.readerTrans），唔寫入文獻資料、唔入備份；切換模式唔會重譯，
+   原文改咗先會重新翻譯。對照模式原文一邊用擷取文字（fullText），
+   唔係 PDF 原稿圖像：PDF 逐頁 canvas 唔能夠按段落同譯文左右對齊。
+   PDF 模式嘅畫筆、底線、頁碼跳轉同原稿內搜尋，只喺原文模式先有。 */
+function readerTransHtml(it){
+  var rt=ui.readerTrans;
+  var lang=ai.lang||"繁體中文";
+  var hint='<p class="trans-hint">譯文由你自己的 AI 帳戶生成，引用前請對照原文核實。</p>';
+  if(!rt || rt.itemId!==it.id){
+    if(!ai.key) return '<div class="reader-trans" id="readerTransWrap">'+hint+'<div class="trans-err">未設定 AI 金鑰，請先喺「AI 設定」貼上你自己的金鑰（OpenRouter／Groq 有免費金鑰，唔使錢）。</div><div style="margin-top:12px"><button class="btn" id="btnReaderTransSettings">AI 設定</button></div></div>';
+    return '<div class="reader-trans" id="readerTransWrap">'+hint+'<div class="trans-loading"><span class="spin"></span><span id="readerTransProgress">正在準備翻譯…</span></div></div>';
+  }
+  var inner="";
+  if(ui.readerViewMode==="pair"){
+    inner='<div class="trans-wrap">'+rt.pairs.map(function(p){
+      return '<div class="trans-pair"><div class="trans-col orig"><div class="trans-col-head">原文</div>'+esc(p.orig)+'</div><div class="trans-col"><div class="trans-col-head">譯文（'+esc(lang)+'）</div>'+esc(p.trans)+'</div></div>';
+    }).join("")+'</div>';
+  } else if(rt.pairs.length){
+    inner='<div class="trans-wrap"><div class="trans-pair trans-single"><div class="trans-col"><div class="trans-col-head">譯文（'+esc(lang)+'）</div>'+esc(rt.pairs.map(function(p){ return p.trans; }).join("\n\n"))+'</div></div></div>';
+  }
+  if(rt.loading){
+    inner+='<div class="trans-loading"><span class="spin"></span><span id="readerTransProgress">正在翻譯第 '+(rt.cur||1)+' / '+rt.total+' 段…</span></div>';
+  }
+  if(rt.error){
+    inner+='<div class="trans-err" style="margin-top:12px">翻譯失敗：'+esc(rt.error)+'。請在「AI 設定」檢查金鑰與模型名稱。</div><div style="margin-top:12px"><button class="btn" id="btnReaderTransRetry">重新翻譯</button></div>';
+  }
+  return '<div class="reader-trans" id="readerTransWrap">'+hint+inner+'</div>';
+}
+function bindReaderTrans(it){
+  var rb=document.getElementById("btnReaderTransRetry");
+  if(rb) rb.addEventListener("click", function(){ startReaderTranslate(it); renderReader(); });
+  var sb=document.getElementById("btnReaderTransSettings");
+  if(sb) sb.addEventListener("click", openAiSettings);
+}
+function setReaderViewMode(mode){
+  var it=itemById(ui.readerId); if(!it) return;
+  if(mode==="orig"){ ui.readerViewMode="orig"; renderReader(); return; }
+  var t = String(it.fullText || it.abstract || "").trim();
+  if(!t){ toast("此文獻尚未加入全文或摘要，無法翻譯。請先在「編輯」貼上全文。"); return; }
+  if(!aiReady()) return;
+  ui.readerViewMode=mode;
+  if(!ui.readerTrans || ui.readerTrans.itemId!==it.id || ui.readerTrans.srcLen!==t.length) startReaderTranslate(it);
+  renderReader();
+}
+function startReaderTranslate(it){
+  var t = String(it.fullText || it.abstract || "").trim();
+  var chunks = chunkText(t, 2800);
+  ui.readerTrans = { itemId: it.id, pairs: [], loading: true, done: false, error: "", total: chunks.length, cur: 0, srcLen: t.length };
+  var chain = Promise.resolve();
+  chunks.forEach(function(c, i){
+    chain = chain.then(function(){
+      if(!ui.readerTrans || ui.readerTrans.itemId!==it.id) return;
+      ui.readerTrans.cur = i+1;
+      var pr=document.getElementById("readerTransProgress");
+      if(pr) pr.textContent = "正在翻譯第 "+(i+1)+" / "+chunks.length+" 段…";
+      return aiTranslateChunk(c).then(function(tr){
+        if(ui.readerTrans && ui.readerTrans.itemId===it.id) ui.readerTrans.pairs.push({orig:c, trans:tr});
+      });
+    });
+  });
+  chain.then(function(){
+    if(!ui.readerTrans || ui.readerTrans.itemId!==it.id) return;
+    ui.readerTrans.loading=false; ui.readerTrans.done=true;
+    if(ui.readerId===it.id && ui.readerViewMode!=="orig") renderReader();
+  }).catch(function(err){
+    if(!ui.readerTrans || ui.readerTrans.itemId!==it.id) return;
+    ui.readerTrans.loading=false;
+    ui.readerTrans.error = err && err.message ? err.message : "網絡或金鑰問題";
+    if(ui.readerId===it.id && ui.readerViewMode!=="orig") renderReader();
   });
 }
 /* Save the finished translation as a note in the item's notes panel.
@@ -6817,7 +6919,7 @@ document.getElementById("btnSaveTransNote").addEventListener("click", function()
 document.getElementById("btnReadme").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnReadmeTop").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnDlReadme").addEventListener("click", function(){
-  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、JSTOR 穩定連結（先以 10.2307 DOI 向 Crossref／OpenAlex 查詢；擷取唔到時自動填好連結同類型，手動補題名、作者、年份、章節、出處同頁數即可儲存）、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。表單設有「頁數」欄，書籍章節／期刊論文嘅頁數範圍會帶入 Chicago 書目、APA 同 BibTeX 引用。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 直接讀 Google Drive：左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID 授權（drive.readonly 唯讀），可搜尋並下載你 Drive 嘅 PDF、Google 文件同文字檔加入文獻庫；權杖只留喺頁面記憶體，唔入備份。\n- 「全部文獻」頁右邊設有「論文詳情」欄（預設收起），按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法），研究方法由系統按題名、摘要、全文同類型自動判定，唔使手動填寫；按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 關鍵詞自動生成：喺表單「標籤／關鍵詞」欄下方或詳情欄按「✦ 自動生成關鍵詞」。原文有「Keywords／關鍵詞」欄優先照抄；否則有 AI 金鑰用 AI 根據題名、摘要、全文生成（用量計入 AI 使用額度，功能名「關鍵詞」），冇金鑰用本機詞頻抽取。生成嘅詞只加埋入現有標籤，唔覆蓋。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。中文文獻自動改跟香港中文大學指引（中大資訊處《大學刊物編輯指引》及中國文化研究所學報體例）：書目、註腳與 APA 中文版用《》／〈〉、全形標點同「第 X 頁」。如要用英文格式引用中文文獻，題名要用返英文：喺編輯表單填「英文題名」後，引用視窗會另外列出用英文題名產生嘅 Chicago／APA 英文版；未填就唔產生英文版，亦唔會自動翻譯。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
+  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、JSTOR 穩定連結（先以 10.2307 DOI 向 Crossref／OpenAlex 查詢；擷取唔到時自動填好連結同類型，手動補題名、作者、年份、章節、出處同頁數即可儲存）、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。表單設有「頁數」欄，書籍章節／期刊論文嘅頁數範圍會帶入 Chicago 書目、APA 同 BibTeX 引用。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 直接讀 Google Drive：左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID 授權（drive.readonly 唯讀），可搜尋並下載你 Drive 嘅 PDF、Google 文件同文字檔加入文獻庫；權杖只留喺頁面記憶體，唔入備份。\n- 「全部文獻」頁右邊設有「論文詳情」欄（預設收起），按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法），研究方法由系統按題名、摘要、全文同類型自動判定，唔使手動填寫；按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 關鍵詞自動生成：喺表單「標籤／關鍵詞」欄下方或詳情欄按「✦ 自動生成關鍵詞」。原文有「Keywords／關鍵詞」欄優先照抄；否則有 AI 金鑰用 AI 根據題名、摘要、全文生成（用量計入 AI 使用額度，功能名「關鍵詞」），冇金鑰用本機詞頻抽取。生成嘅詞只加埋入現有標籤，唔覆蓋。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。閱讀器上方有「譯文／對照／原文」切換：譯文只睇譯文，對照原文譯文左右並排，原文睇返原稿。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。中文文獻自動改跟香港中文大學指引（中大資訊處《大學刊物編輯指引》及中國文化研究所學報體例）：書目、註腳與 APA 中文版用《》／〈〉、全形標點同「第 X 頁」。如要用英文格式引用中文文獻，題名要用返英文：喺編輯表單填「英文題名」後，引用視窗會另外列出用英文題名產生嘅 Chicago／APA 英文版；未填就唔產生英文版，亦唔會自動翻譯。\n- 可匯出至 NotebookLM（合併文字檔）。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
   md += "\n## 介面語言\n\n- 右上角可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。\n\n## AI 對話與用量\n\n- 「AI 對話」可開新對話，舊對話保存於本瀏覽器（唔入備份），喺左邊對話欄隨時開返。\n- 可揀「回答長度」（簡短／標準／詳細）控制 token 用量；翻譯不受影響。\n- 左欄「AI 使用額度」顯示本機統計（本月／總次數與 tokens），並連去服務商官方用量頁對數。\n";
   if(uiLang==="en") md = EN_README_MD;
   download("README.md", md);
