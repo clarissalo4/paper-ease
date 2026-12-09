@@ -7316,7 +7316,7 @@ function openEdit(id){
   document.getElementById("fProgress").value=it?it.progress||0:0;
   document.getElementById("fPinned").checked=it?!!it.pinned:false;
   document.getElementById("fStarred").checked=it?!!it.starred:false;
-  showEditStep(item?2:1);
+  showEditStep(it?2:1);
   openOverlay("editOverlay");
 }
 /* 重複檢查：按 DOI，或者題名＋第一作者撞到就當重複。標題／作者比較
