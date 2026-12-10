@@ -69,8 +69,10 @@ a{color:inherit}
 .sb-label{font-size:12px;color:var(--text3);padding:16px 12px 5px;display:flex;align-items:center;justify-content:space-between}
 .sb-label button{font-size:12px;color:var(--text2);padding:4px 8px;min-height:32px}
 .sb-label button:hover{color:var(--text);background:var(--sidebar-hover)}
-.col-item .del{margin-left:auto;display:none;color:var(--text3);font-size:13px;padding:2px 6px;min-height:28px}
-.col-item:hover .del{display:block}
+.col-item .del,.col-item .rnm{display:none;color:var(--text3);font-size:13px;padding:2px 6px;min-height:28px}
+.col-item .rnm{margin-left:auto}
+.col-item:hover .del,.col-item:hover .rnm{display:block}
+.col-rename-input{flex:1;min-width:0;font:inherit;padding:2px 6px;border:1px solid var(--accent);border-radius:4px;background:var(--bg);color:var(--text)}
 .quick-link{display:flex;align-items:center;gap:9px;width:100%;padding:7px 10px;font-size:13.5px;color:var(--text2);text-align:left;border-radius:var(--radius);min-height:36px}
 .quick-link:hover{background:var(--sidebar-hover);color:var(--text)}
 .quick-link .dot{width:6px;height:6px;background:var(--text3);flex:0 0 6px}
@@ -588,6 +590,13 @@ a{color:inherit}
 /* ---------- Modal ---------- */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;z-index:60;padding:28px 14px}
 .overlay.open{display:flex}
+
+/* ---------- Drag & drop PDF upload ---------- */
+#dropOverlay{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;pointer-events:none;padding:24px}
+#dropOverlay.show{display:flex}
+#dropOverlay .drop-box{border:2px dashed var(--accent);background:var(--bg);opacity:.96;padding:44px 56px;text-align:center;box-shadow:var(--shadow);max-width:520px}
+#dropOverlay .drop-box .drop-title{font-size:20px;font-weight:700;margin-bottom:8px}
+#dropOverlay .drop-box .drop-sub{font-size:14px;color:var(--text2)}
 .modal{background:var(--bg);width:100%;max-width:640px;border:1px solid var(--border2);box-shadow:var(--shadow);animation:fadeUp .22s ease both;display:flex;flex-direction:column;max-height:calc(100dvh - 56px)}
 .modal-body{overflow-y:auto}
 .modal.wide{max-width:760px}
@@ -783,6 +792,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
 </style>
 </head>
 <body>
+<div id="dropOverlay"><div class="drop-box"><div class="drop-title">放開以上載 PDF</div><div class="drop-sub">拖放 PDF 檔案到呢度，會自動辨識並加入文獻庫</div></div></div>
 <div class="app">
   <div class="scrim" id="scrim"></div>
 
@@ -881,6 +891,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
           <span class="hint" id="pdfStatus">尚未上載 PDF。</span>
         </div>
         <div class="hint">上載後會自動辨識：讀取 PDF metadata 同頭幾頁文字，搵 DOI／ISBN／題名／作者。有 DOI 會自動向 Crossref／OpenAlex 查書目資料填入下方表格；冇 DOI 就用 PDF 題名 metadata 同第一頁文字建議題名／作者。辨識到的欄位會以底色標示，請核對修正後再儲存。PDF 原稿亦會一併保存：閱讀器會以 pdf.js 直接顯示原稿版面、字體、圖片與分頁，同時擷取全文供搜尋、標記與翻譯；掃描 PDF 無文字層時仍可直接閱讀原稿，但無法擷取文字或辨識。</div>
+        <div class="hint">提示：你亦可以直接將 PDF 檔案拖放到頁面任何位置上載。</div>
         <div class="status-line" id="pdfRecogStatus"></div>
         <div class="smart-chips" id="pdfChips" style="display:none"></div>
       </div>
@@ -1432,7 +1443,7 @@ var EN = {
 "匯出至 NotebookLM":"Export to NotebookLM","匯出引用":"Export Citations","匯出備份（JSON）":"Export Backup (JSON)","匯入備份":"Import Backup","匯入 RIS／BibTeX":"Import RIS / BibTeX","使用說明 / README":"Help / README",
 "資料只存於此瀏覽器。換裝置前請先匯出備份。":"Data is stored only in this browser. Export a backup before switching devices.",
 "搜尋題名、作者、全文、標籤、筆記…":"Search titles, authors, full text, tags, notes…","搜尋題名、作者、標籤、筆記…":"Search titles, authors, tags, notes…","選取匯出":"Select to Export","完成選取":"Done Selecting","＋ 新增文獻":"＋ Add Source",
-"刪除資料夾（入面文獻會移出資料夾）":"Delete folder (its sources will be moved out of the folder)",
+"刪除資料夾（入面文獻會移出資料夾）":"Delete folder (its sources will be moved out of the folder)","重新命名資料夾":"Rename folder",
 "尚未建立資料夾。按「＋ 新增資料夾」按主題整理文獻，例如：城市史、口述歷史、教育史。未放入資料夾的文獻會直接顯示於「全部文獻」。":"No folders yet. Click “＋ New Folder” to organise sources by topic, e.g. urban history, oral history, education history. Sources not in a folder appear directly under “All Sources”.",
 "資料夾名稱，例如：城市史":"Folder name, e.g. Urban History",
 "全部類型":"All Types","全部狀態":"All Statuses","未讀":"Unread","已讀完":"Finished","已讀":"Read","在讀":"Reading",
@@ -1553,6 +1564,7 @@ var ENP = [
  [/^(.+?) · 入 ([\d,]+) \/ 出 ([\d,]+) tokens$/, "$1 · In $2 / Out $3 tokens"],
  [/^(\d+\/\d+ \d{2}:\d{2}) · (.+?) · (.+)$/, function(m,w,p,k){ return w+" · "+p+" · "+trStr(k); }],
  [/^已刪除資料夾「(.+)」，入面文獻已移出資料夾。$/, "Folder “$1” was deleted; its sources were moved out of the folder."],
+ [/^已將資料夾「(.+)」改名為「(.+)」。$/, "Folder “$1” renamed to “$2”."],
  [/^已將文獻移至資料夾「(.+)」。$/, "Source moved to folder “$1”."],
  [/^已建立資料夾「(.+)」。.*$/, "Folder “$1” created. Use the folder dropdown on a source card, or the edit form, to file sources into it."],
  [/^已存為「(.+)」的筆記。$/, "Saved as a note on “$1”."],
@@ -1617,7 +1629,7 @@ Object.assign(EN, {
 "AI 翻譯":"AI Translation","複製譯文":"Copy Translation","存為筆記":"Save as Note","關閉":"Close","原文":"Original","譯文":"Translation","對照":"Side by Side","譯文由你自己的 AI 帳戶生成，引用前請對照原文核實。":"Translations are generated with your own AI account; check against the original before citing.","重新翻譯":"Translate Again","原文模式先可用搜尋":"Search is available in Original mode",
 "已刪除文獻。":"Source deleted.","筆記已儲存。":"Note saved.","筆記已更新。":"Note updated.","已刪除筆記。":"Note deleted.","已刪除標註。":"Mark deleted.",
 "已加入文獻庫。":"Added to your library.","已更新文獻。":"Source updated.","連結已儲存。":"Link saved.","已刪除連結。":"Link deleted.","已調整連結順序。":"Link order updated.",
-"請填寫題名。":"Please enter a title.","請填寫名稱與網址。":"Please enter a name and a URL.","已有同名資料夾。":"A folder with this name already exists.",
+"請填寫題名。":"Please enter a title.","請填寫名稱與網址。":"Please enter a name and a URL.","請填寫資料夾名稱。":"Please enter a folder name.","已有同名資料夾。":"A folder with this name already exists.",
 "已將文獻移出資料夾。":"Source moved out of the folder.","已清除對話。":"Chat cleared.","已開新對話。舊對話喺左邊對話欄隨時開返。":"New chat started. Past chats are in the chat list on the left.","已刪除該段對話紀錄。":"Chat deleted.",
 "回答長度：簡短（最慳 token）。":"Answer length: Brief (fewest tokens).","回答長度：詳細（會用多啲 token）。":"Answer length: Detailed (uses more tokens).","回答長度：標準。":"Answer length: Standard.",
 "引用已複製（Chicago 書目格式），可直接貼入文件。":"Citation copied (Chicago bibliography format) — paste it straight into your document.",
@@ -1806,10 +1818,13 @@ function renderSidebar(){
   var cl = document.getElementById("colList");
   cl.innerHTML = (state.collections.map(function(c){
     var n = state.items.filter(function(i){return i.collection===c;}).length;
-    return '<button class="nav-item col-item'+(ui.collection===c?" active":"")+'" data-col="'+esc(c)+'"><span class="ic">📁</span>'+esc(c)+'<span class="cnt">'+n+'</span><span class="del" data-delcol="'+esc(c)+'" title="刪除資料夾（入面文獻會移出資料夾）">✕</span></button>';
+    return '<button class="nav-item col-item'+(ui.collection===c?" active":"")+'" data-col="'+esc(c)+'"><span class="ic">📁</span>'+esc(c)+'<span class="cnt">'+n+'</span><span class="rnm" data-rencol="'+esc(c)+'" title="重新命名資料夾">✎</span><span class="del" data-delcol="'+esc(c)+'" title="刪除資料夾（入面文獻會移出資料夾）">✕</span></button>';
   }).join("") || '<div style="padding:4px 12px;font-size:12.5px;color:var(--text3)">尚未建立資料夾。按「＋ 新增資料夾」按主題整理文獻，例如：城市史、口述歷史、教育史。未放入資料夾的文獻會直接顯示於「全部文獻」。</div>');
   cl.querySelectorAll("[data-col]").forEach(function(b){
     b.addEventListener("click", function(e){
+      if(e.target.closest("input")) return;
+      var rnm = e.target.closest("[data-rencol]");
+      if(rnm){ e.stopPropagation(); startRenameCollection(rnm.getAttribute("data-rencol"), b); return; }
       var del = e.target.closest("[data-delcol]");
       if(del){ e.stopPropagation(); deleteCollection(del.getAttribute("data-delcol")); return; }
       ui.collection = b.getAttribute("data-col"); ui.view="collection"; closeSidebarMobile(); render();
@@ -1824,6 +1839,50 @@ function deleteCollection(name){
   state.collections = state.collections.filter(function(c){ return c!==name; });
   if(ui.collection===name){ ui.collection=null; ui.view="all"; }
   save(); render(); toast("已刪除資料夾「"+name+"」，入面文獻已移出資料夾。");
+}
+/* 重新命名資料夾：改名同時更新入面所有文獻嘅 collection。 */
+function renameCollection(oldName, newName){
+  newName=(newName||"").trim();
+  if(!newName) return "empty";
+  if(newName===oldName) return "same";
+  if(state.collections.indexOf(newName)>=0){ toast("已有同名資料夾。"); return "dup"; }
+  var idx=state.collections.indexOf(oldName);
+  if(idx<0) return "missing";
+  state.collections[idx]=newName;
+  state.items.forEach(function(i){ if(i.collection===oldName) i.collection=newName; });
+  if(ui.collection===oldName) ui.collection=newName;
+  save(); render(); toast("已將資料夾「"+oldName+"」改名為「"+newName+"」。");
+  return "ok";
+}
+/* 行內改名：撳 ✎ 後資料夾名變輸入框，Enter／失焦儲存，Esc 取消。 */
+function startRenameCollection(oldName, btn){
+  var ic=btn.querySelector(".ic"), cnt=btn.querySelector(".cnt");
+  var inp=document.createElement("input");
+  inp.type="text"; inp.value=oldName; inp.className="col-rename-input";
+  inp.setAttribute("aria-label","重新命名資料夾");
+  var done=false;
+  function commit(){
+    if(done) return;
+    var v=inp.value.trim();
+    if(!v){ done=true; render(); toast("請填寫資料夾名稱。"); return; }
+    if(v===oldName){ done=true; render(); return; }
+    var r=renameCollection(oldName, v);
+    if(r==="ok"||r==="same"||r==="missing"){ done=true; return; }
+    if(r==="dup"){ inp.focus(); inp.select(); return; }
+    done=true; render();
+  }
+  inp.addEventListener("keydown", function(e){
+    e.stopPropagation();
+    if(e.key==="Enter"){ commit(); }
+    else if(e.key==="Escape"){ done=true; render(); }
+  });
+  inp.addEventListener("blur", function(){ commit(); });
+  inp.addEventListener("click", function(e){ e.stopPropagation(); });
+  btn.innerHTML="";
+  if(ic) btn.appendChild(ic);
+  btn.appendChild(inp);
+  if(cnt) btn.appendChild(cnt);
+  inp.focus(); inp.select();
 }
 
 /* ================= Filtering ================= */
@@ -7741,6 +7800,51 @@ document.getElementById("pdfFile").addEventListener("change", function(e){
   var file=e.target.files[0]; e.target.value=""; if(!file) return;
   processPdfUploadForForm(file);
 });
+
+/* ============ 拖放 PDF 上載（全頁） ============ */
+(function(){
+  var overlay=document.getElementById("dropOverlay");
+  var dragDepth=0;
+  function dragHasFiles(e){
+    var types=e.dataTransfer && e.dataTransfer.types;
+    if(!types) return false;
+    for(var i=0;i<types.length;i++){ if(types[i]==="Files") return true; }
+    return false;
+  }
+  function isPdf(file){
+    return !!file && (file.type==="application/pdf" || /\.pdf$/i.test(file.name||""));
+  }
+  function hideDropOverlay(){ dragDepth=0; overlay.classList.remove("show"); }
+  document.addEventListener("dragenter", function(e){
+    if(!dragHasFiles(e)) return;
+    e.preventDefault();
+    dragDepth++;
+    overlay.classList.add("show");
+  });
+  document.addEventListener("dragover", function(e){
+    if(!dragHasFiles(e)) return;
+    e.preventDefault();
+    if(e.dataTransfer) e.dataTransfer.dropEffect="copy";
+  });
+  document.addEventListener("dragleave", function(e){
+    if(!dragHasFiles(e)) return;
+    dragDepth=Math.max(0, dragDepth-1);
+    if(dragDepth===0) overlay.classList.remove("show");
+  });
+  document.addEventListener("dragend", hideDropOverlay);
+  document.addEventListener("drop", function(e){
+    if(!dragHasFiles(e)) return;
+    e.preventDefault();
+    hideDropOverlay();
+    var files=e.dataTransfer.files || [];
+    var pdf=null;
+    for(var i=0;i<files.length;i++){ if(isPdf(files[i])){ pdf=files[i]; break; } }
+    if(!pdf){ toast("只支援 PDF 檔案，請拖放 PDF。"); return; }
+    if(document.getElementById("editOverlay").classList.contains("open")){ showEditStep(1); }
+    else { openEdit(null); }
+    processPdfUploadForForm(pdf);
+  });
+})();
 document.getElementById("btnSaveLink").addEventListener("click", function(){
   var name=document.getElementById("lName").value.trim(), url=document.getElementById("lUrl").value.trim();
   if(!name||!url){ toast("請填寫名稱與網址。"); return; }
