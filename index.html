@@ -115,6 +115,20 @@ a{color:inherit}
 .sb-foot.collapsed .sb-foot-body{display:none}
 .sb-foot.collapsed{padding-bottom:2px}
 .storage-note{font-size:11.5px;color:var(--text3);padding:6px 12px 2px;line-height:1.5}
+.ai-status.on{color:var(--ok)}
+#driveStatus.on{color:var(--ok);font-weight:600}
+.sync-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 20px;background:var(--warn-bg);color:var(--text);border-bottom:1px solid var(--border);font-size:13.5px}
+.sync-banner[hidden]{display:none}
+.sync-banner span{flex:1;min-width:200px}
+.sync-panel{border:1px solid var(--border2);background:var(--sidebar);padding:14px 16px;margin:14px 0}
+.sync-panel-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sync-panel-head h3{margin:0;font-size:15px;flex:1}
+.sync-panel p{font-size:13.5px;line-height:1.7;color:var(--text2);margin:8px 0}
+.sync-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sync-conflict{border:1px solid var(--danger);background:var(--danger-bg);padding:12px 14px;margin-top:12px}
+.sync-conflict[hidden]{display:none}
+.sync-conflict p{color:var(--text)}
+.drv-subhead{font-size:15px;margin:20px 0 4px}
 
 /* ---------- Topbar ---------- */
 .topbar{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap}
@@ -762,7 +776,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
       <button class="nav-item" id="btnImport"><span class="ic">⭱</span>匯入備份</button>
       <button class="nav-item" id="btnReadme"><span class="ic">?</span>使用說明 / README</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
-      <div class="storage-note">資料只存於此瀏覽器。換裝置前請先匯出備份。</div>
+      <div class="storage-note">資料存於此瀏覽器；開啟 Google Drive 自動同步後，兩部裝置會自動互通。</div>
       </div>
     </div>
   </aside>
@@ -780,6 +794,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
         <button class="btn primary" id="btnAddTop2">＋ 新增文獻</button>
       </div>
     </div>
+    <div class="sync-banner" id="syncBanner" hidden><span id="syncBannerText"></span><button class="btn small primary" id="syncBannerBtn">立即同步</button><button class="btn small" id="syncBannerClose">稍後</button></div>
     <div class="main-scroll" id="mainScroll">
       <div class="wrap" id="viewRoot"></div>
     </div>
@@ -953,13 +968,13 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
   <div class="modal wide">
     <div class="modal-head"><h2>使用說明</h2><button data-close="readmeOverlay">✕</button></div>
     <div class="modal-body readme-body">
-      <p class="readme-intro">PaperEase 是個人研究文獻管理工具，結合書目管理與閱讀筆記。所有資料僅儲存於本瀏覽器。</p>
+      <p class="readme-intro">PaperEase 是個人研究文獻管理工具，結合書目管理與閱讀筆記。資料儲存於本瀏覽器；開啟 Google Drive 自動同步後，文獻庫亦會同步到你自己嘅 Drive，兩部裝置自動互通。</p>
       <h3>快速開始</h3>
       <ol>
         <li>按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；貼上 DOI 後，如該文獻有開放取用 PDF，會自動嘗試下載並存入文獻；或上載 PDF 自動辨識。</li>
         <li>核對欄位後按「儲存」。</li>
         <li>在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。</li>
-        <li>定期以左欄「匯出備份（JSON）」備份資料。</li>
+        <li>想兩部裝置互通：左欄「工具與設定 → Google Drive」開啟自動同步（見「匯出、備份與同步」）；未開同步就定期以「匯出備份（JSON）」備份。</li>
         <li>右上角可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。</li>
       </ol>
       <details>
@@ -967,7 +982,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
         <ul>
           <li>智能識別支援一般網頁、JSTOR 穩定連結（先以 10.2307 DOI 向 Crossref／OpenAlex 查詢；JSTOR 本身唔開放自動讀取，擷取唔到時會自動填好連結同類型，等你手動補題名、作者、年份、章節、出處同頁數再儲存）、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。自動填入的欄位會以底色標示，請核對後再儲存。任何連結即使擷取失敗，連結都會自動填入「連結 URL」欄，補填資料後照樣可以儲存。</li>
           <li>以 DOI 自動抓取 PDF：識別到 DOI 後（或在表單按「以 DOI 自動抓取 PDF」、在閱讀器／論文詳情按「自動抓取 PDF」），系統會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻，同時擷取全文。只有合法公開的開放取用版本才可自動抓取；付費牆版本未能自動下載時，請經圖書館／原文連結取得 PDF 後上載。</li>
-          <li>直接讀 Google Drive：左欄「工具與設定 → Google Drive」，貼上你自己嘅 Google OAuth Client ID 授權（drive.readonly 唯讀，唔會改動 Drive 檔案），就可以搜尋你 Drive 入面嘅 PDF、Google 文件同文字檔，一按「加入文獻庫」下載並行自動辨識；存取權杖只留喺頁面記憶體，唔入備份。</li>
+          <li>直接讀 Google Drive：左欄「工具與設定 → Google Drive」，貼上你自己嘅 Google OAuth Client ID 授權，就可以搜尋你 Drive 入面嘅 PDF、Google 文件同文字檔，一按「加入文獻庫」下載並行自動辨識；讀取係唯讀（drive.readonly），寫入只限 PaperEase 自己建立嘅同步資料夾（drive.file），掂唔到 Drive 其他檔案。存取權杖只留喺頁面記憶體，唔入備份。</li>
           <li>無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。</li>
           <li>上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者。</li>
           <li>以左欄「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。</li>
@@ -1003,17 +1018,18 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
         </ul>
       </details>
       <details>
-        <summary>匯出與備份</summary>
+        <summary>匯出、備份與同步</summary>
         <ul>
           <li>引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。中文文獻（題名、作者或出處含中文）會自動改跟香港中文大學指引：書目、註腳與 APA 中文版用《》／〈〉、全形標點同「第 X 頁」寫法（依中大資訊處《大學刊物編輯指引》及中國文化研究所學報體例）；如果要用英文格式引用中文文獻，題名要用返英文，請喺「編輯文獻」填寫「英文題名」，引用視窗會另外列出用英文題名產生嘅 Chicago／APA 英文版，未填英文題名就唔會產生英文版，亦唔會自動翻譯。</li>
           <li>匯出只有一個入口：左欄「匯出文獻（引用／NotebookLM）」，或者在列表按「選取匯出」揀好文獻後按「匯出已選」。同一個視窗可複製／下載 Chicago Bibliography 書目、註腳、APA 參考文獻表，亦可複製連結清單或下載合併文字檔匯入 NotebookLM。</li>
           <li>「匯出備份（JSON）」可備份全部資料（不含 API 金鑰）；更換裝置時以「匯入備份」還原。</li>
+          <li>Google Drive 自動同步（兩部裝置互通）：喺左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID，撳「連結並開啟自動同步」，登入你嘅 Google 帳戶授權。文獻、資料夾、連結、筆記、標註同 PDF 原稿會同步去你 Drive 入面「PaperEase 同步」私人資料夾；改完約幾秒自動上載，另一部裝置開 PaperEase、返到頁面或撳「立即同步」就會拉最新版。另一部裝置第一次用，要入返同一個 Client ID、登入同一個 Google 帳戶，再開啟自動同步。AI 金鑰同 AI 對話紀錄唔會同步，每部裝置自己入。Google 授權權杖只留喺頁面記憶體、約一小時到期，到期後頁面頂會出提示，撳一下重新授權即同步；開頁時亦會嘗試靜默授權。兩部裝置同時改過（兩邊都有新改動）會停低俾你揀合併、用 Drive 版定用本機版，唔會靜靜覆蓋；合併會保留兩邊文獻、筆記同標註，同一篇以較新嗰邊為主。唔好兩邊同時改完先同步，改完等左欄顯示「已同步」先閂頁面最穩陣。</li>
         </ul>
       </details>
       <details>
         <summary>資料與限制</summary>
         <ul>
-          <li>本工具無伺服器與帳戶系統，每位使用者在本機瀏覽器各自保存資料；清除瀏覽器資料將遺失內容，請定期備份。</li>
+          <li>本工具無伺服器與帳戶系統，每位使用者在本機瀏覽器各自保存資料；開啟 Google Drive 自動同步後，同步檔存喺你自己嘅 Drive。清除瀏覽器資料會遺失本機內容（已同步嘅可再拉返），仍建議定期匯出備份。</li>
           <li>PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內（匯出時自動嵌入，匯入時自動還原）。</li>
           <li>掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。</li>
           <li>撤稿與引用數據來自 Crossref，僅供參考。</li>
@@ -1090,15 +1106,38 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
 <!-- ============ GOOGLE DRIVE MODAL ============ -->
 <div class="overlay" id="driveOverlay">
   <div class="modal wide">
-    <div class="modal-head"><h2>Google Drive（唯讀連結）</h2><button data-close="driveOverlay">✕</button></div>
+    <div class="modal-head"><h2>Google Drive（自動同步／讀取）</h2><button data-close="driveOverlay">✕</button></div>
     <div class="modal-body">
-      <div class="ai-note">連結你自己嘅 Google Drive，<strong>唯讀</strong>瀏覽同搜尋入面嘅 PDF、Google 文件同文字檔，下載後直接加入文獻庫（PDF／Google 文件會行同上載 PDF 一樣嘅自動辨識）。授權範圍只有 <strong>drive.readonly</strong>，唔會改動或刪除你 Drive 入面任何檔案；存取權杖只留喺頁面記憶體，唔會儲存，重新整理頁面後要再連結。Google 要求每個網站用自己嘅 OAuth Client ID，所以要先免費建立一個（見下方步驟）；Client ID 只存喺呢個瀏覽器，唔入備份。</div>
+      <div class="ai-note">用你自己嘅 Google 帳戶同 OAuth Client ID 連結。讀取 Drive 檔案係<strong>唯讀</strong>（drive.readonly）；寫入只限 PaperEase 自己建立嘅「PaperEase 同步」資料夾（drive.file），掂唔到你 Drive 其他檔案。存取權杖只留喺頁面記憶體，唔會儲存；Client ID 只存喺呢個瀏覽器，唔入備份。之前只授權過唯讀嘅，開啟同步時 Google 會再問一次授權，俾 PaperEase 寫入自己嘅同步資料夾。</div>
       <div class="field"><label>Google OAuth Client ID</label>
         <input id="drvClientId" placeholder="例如 1234567890-abcd1234.apps.googleusercontent.com" autocomplete="off">
-        <div class="hint">建立方法：去 Google Cloud Console 建立專案 →「API 和服務」啟用 Google Drive API →「OAuth 同意畫面」揀外部並填寫基本資料 →「憑證」建立「OAuth 用戶端 ID」（應用程式類型：網頁應用程式），喺「已授權的 JavaScript 來源」加入本網站嘅來源（即網址嘅協議＋域名，例如 https://clarissalo4.github.io）→ 複製 Client ID 貼上嚟，再撳「連結 Google Drive」。</div>
+        <div class="hint">建立方法：去 Google Cloud Console 建立專案 →「API 和服務」啟用 Google Drive API →「OAuth 同意畫面」揀外部並填寫基本資料 →「憑證」建立「OAuth 用戶端 ID」（應用程式類型：網頁應用程式），喺「已授權的 JavaScript 來源」加入本網站嘅來源（即網址嘅協議＋域名，例如 https://clarissalo4.github.io）→ 複製 Client ID 貼上嚟。兩部裝置要用<strong>同一個 Client ID</strong>，並登入<strong>同一個 Google 帳戶</strong>。</div>
       </div>
+      <div class="sync-panel" id="syncPanel">
+        <div class="sync-panel-head"><h3>自動同步（兩部裝置互通）</h3><span class="badge mut" id="syncBadge">未開啟</span></div>
+        <p>開啟後，文獻、資料夾、連結、筆記、標註同 PDF 原稿會自動同步去你自己 Drive 嘅「PaperEase 同步」私人資料夾。喺電腦加咗文獻，約幾秒自動上載；之後喺 iPad 開 PaperEase 就會拉最新版落嚟，反過嚟都一樣，唔使再手動匯出／匯入。AI 金鑰同 AI 對話紀錄唔會同步，每部裝置自己入。</p>
+        <p>Google 授權約一小時到期，到期後頁面頂會出提示，撳一下重新授權即同步。兩邊同時改過會停低俾你揀點處理，唔會靜靜覆蓋；改完等左欄顯示「已同步」先閂頁面最穩陣。</p>
+        <div class="sync-actions">
+          <button class="btn primary" id="btnSyncEnable">連結並開啟自動同步</button>
+          <button class="btn" id="btnSyncNow" disabled>立即同步</button>
+          <button class="btn" id="btnSyncDisable" style="display:none">停用自動同步</button>
+        </div>
+        <div class="hint" id="syncDetail" style="margin-top:8px">尚未開啟自動同步。</div>
+        <div class="sync-conflict" id="syncConflict" hidden>
+          <strong>兩邊都有新改動，要揀點處理</strong>
+          <p id="syncConflictText"></p>
+          <div class="sync-actions">
+            <button class="btn primary" id="btnSyncMerge">合併兩邊（建議）</button>
+            <button class="btn" id="btnSyncUseRemote">用 Drive 版（覆蓋本機）</button>
+            <button class="btn" id="btnSyncUseLocal">用本機版（覆蓋 Drive）</button>
+          </div>
+          <p class="hint" style="margin-top:8px">合併會保留兩邊文獻、筆記同標註，同一篇以較新嗰邊為主；喺一邊刪除咗嘅文獻可能會被合併帶返嚟。覆蓋之前建議先匯出備份。</p>
+        </div>
+      </div>
+      <h3 class="drv-subhead">從 Drive 加入文獻</h3>
+      <p class="hint" style="margin:0 0 10px">唯讀搜尋你 Drive 入面嘅 PDF、Google 文件同文字檔，一按「加入文獻庫」下載並行自動辨識。</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <button class="btn primary" id="btnDrvConnect">連結 Google Drive</button>
+        <button class="btn" id="btnDrvConnect">連結 Google Drive</button>
         <button class="btn" id="btnDrvDisconnect" disabled>中斷連結</button>
         <span class="hint" id="drvConnState" style="margin:0">尚未連結。</span>
       </div>
@@ -1201,7 +1240,7 @@ function load(){
   }catch(e){}
   return { items:[], collections:[], links: DEFAULT_LINKS.slice() };
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){ toast("儲存空間不足，請匯出備份並刪除部分全文。"); } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){ toast("儲存空間不足，請匯出備份並刪除部分全文。"); } if(window.__peOnLocalSave) window.__peOnLocalSave(); }
 function uid(){ return "id" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function mdInline(s){
@@ -1410,7 +1449,13 @@ var ENP = [
  [/^回答失敗：(.+?) 請喺「AI 設定」檢查金鑰與模型名稱，或稍後再試。$/, function(m,e){ return "Answer failed: "+e+" Check your key and model name in AI Settings, or try again later."; }],
  [/^摘要失敗：(.+)$/, "Summary failed: $1"],
  [/^翻譯失敗：(.+?)。請在「AI 翻譯設定」檢查金鑰與模型名稱。$/, function(m,e){ return "Translation failed: "+e+". Check your key and model name in AI Settings."; }],
- [/^連接失敗：(.+)$/, "Connection failed: $1"]
+ [/^連接失敗：(.+)$/, "Connection failed: $1"],
+ [/^已同步 (\d{2}:\d{2})$/, "Synced $1"],
+ [/^上次同步：(\d{2}:\d{2})。同步檔喺你 Drive 嘅「PaperEase 同步」資料夾，改完約幾秒自動上載。$/, "Last synced: $1. The sync file is in the “PaperEase 同步” folder in your Drive; edits upload within seconds."],
+ [/^同步失敗：(.+) 本機資料冇受影響，稍後會再試。$/, "Sync failed: $1 Local data is unaffected; it will retry later."],
+ [/^處理衝突失敗：(.+)$/, "Could not resolve the conflict: $1"],
+ [/^已同步文獻資料，但有 (\d+) 篇 PDF 原稿未喺 Drive 搵到，嗰啲篇要喺原裝置再同步一次。$/, "Library data synced, but $1 PDF original(s) were not found in Drive; sync once more from the original device for those."],
+ [/^本機有 (\d+) 篇文獻，Drive 版有 (\d+) 篇（Drive 版更新時間：(.+)）。合併會保留兩邊嘅文獻、筆記同標註；用邊邊覆蓋就會冇咗另一邊嘅改動。$/, "This device has $1 sources; the Drive version has $2 (Drive version updated: $3). Merging keeps sources, notes and marks from both sides; overwriting with either side loses the other side's changes."]
 ];
 Object.assign(EN, {
 "⌄ 工具列":"⌄ Toolbar","顯示頂部搜尋欄、標題工具列同 PDF 工具列":"Show the top search bar, title toolbar and PDF toolbar","收起工具列 ⌃":"Hide Toolbar ⌃","收起頂部搜尋欄、標題工具列同 PDF 工具列，騰出更多閱讀空間":"Hide the top bars to make more room for reading",
@@ -1513,7 +1558,8 @@ Object.assign(EN, {
 "原文有「關鍵詞」欄優先採用；否則有 AI 金鑰用 AI，冇金鑰用本機詞頻。":"The source's own keyword list is used first; otherwise your AI (with a key) or local word-frequency extraction.",
 "關鍵詞":"Keywords"
 });
-var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. All data is stored only in this browser.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. Back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, JSTOR stable links (looked up via Crossref / OpenAlex as a 10.2307 DOI; when JSTOR blocks automatic reading, the link and type are filled in so you can type the title, author, year, chapter, source and pages manually and still save), DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library). The form has a Pages field; a chapter / article page range is carried into Chicago bibliography, APA and BibTeX citations.\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- Read Google Drive directly: under Tools & Settings → Google Drive, authorise with your own Google OAuth Client ID (drive.readonly scope) to search and download PDFs, Google Docs and text files from your Drive into the library; the token stays in page memory and is never backed up.\n- The All Sources page has a details panel on the right, hidden by default — click a source card or its “Details” button to open it; the Paper List page is a table (No., Note No., First Author, Year Published, Article Title, Article Link, Keywords, Article Type, Research Method) — Note No. and Research Method are filled in on the add/edit form.\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and only content / topic links count — sources sharing tags (keywords), a shared place topic across Chinese and English (matched from titles and tags, e.g. 香港 / Hong Kong), or overlapping topic terms in their titles / abstracts, are linked; sharing a type, year, author, source or folder alone never counts as a link. Thicker lines mean more topical common ground, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are listed in the chat list on the left, chat-room style, and kept in this browser (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export & Backup\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk. Chinese sources automatically follow the CUHK guide instead (CUHK Information Services Office style guide and the Institute of Chinese Studies journal style): bibliography, footnotes and a Chinese APA format with 《》/〈〉, full-width punctuation and 第 X 頁 page style. To cite a Chinese source in English style, its title must be in English too: fill in the “English Title” field on the edit form and the citation dialog additionally lists Chicago / APA versions generated with that English title; without an English title no English version is produced and titles are never auto-translated.\n- Export has a single entry point (sidebar “Export Sources (Citations / NotebookLM)” or “Export Selected” in the list): one dialog copies/downloads the Chicago bibliography, footnotes and the APA reference list, and also copies a link list or downloads a merged text file for NotebookLM. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n\n## Limitations\n\n- No server or accounts: data lives only in this browser. Clearing browser data loses it — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
+Object.assign(EN, {"資料存於此瀏覽器；開啟 Google Drive 自動同步後，兩部裝置會自動互通。": "Stored in this browser; turn on Google Drive auto-sync and two devices stay in sync automatically.", "Google Drive（自動同步／讀取）": "Google Drive (Auto-Sync / Read)", "用你自己嘅 Google 帳戶同 OAuth Client ID 連結。讀取 Drive 檔案係": "Connect with your own Google account and OAuth Client ID. Reading Drive files is", "唯讀": "read-only", "（drive.readonly）；寫入只限 PaperEase 自己建立嘅「PaperEase 同步」資料夾（drive.file），掂唔到你 Drive 其他檔案。存取權杖只留喺頁面記憶體，唔會儲存；Client ID 只存喺呢個瀏覽器，唔入備份。之前只授權過唯讀嘅，開啟同步時 Google 會再問一次授權，俾 PaperEase 寫入自己嘅同步資料夾。": " (drive.readonly); writing is limited to the “PaperEase 同步” folder PaperEase itself creates (drive.file) — nothing else in your Drive is touched. The access token stays in page memory and is never stored; the Client ID is kept only in this browser and never included in backups. If you previously authorised read-only access only, Google will ask once more when you turn on sync, to let PaperEase write to its own sync folder.", "建立方法：去 Google Cloud Console 建立專案 →「API 和服務」啟用 Google Drive API →「OAuth 同意畫面」揀外部並填寫基本資料 →「憑證」建立「OAuth 用戶端 ID」（應用程式類型：網頁應用程式），喺「已授權的 JavaScript 來源」加入本網站嘅來源（即網址嘅協議＋域名，例如 https://clarissalo4.github.io）→ 複製 Client ID 貼上嚟。兩部裝置要用": "How to create one: in Google Cloud Console create a project → under “APIs & Services” enable the Google Drive API → set up the “OAuth consent screen” as External with basic details → under “Credentials” create an “OAuth client ID” (application type: Web application), add this site's origin (protocol + domain, e.g. https://clarissalo4.github.io) to “Authorised JavaScript origins” → copy the Client ID and paste it here. Both devices must use", "同一個 Client ID": "the same Client ID", "，並登入": ", signed in to", "同一個 Google 帳戶": "the same Google account", "。": ".", "自動同步（兩部裝置互通）": "Auto-Sync (Two Devices in Sync)", "未開啟": "Off", "開啟後，文獻、資料夾、連結、筆記、標註同 PDF 原稿會自動同步去你自己 Drive 嘅「PaperEase 同步」私人資料夾。喺電腦加咗文獻，約幾秒自動上載；之後喺 iPad 開 PaperEase 就會拉最新版落嚟，反過嚟都一樣，唔使再手動匯出／匯入。AI 金鑰同 AI 對話紀錄唔會同步，每部裝置自己入。": "Once on, sources, folders, links, notes, marks and PDF originals sync automatically to the private “PaperEase 同步” folder in your own Drive. Add a source on your computer and it uploads within seconds; open PaperEase on your iPad and the latest version is pulled down — and vice versa, with no manual export/import. AI keys and AI chat history are not synced; enter them on each device.", "Google 授權約一小時到期，到期後頁面頂會出提示，撳一下重新授權即同步。兩邊同時改過會停低俾你揀點處理，唔會靜靜覆蓋；改完等左欄顯示「已同步」先閂頁面最穩陣。": "Google authorisation expires after about an hour; a prompt then appears at the top of the page — one tap re-authorises and syncs. If both sides have new changes, sync pauses and asks you how to proceed; nothing is silently overwritten. After editing, wait for “Synced” in the sidebar before closing the page.", "連結並開啟自動同步": "Connect & Turn On Auto-Sync", "立即同步": "Sync Now", "停用自動同步": "Turn Off Auto-Sync", "尚未開啟自動同步。": "Auto-sync is not on yet.", "兩邊都有新改動，要揀點處理": "Both Sides Have New Changes — Choose What to Do", "合併兩邊（建議）": "Merge Both (Recommended)", "用 Drive 版（覆蓋本機）": "Use Drive Version (Overwrite This Device)", "用本機版（覆蓋 Drive）": "Use This Device's Version (Overwrite Drive)", "合併會保留兩邊文獻、筆記同標註，同一篇以較新嗰邊為主；喺一邊刪除咗嘅文獻可能會被合併帶返嚟。覆蓋之前建議先匯出備份。": "Merging keeps sources, notes and marks from both sides, with the newer side winning for the same paper; a source deleted on one side may come back through a merge. Export a backup before overwriting.", "從 Drive 加入文獻": "Add Sources from Drive", "唯讀搜尋你 Drive 入面嘅 PDF、Google 文件同文字檔，一按「加入文獻庫」下載並行自動辨識。": "Search PDFs, Google Docs and text files in your Drive read-only, and click “Add to Library” to download with auto-detection.", "已連結。權杖到期後再撳「連結 Google Drive」即可。": "Connected. When the token expires, click “Connect Google Drive” again.", "同步中…": "Syncing…", "待授權": "Needs Authorisation", "有衝突": "Conflict", "有衝突待處理": "Conflict to Resolve", "已開啟，待授權": "On, Needs Authorisation", "已開啟": "On", "稍後": "Later", "處理衝突": "Resolve Conflict", "授權並同步": "Authorise & Sync", "再試一次": "Try Again", "Google Drive 同步有衝突：兩邊都有新改動，要揀點處理先唔會覆蓋錯。": "Google Drive sync conflict: both sides have new changes. Choose how to proceed so nothing is overwritten by mistake.", "PaperEase 自動同步待授權：撳一下登入同一個 Google 帳戶，就會拉最新版落嚟。": "PaperEase auto-sync needs authorisation: one tap signs in to the same Google account and pulls the latest version down.", "兩邊都有新改動，請喺下面揀點處理，揀之前唔會覆蓋任何一邊。": "Both sides have new changes. Choose below — nothing is overwritten until you do.", "正在同步…請等「已同步」先閂頁面。": "Syncing… wait for “Synced” before closing the page.", "尚未開啟自動同步。開啟後，呢部裝置同另一部裝置（同一個 Google 帳戶、同一個 Client ID）會自動互通。": "Auto-sync is not on yet. Once on, this device and your other device (same Google account, same Client ID) stay in sync automatically.", "自動同步已開啟，但 Google 授權已到期。撳「立即同步」重新授權，之後會自動拉最新版同上載本機改動。": "Auto-sync is on, but Google authorisation has expired. Click “Sync Now” to re-authorise; the latest version will be pulled and local changes uploaded.", "自動同步已開啟，正在準備第一次同步…": "Auto-sync is on; preparing the first sync…", "已開啟自動同步，文獻庫已上載去你 Drive 嘅「PaperEase 同步」資料夾。": "Auto-sync is on; your library has been uploaded to the “PaperEase 同步” folder in your Drive.", "已從 Google Drive 拉最新版文獻庫落嚟。": "Pulled the latest library from Google Drive.", "已同步：本機最新版已上載去 Google Drive。": "Synced: the latest version from this device is now on Google Drive.", "已用 Drive 版覆蓋本機文獻庫。": "This device's library has been overwritten with the Drive version.", "已用本機版覆蓋 Drive 同步檔。": "The Drive sync file has been overwritten with this device's version.", "已合併兩邊文獻庫，並上載去 Google Drive。": "Both libraries have been merged and uploaded to Google Drive.", "已停用自動同步。Drive 入面嘅同步檔保留唔郁，本機資料照常使用。": "Auto-sync is off. The sync file in Drive is left untouched and local data works as before.", "已中斷連結，自動同步亦已停用。Drive 入面嘅同步檔保留唔郁。": "Disconnected; auto-sync is off too. The sync file in Drive is left untouched.", "已連結 Google Drive，可以搜尋同加入你嘅檔案。": "Connected to Google Drive — you can search and add your files.", "授權已過期，請先重新連結 Google Drive。": "Authorisation has expired; reconnect Google Drive first.", "PaperEase 是個人研究文獻管理工具，結合書目管理與閱讀筆記。資料儲存於本瀏覽器；開啟 Google Drive 自動同步後，文獻庫亦會同步到你自己嘅 Drive，兩部裝置自動互通。": "PaperEase is a personal research library tool combining bibliography management with reading notes. Data is stored in this browser; with Google Drive auto-sync on, the library also syncs to your own Drive so two devices stay in sync.", "想兩部裝置互通：左欄「工具與設定 → Google Drive」開啟自動同步（見「匯出、備份與同步」）；未開同步就定期以「匯出備份（JSON）」備份。": "To keep two devices in sync, turn on auto-sync under Tools & Settings → Google Drive in the sidebar (see “Export, Backup & Sync”); otherwise back up regularly with “Export Backup (JSON)”.", "直接讀 Google Drive：左欄「工具與設定 → Google Drive」，貼上你自己嘅 Google OAuth Client ID 授權，就可以搜尋你 Drive 入面嘅 PDF、Google 文件同文字檔，一按「加入文獻庫」下載並行自動辨識；讀取係唯讀（drive.readonly），寫入只限 PaperEase 自己建立嘅同步資料夾（drive.file），掂唔到 Drive 其他檔案。存取權杖只留喺頁面記憶體，唔入備份。": "Read Google Drive directly: under Tools & Settings → Google Drive, authorise with your own Google OAuth Client ID to search and download PDFs, Google Docs and text files from your Drive into the library. Reading is read-only (drive.readonly); writing is limited to the sync folder PaperEase itself creates (drive.file). The token stays in page memory and is never backed up.", "匯出、備份與同步": "Export, Backup & Sync", "Google Drive 自動同步（兩部裝置互通）：喺左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID，撳「連結並開啟自動同步」，登入你嘅 Google 帳戶授權。文獻、資料夾、連結、筆記、標註同 PDF 原稿會同步去你 Drive 入面「PaperEase 同步」私人資料夾；改完約幾秒自動上載，另一部裝置開 PaperEase、返到頁面或撳「立即同步」就會拉最新版。另一部裝置第一次用，要入返同一個 Client ID、登入同一個 Google 帳戶，再開啟自動同步。AI 金鑰同 AI 對話紀錄唔會同步，每部裝置自己入。Google 授權權杖只留喺頁面記憶體、約一小時到期，到期後頁面頂會出提示，撳一下重新授權即同步；開頁時亦會嘗試靜默授權。兩部裝置同時改過（兩邊都有新改動）會停低俾你揀合併、用 Drive 版定用本機版，唔會靜靜覆蓋；合併會保留兩邊文獻、筆記同標註，同一篇以較新嗰邊為主。唔好兩邊同時改完先同步，改完等左欄顯示「已同步」先閂頁面最穩陣。": "Google Drive auto-sync (two devices in sync): under Tools & Settings → Google Drive, paste your own Google OAuth Client ID, click “Connect & Turn On Auto-Sync” and authorise with your Google account. Sources, folders, links, notes, marks and PDF originals sync to the private “PaperEase 同步” folder in your Drive; edits upload within seconds, and the other device pulls the latest version when PaperEase opens, when you return to the page, or when you click “Sync Now”. On the second device, enter the same Client ID, sign in to the same Google account, and turn on auto-sync. AI keys and AI chat history are not synced. The Google token stays in page memory and expires after about an hour; a prompt then appears at the top for one-tap re-authorisation, and silent authorisation is attempted on page open. If both devices have new changes, sync pauses for you to merge or pick a side — nothing is silently overwritten. Merging keeps sources, notes and marks from both sides. Avoid editing on both sides before syncing, and wait for “Synced” in the sidebar before closing the page.", "本工具無伺服器與帳戶系統，每位使用者在本機瀏覽器各自保存資料；開啟 Google Drive 自動同步後，同步檔存喺你自己嘅 Drive。清除瀏覽器資料會遺失本機內容（已同步嘅可再拉返），仍建議定期匯出備份。": "There is no server or account system; each user keeps data in their own browser, and with Google Drive auto-sync on, the sync file lives in your own Drive. Clearing browser data loses local content (synced data can be pulled back), so regular backup exports are still recommended."});
+var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. Data is stored in this browser; with Google Drive auto-sync on, the library also syncs to your own Drive so two devices stay in sync.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. To keep two devices in sync, turn on Google Drive auto-sync (see Export, Backup & Sync); otherwise back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, JSTOR stable links (looked up via Crossref / OpenAlex as a 10.2307 DOI; when JSTOR blocks automatic reading, the link and type are filled in so you can type the title, author, year, chapter, source and pages manually and still save), DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library). The form has a Pages field; a chapter / article page range is carried into Chicago bibliography, APA and BibTeX citations.\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- Read Google Drive directly: under Tools & Settings → Google Drive, authorise with your own Google OAuth Client ID to search and download PDFs, Google Docs and text files from your Drive into the library. Reading is read-only (drive.readonly); writing is limited to the sync folder PaperEase itself creates (drive.file). The token stays in page memory and is never backed up.\n- The All Sources page has a details panel on the right, hidden by default — click a source card or its “Details” button to open it; the Paper List page is a table (No., Note No., First Author, Year Published, Article Title, Article Link, Keywords, Article Type, Research Method) — Note No. and Research Method are filled in on the add/edit form.\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and only content / topic links count — sources sharing tags (keywords), a shared place topic across Chinese and English (matched from titles and tags, e.g. 香港 / Hong Kong), or overlapping topic terms in their titles / abstracts, are linked; sharing a type, year, author, source or folder alone never counts as a link. Thicker lines mean more topical common ground, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are listed in the chat list on the left, chat-room style, and kept in this browser (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export, Backup & Sync\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk. Chinese sources automatically follow the CUHK guide instead (CUHK Information Services Office style guide and the Institute of Chinese Studies journal style): bibliography, footnotes and a Chinese APA format with 《》/〈〉, full-width punctuation and 第 X 頁 page style. To cite a Chinese source in English style, its title must be in English too: fill in the “English Title” field on the edit form and the citation dialog additionally lists Chicago / APA versions generated with that English title; without an English title no English version is produced and titles are never auto-translated.\n- Export has a single entry point (sidebar “Export Sources (Citations / NotebookLM)” or “Export Selected” in the list): one dialog copies/downloads the Chicago bibliography, footnotes and the APA reference list, and also copies a link list or downloads a merged text file for NotebookLM. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n- Google Drive auto-sync (two devices in sync): under Tools & Settings → Google Drive, paste your own Google OAuth Client ID, click “Connect & Turn On Auto-Sync” and authorise with your Google account. Sources, folders, links, notes, marks and PDF originals sync to the private “PaperEase 同步” folder in your Drive; edits upload within seconds, and the other device pulls the latest version when PaperEase opens, when you return to the page, or when you click “Sync Now”. On the second device, enter the same Client ID, sign in to the same Google account, and turn on auto-sync. AI keys and AI chat history are not synced. The Google token stays in page memory and expires after about an hour; a prompt then appears at the top for one-tap re-authorisation, and silent authorisation is attempted on page open. If both devices have new changes, sync pauses for you to merge or pick a side — nothing is silently overwritten.\n\n## Limitations\n\n- No server or accounts: data lives in this browser, and with Google Drive auto-sync on, the sync file lives in your own Drive. Clearing browser data loses local content (synced data can be pulled back) — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
 function trNorm(s){ return String(s==null?"":s).replace(/\s+/g," ").trim(); }
 function trStr(s){
   if(uiLang!=="en" || s==null) return s;
@@ -3553,6 +3599,7 @@ function persistItemPdf(it, bytes, name){
     try{
       it.pdfData=bytesToB64(bytes);
       localStorage.setItem(KEY, JSON.stringify(state));
+      if(window.__peOnLocalSave) window.__peOnLocalSave();
       it.pdfSessionOnly=false;
       return true;
     }catch(e){
@@ -6641,26 +6688,121 @@ document.getElementById("btnAiTest").addEventListener("click", function(){
     st.textContent="連接失敗："+(err && err.message ? err.message : "請檢查金鑰與模型。"); st.className="status-line err";
   });
 });
-/* ================= Google Drive（唯讀連結） =================
+/* ================= Google Drive（自動同步＋唯讀讀取） =================
    用戶以自己嘅 Google OAuth Client ID 授權（Google Identity
-   Services token client，scope 只係 drive.readonly 唯讀，唔會
-   改動用戶 Drive 任何檔案）。存取權杖只留喺頁面記憶體，唔寫入
-   任何儲存，重新整理後要再連結；Client ID 存 localStorage
-   （paperease-drive-v1），唔入備份，同 AI 金鑰同一處理方式。
-   揀咗檔案之後：PDF 直接下載，行返上載 PDF 嗰套自動辨識
-   （processPdfUploadForForm）；Google 文件先匯出做 PDF 再行
-   同一套；純文字檔就擷取文字填入表格，並以 Drive 連結作來源。 */
+   Services token client）。授權範圍兩個：
+   - drive.readonly：唯讀瀏覽／搜尋 Drive 入面嘅 PDF、Google
+     文件同文字檔，加入文獻庫（唔會改動嗰啲檔案）。
+   - drive.file：只可以建立同管理 PaperEase 自己建立嘅檔案，
+     即係用戶 Drive 入面「PaperEase 同步」資料夾同入面嘅
+     paperease-library.json 同逐篇 PDF；掂唔到 Drive 其他檔案。
+   自動同步：文獻、資料夾、連結、筆記、標註同步去
+   paperease-library.json，PDF 原稿逐篇分開做 pdf-<id>.pdf，
+   只上載有變嗰啲，改筆記唔使重傳成庫。AI 金鑰同 AI 對話紀錄
+   唔同步（同備份一樣），每部裝置自己入。
+   衝突處理：記住上次同步嘅內容指紋（baseHash）。本機同 Drive
+   兩邊都改過、又唔同，就停低彈出嚟俾用戶揀合併／用邊邊覆蓋，
+   絕不靜靜覆蓋。存取權杖只留喺頁面記憶體，唔寫入任何儲存；
+   Client ID 同同步狀態存 localStorage（paperease-drive-v1），
+   唔入備份。開頁時會嘗試靜默攞權杖自動拉最新版，唔得就出
+   一條提示bar，撳一下重新授權即同步。 */
 var DRV_KEY="paperease-drive-v1";
-var drv={ clientId:"", token:null, expiresAt:0, nextPage:"", files:[] };
-try{ var drvRaw=localStorage.getItem(DRV_KEY); if(drvRaw){ var drvParsed=JSON.parse(drvRaw); if(drvParsed && drvParsed.clientId) drv.clientId=drvParsed.clientId; } }catch(e){}
-function saveDrvSettings(){ try{ localStorage.setItem(DRV_KEY, JSON.stringify({clientId:drv.clientId})); }catch(e){} }
+var SYNC_FOLDER_NAME="PaperEase 同步";
+var SYNC_FILE_NAME="paperease-library.json";
+var drv={ clientId:"", token:null, expiresAt:0, nextPage:"", files:[],
+  syncEnabled:false, deviceId:"", folderId:"", fileId:"", baseHash:"",
+  lastSyncAt:0, pdfMeta:{}, scopeV2:false };
+try{
+  var drvRaw=localStorage.getItem(DRV_KEY);
+  if(drvRaw){ var drvParsed=JSON.parse(drvRaw); if(drvParsed){
+    drv.clientId=drvParsed.clientId||"";
+    drv.syncEnabled=!!drvParsed.syncEnabled;
+    drv.deviceId=drvParsed.deviceId||"";
+    drv.folderId=drvParsed.folderId||"";
+    drv.fileId=drvParsed.fileId||"";
+    drv.baseHash=drvParsed.baseHash||"";
+    drv.lastSyncAt=drvParsed.lastSyncAt||0;
+    drv.pdfMeta=drvParsed.pdfMeta||{};
+    drv.scopeV2=!!drvParsed.scopeV2;
+  } }
+}catch(e){}
+if(!drv.deviceId) drv.deviceId="dev-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function saveDrvSettings(){
+  try{ localStorage.setItem(DRV_KEY, JSON.stringify({
+    clientId:drv.clientId, syncEnabled:drv.syncEnabled, deviceId:drv.deviceId,
+    folderId:drv.folderId, fileId:drv.fileId, baseHash:drv.baseHash,
+    lastSyncAt:drv.lastSyncAt, pdfMeta:drv.pdfMeta, scopeV2:drv.scopeV2
+  })); }catch(e){}
+}
+var syncState={ busy:false, queued:false, applying:false, conflict:null,
+  lastError:"", lastCheckAt:0, bannerDismissed:false, pendingEnable:false,
+  silentTriedAt:0, debounce:null };
+function drvConnected(){ return !!(drv.token && Date.now()<drv.expiresAt); }
 function drvSetStatus(msg, cls){ var st=document.getElementById("drvStatus"); if(st){ st.textContent=msg||""; st.className="status-line"+(cls?" "+cls:""); } }
+function syncFmtTime(ts){
+  if(!ts) return "";
+  var d=new Date(ts), p=function(n){ return (n<10?"0":"")+n; };
+  return p(d.getHours())+":"+p(d.getMinutes());
+}
 function drvRenderConn(){
-  var on=!!(drv.token && Date.now()<drv.expiresAt);
-  var badge=document.getElementById("driveStatus"); if(badge){ badge.textContent=on? "已連結":"未連結"; badge.classList.toggle("on", on); }
-  var cs=document.getElementById("drvConnState"); if(cs) cs.textContent= on? "已連結（唯讀）。權杖到期後再撳「連結 Google Drive」即可。":"尚未連結。";
+  var on=drvConnected();
+  var badge=document.getElementById("driveStatus");
+  if(badge){
+    var txt;
+    if(syncState.conflict) txt="有衝突";
+    else if(syncState.busy) txt="同步中…";
+    else if(drv.syncEnabled && on) txt=drv.lastSyncAt? "已同步 "+syncFmtTime(drv.lastSyncAt) : "已連結";
+    else if(drv.syncEnabled) txt="待授權";
+    else txt=on? "已連結":"未連結";
+    badge.textContent=txt;
+    badge.classList.toggle("on", on && !syncState.conflict);
+  }
+  var cs=document.getElementById("drvConnState");
+  if(cs) cs.textContent= on? "已連結。權杖到期後再撳「連結 Google Drive」即可。":"尚未連結。";
   var dc=document.getElementById("btnDrvDisconnect"); if(dc) dc.disabled=!on;
   var br=document.getElementById("drvBrowser"); if(br) br.style.display= on? "block":"none";
+  var sb=document.getElementById("syncBadge");
+  if(sb){
+    sb.textContent = syncState.conflict? "有衝突待處理"
+      : syncState.busy? "同步中…"
+      : !drv.syncEnabled? "未開啟"
+      : on? (drv.lastSyncAt? "已同步 "+syncFmtTime(drv.lastSyncAt) : "已開啟")
+      : "已開啟，待授權";
+    sb.className="badge "+(syncState.conflict? "bad" : drv.syncEnabled&&on? "ok" : drv.syncEnabled? "warn" : "mut");
+  }
+  var en=document.getElementById("btnSyncEnable");
+  if(en){ en.style.display=drv.syncEnabled? "none":""; en.disabled=syncState.busy; }
+  var now=document.getElementById("btnSyncNow");
+  if(now) now.disabled=syncState.busy || !drv.syncEnabled;
+  var dis=document.getElementById("btnSyncDisable");
+  if(dis) dis.style.display=drv.syncEnabled? "":"none";
+  var det=document.getElementById("syncDetail");
+  if(det){
+    if(syncState.conflict) det.textContent="兩邊都有新改動，請喺下面揀點處理，揀之前唔會覆蓋任何一邊。";
+    else if(syncState.busy) det.textContent="正在同步…請等「已同步」先閂頁面。";
+    else if(syncState.lastError) det.textContent=syncState.lastError;
+    else if(!drv.syncEnabled) det.textContent="尚未開啟自動同步。開啟後，呢部裝置同另一部裝置（同一個 Google 帳戶、同一個 Client ID）會自動互通。";
+    else if(!on) det.textContent="自動同步已開啟，但 Google 授權已到期。撳「立即同步」重新授權，之後會自動拉最新版同上載本機改動。";
+    else if(drv.lastSyncAt) det.textContent="上次同步："+syncFmtTime(drv.lastSyncAt)+"。同步檔喺你 Drive 嘅「"+SYNC_FOLDER_NAME+"」資料夾，改完約幾秒自動上載。";
+    else det.textContent="自動同步已開啟，正在準備第一次同步…";
+  }
+  var cf=document.getElementById("syncConflict");
+  if(cf) cf.hidden=!syncState.conflict;
+  syncRenderBanner();
+}
+function syncRenderBanner(){
+  var bar=document.getElementById("syncBanner"); if(!bar) return;
+  var txt=document.getElementById("syncBannerText");
+  var btn=document.getElementById("syncBannerBtn");
+  var show=false, msg="", btnTxt="立即同步";
+  if(drv.syncEnabled && !syncState.bannerDismissed){
+    if(syncState.conflict){ show=true; msg="Google Drive 同步有衝突：兩邊都有新改動，要揀點處理先唔會覆蓋錯。"; btnTxt="處理衝突"; }
+    else if(syncState.busy){ show=false; }
+    else if(!drvConnected()){ show=true; msg="PaperEase 自動同步待授權：撳一下登入同一個 Google 帳戶，就會拉最新版落嚟。"; btnTxt="授權並同步"; }
+    else if(syncState.lastError){ show=true; msg=syncState.lastError; btnTxt="再試一次"; }
+  }
+  bar.hidden=!show;
+  if(show){ if(txt) txt.textContent=msg; if(btn) btn.textContent=btnTxt; }
 }
 function loadGis(){
   if(window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
@@ -6671,44 +6813,451 @@ function loadGis(){
     document.head.appendChild(s);
   });
 }
+function drvRequestToken(promptMode){
+  return loadGis().then(function(){
+    return new Promise(function(resolve, reject){
+      var tc=google.accounts.oauth2.initTokenClient({
+        client_id: drv.clientId,
+        scope: "https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file",
+        callback: function(resp){
+          if(resp && resp.access_token){
+            drv.token=resp.access_token;
+            drv.expiresAt=Date.now()+((resp.expires_in||3600)-60)*1000;
+            resolve(true);
+          } else reject(new Error("Google 冇回傳存取權杖，請再試一次。"));
+        },
+        error_callback: function(err){
+          reject(new Error(err && err.message? err.message : "Google 登入被取消或受阻。請確認 Client ID 正確，而且本網站來源已加入該 Client ID 嘅「已授權的 JavaScript 來源」。"));
+        }
+      });
+      tc.requestAccessToken({prompt:promptMode||""});
+    });
+  });
+}
 function drvConnect(){
-  var cid=document.getElementById("drvClientId").value.trim();
-  if(!cid){ drvSetStatus("請先貼上你嘅 Google OAuth Client ID，再撳「連結 Google Drive」。","err"); document.getElementById("drvClientId").focus(); return; }
+  var cidEl=document.getElementById("drvClientId");
+  var cid=(cidEl? cidEl.value : drv.clientId||"").trim();
+  if(!cid){ drvSetStatus("請先貼上你嘅 Google OAuth Client ID，再撳「連結 Google Drive」。","err"); if(cidEl) cidEl.focus(); return; }
+  if(drv.clientId && cid!==drv.clientId){
+    /* 換咗 Client ID（即係換咗 Google 專案／帳戶）：舊同步檔位置唔再適用 */
+    drv.folderId=""; drv.fileId=""; drv.baseHash=""; drv.pdfMeta={}; drv.lastSyncAt=0;
+  }
   drv.clientId=cid; saveDrvSettings();
   drvSetStatus("正在開啟 Google 登入…");
-  loadGis().then(function(){
-    var tc=google.accounts.oauth2.initTokenClient({
-      client_id: drv.clientId,
-      scope: "https://www.googleapis.com/auth/drive.readonly",
-      callback: function(resp){
-        if(resp && resp.access_token){
-          drv.token=resp.access_token; drv.expiresAt=Date.now()+((resp.expires_in||3600)-60)*1000;
-          drvSetStatus("已連結 Google Drive（唯讀），可以搜尋同加入你嘅檔案。","good");
-          drvRenderConn(); drvSearch(true);
-        } else {
-          drvSetStatus("連結失敗：Google 冇回傳存取權杖，請再試一次。","err");
-        }
-      },
-      error_callback: function(err){
-        drvSetStatus("連結失敗："+(err && err.message? err.message : "Google 登入被取消或受阻。請確認 Client ID 正確，而且本網站來源已加入該 Client ID 嘅「已授權的 JavaScript 來源」。"),"err");
-      }
-    });
-    tc.requestAccessToken({prompt:""});
-  }).catch(function(err){ drvSetStatus("連結失敗："+(err && err.message? err.message:"未知錯誤"),"err"); });
+  drvRequestToken(drv.scopeV2? "" : "consent").then(function(){
+    drv.scopeV2=true; saveDrvSettings();
+    drvSetStatus("已連結 Google Drive，可以搜尋同加入你嘅檔案。","good");
+    syncState.bannerDismissed=false; syncState.lastError="";
+    drvRenderConn(); drvSearch(true);
+    if(syncState.pendingEnable){
+      syncState.pendingEnable=false;
+      drv.syncEnabled=true; saveDrvSettings(); drvRenderConn();
+      syncNow("enable");
+    } else if(drv.syncEnabled){
+      syncNow("connect");
+    }
+  }).catch(function(err){
+    syncState.pendingEnable=false;
+    drvSetStatus("連結失敗："+(err && err.message? err.message:"未知錯誤"),"err");
+    drvRenderConn();
+  });
 }
 function drvDisconnect(){
   if(drv.token && window.google && google.accounts && google.accounts.oauth2){ try{ google.accounts.oauth2.revoke(drv.token, function(){}); }catch(e){} }
   drv.token=null; drv.expiresAt=0; drv.files=[]; drv.nextPage="";
+  /* 中斷連結同時停用自動同步，唔好再出提示bar催授權 */
+  drv.syncEnabled=false; syncState.conflict=null; syncState.lastError="";
+  saveDrvSettings();
   var list=document.getElementById("drvList"); if(list) list.innerHTML="";
-  drvSetStatus("已中斷連結。"); drvRenderConn();
+  drvSetStatus("已中斷連結，自動同步亦已停用。Drive 入面嘅同步檔保留唔郁。");
+  drvRenderConn();
 }
-function drvApi(url){
-  return fetch(url, {headers:{Authorization:"Bearer "+drv.token}}).then(function(r){
+function drvApi(url, opts){
+  opts=opts||{};
+  opts.headers=Object.assign({}, opts.headers||{}, {Authorization:"Bearer "+drv.token});
+  return fetch(url, opts).then(function(r){
     if(r.status===401){ var e=new Error("授權已過期，請重新連結 Google Drive。"); e.code="AUTH"; throw e; }
-    if(!r.ok){ var e2=new Error("Drive API 回覆 HTTP "+r.status); throw e2; }
+    if(!r.ok){
+      return r.text().then(function(t){
+        var msg="Drive API 回覆 HTTP "+r.status;
+        try{ var j=JSON.parse(t); if(j && j.error && j.error.message) msg+="："+j.error.message; }catch(e2){}
+        var e=new Error(msg); e.status=r.status; throw e;
+      });
+    }
     return r;
   });
 }
+function drvJson(url, opts){ return drvApi(url, opts).then(function(r){ return r.json(); }); }
+function drvEscapeQ(s){ return String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'"); }
+
+/* ---------- 同步內容指紋同合併 ---------- */
+function syncHashStr(str){
+  var h1=0x811c9dc5, h2=0x01000193;
+  for(var i=0;i<str.length;i++){
+    var c=str.charCodeAt(i);
+    h1=Math.imul(h1^c, 0x01000193);
+    h2=Math.imul(h2+(c<<1), 0x85ebca6b);
+  }
+  return (h1>>>0).toString(16)+"-"+(h2>>>0).toString(16)+"-"+str.length;
+}
+function syncBytesHash(bytes){
+  var h=0x811c9dc5;
+  for(var i=0;i<bytes.length;i++) h=Math.imul(h^bytes[i], 0x01000193);
+  return (h>>>0).toString(16)+"-"+bytes.length;
+}
+function syncLibraryObj(src){
+  var items=(src.items||[]).map(function(it){
+    var c={}; for(var k in it) c[k]=it[k];
+    delete c.pdfData;
+    if(c.pdfSessionOnly){ c.hasPdf=false; delete c.pdfSessionOnly; }
+    return c;
+  });
+  return { items:items, collections:(src.collections||[]).slice(), links:(src.links||[]).slice() };
+}
+function syncHashOf(obj){ return syncHashStr(JSON.stringify(obj)); }
+function syncLocalPristine(){
+  return !state.items.length && !state.collections.length;
+}
+function syncUnionById(a, b){
+  var seen={}, out=[];
+  (a||[]).concat(b||[]).forEach(function(x){
+    if(!x) return;
+    var id=x.id||JSON.stringify(x);
+    if(seen[id]){
+      var prev=out[seen[id]-1];
+      if((x.editedAt||x.createdAt||0)>(prev.editedAt||prev.createdAt||0)) out[seen[id]-1]=x;
+      return;
+    }
+    seen[id]=out.length+1; out.push(x);
+  });
+  return out;
+}
+function syncMergeLibraries(local, remote){
+  var byId={}, order=[];
+  function add(it, side){
+    if(!it || !it.id) return;
+    if(!byId[it.id]){ byId[it.id]={}; order.push(it.id); }
+    byId[it.id][side]=it;
+  }
+  (local.items||[]).forEach(function(it){ add(it,"local"); });
+  (remote.items||[]).forEach(function(it){ add(it,"remote"); });
+  var items=order.map(function(id){
+    var pair=byId[id];
+    if(!pair.local) return pair.remote;
+    if(!pair.remote) return pair.local;
+    var newer=(pair.remote.updatedAt||0)>(pair.local.updatedAt||0)? pair.remote : pair.local;
+    var older=newer===pair.remote? pair.local : pair.remote;
+    var m={}; for(var k in older) m[k]=older[k]; for(var k2 in newer) m[k2]=newer[k2];
+    m.notes=syncUnionById(pair.local.notes, pair.remote.notes);
+    m.annotations=syncUnionById(pair.local.annotations, pair.remote.annotations);
+    var tags={}; (pair.local.tags||[]).concat(pair.remote.tags||[]).forEach(function(t){ tags[t]=1; });
+    m.tags=Object.keys(tags);
+    m.progress=Math.max(pair.local.progress||0, pair.remote.progress||0);
+    m.pinned=!!(pair.local.pinned||pair.remote.pinned);
+    m.starred=!!(pair.local.starred||pair.remote.starred);
+    m.hasPdf=!!(pair.local.hasPdf||pair.remote.hasPdf);
+    m.updatedAt=Math.max(pair.local.updatedAt||0, pair.remote.updatedAt||0);
+    m.lastReadAt=Math.max(pair.local.lastReadAt||0, pair.remote.lastReadAt||0);
+    return m;
+  });
+  var cols={}; (local.collections||[]).concat(remote.collections||[]).forEach(function(c){ cols[c]=1; });
+  return { items:items, collections:Object.keys(cols),
+           links:syncUnionById(local.links, remote.links) };
+}
+
+/* ---------- Drive 同步檔定位同上載 ---------- */
+function syncFindRemoteFile(){
+  var q="name='"+SYNC_FILE_NAME+"' and trashed=false";
+  var url="https://www.googleapis.com/drive/v3/files?pageSize=10&orderBy=modifiedTime desc&fields="
+    +encodeURIComponent("files(id,name,modifiedTime,parents,size)")+"&q="+encodeURIComponent(q);
+  return drvJson(url).then(function(j){
+    var f=(j.files||[])[0]||null;
+    if(f){ drv.fileId=f.id; if(f.parents && f.parents[0]) drv.folderId=f.parents[0]; saveDrvSettings(); }
+    return f;
+  });
+}
+function syncEnsureFolder(){
+  if(drv.folderId){
+    return drvJson("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(drv.folderId)+"?fields=id,name,trashed")
+      .then(function(f){ if(f.trashed) throw new Error("trashed"); return drv.folderId; })
+      .catch(function(e){ if(e && e.code==="AUTH") throw e; drv.folderId=""; return syncEnsureFolder(); });
+  }
+  var q="name='"+drvEscapeQ(SYNC_FOLDER_NAME)+"' and mimeType='application/vnd.google-apps.folder' and trashed=false";
+  var url="https://www.googleapis.com/drive/v3/files?pageSize=10&fields="+encodeURIComponent("files(id,name)")+"&q="+encodeURIComponent(q);
+  return drvJson(url).then(function(j){
+    var f=(j.files||[])[0];
+    if(f){ drv.folderId=f.id; saveDrvSettings(); return f.id; }
+    return drvJson("https://www.googleapis.com/drive/v3/files?fields=id", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({name:SYNC_FOLDER_NAME, mimeType:"application/vnd.google-apps.folder"})
+    }).then(function(created){ drv.folderId=created.id; saveDrvSettings(); return created.id; });
+  });
+}
+function syncListFolder(){
+  return syncEnsureFolder().then(function(folderId){
+    var q="'"+folderId+"' in parents and trashed=false";
+    var url="https://www.googleapis.com/drive/v3/files?pageSize=1000&fields="
+      +encodeURIComponent("files(id,name,mimeType,modifiedTime,size)")+"&q="+encodeURIComponent(q);
+    return drvJson(url).then(function(j){ return j.files||[]; });
+  });
+}
+function syncUpload(fileId, metadata, blob){
+  var isUpdate=!!fileId;
+  var url="https://www.googleapis.com/upload/drive/v3/files"+(isUpdate? "/"+encodeURIComponent(fileId):"")+"?uploadType=resumable&fields=id,name,modifiedTime,size";
+  return drvApi(url, {
+    method:isUpdate? "PATCH":"POST",
+    headers:{"Content-Type":"application/json; charset=UTF-8",
+             "X-Upload-Content-Type":blob.type||"application/octet-stream",
+             "X-Upload-Content-Length":String(blob.size)},
+    body:JSON.stringify(metadata)
+  }).then(function(r){
+    var loc=r.headers.get("Location")||r.headers.get("location");
+    if(!loc) throw new Error("Drive 冇回傳上載位置，請再試一次。");
+    return fetch(loc, {method:"PUT", headers:{"Content-Type":blob.type||"application/octet-stream"}, body:blob});
+  }).then(function(r){
+    if(!r.ok) throw new Error("上載去 Drive 失敗（HTTP "+r.status+"），請檢查網絡後再試。");
+    return r.json();
+  });
+}
+function syncFetchRemote(){
+  var locate = drv.fileId
+    ? drvJson("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(drv.fileId)+"?fields=id,name,modifiedTime,parents,size")
+        .catch(function(e){ if(e && e.code==="AUTH") throw e; drv.fileId=""; return syncFindRemoteFile(); })
+    : syncFindRemoteFile();
+  return locate.then(function(f){
+    if(!f) return null;
+    drv.fileId=f.id; if(f.parents && f.parents[0]) drv.folderId=f.parents[0];
+    return drvApi("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(f.id)+"?alt=media")
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        var data;
+        try{ data=JSON.parse(txt); }catch(e){ throw new Error("Drive 入面嘅同步檔損壞（唔係有效 JSON），未有覆蓋本機。請喺 Drive 檢查「"+SYNC_FOLDER_NAME+"」資料夾。"); }
+        if(!data || !Array.isArray(data.items)) throw new Error("Drive 入面嘅同步檔格式唔啱，未有覆蓋本機。");
+        var obj=syncLibraryObj(data);
+        return { file:f, data:data, obj:obj, hash:syncHashOf(obj) };
+      });
+  });
+}
+function syncUploadPdfs(){
+  return syncListFolder().then(function(files){
+    var byName={};
+    files.forEach(function(f){ byName[f.name]=f; });
+    var chain=Promise.resolve(), uploaded=0;
+    state.items.forEach(function(it){
+      if(!hasPdfSource(it)) return;
+      chain=chain.then(function(){
+        return getPdfBytes(it).then(function(bytes){
+          var name="pdf-"+it.id+".pdf";
+          var hash=syncBytesHash(bytes);
+          var remote=byName[name];
+          var meta=drv.pdfMeta[it.id];
+          var need=!remote || parseInt(remote.size,10)!==bytes.length || (meta && meta.hash && meta.hash!==hash);
+          if(!need){ drv.pdfMeta[it.id]={hash:hash,size:bytes.length}; return; }
+          var md={name:name, mimeType:"application/pdf",
+                  appProperties:{papereaseItemId:it.id}};
+          if(!remote) md.parents=[drv.folderId];
+          return syncUpload(remote? remote.id:null, md, new Blob([bytes],{type:"application/pdf"}))
+            .then(function(){ drv.pdfMeta[it.id]={hash:hash,size:bytes.length}; uploaded++; saveDrvSettings(); });
+        }).catch(function(e){
+          if(e && e.code==="AUTH") throw e;
+          /* 本機原稿唔見咗就跳過嗰篇，唔好成個同步失敗 */
+        });
+      });
+    });
+    return chain.then(function(){ return {files:files, uploaded:uploaded}; });
+  });
+}
+function syncCleanupOrphanPdfs(files){
+  var keep={};
+  state.items.forEach(function(it){ keep["pdf-"+it.id+".pdf"]=1; });
+  var chain=Promise.resolve();
+  (files||[]).forEach(function(f){
+    if(/^pdf-.+\.pdf$/.test(f.name) && !keep[f.name]){
+      chain=chain.then(function(){
+        return drvApi("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(f.id),{method:"DELETE"})
+          .catch(function(){});
+      });
+    }
+  });
+  return chain;
+}
+function syncPush(){
+  var obj=syncLibraryObj(state);
+  var hash=syncHashOf(obj);
+  return syncEnsureFolder()
+    .then(function(){ return syncUploadPdfs(); })
+    .then(function(res){
+      var payload={ app:"PaperEase", kind:"paperease-library-sync", version:1,
+        updatedAt:Date.now(), deviceId:drv.deviceId, hash:hash,
+        items:obj.items, collections:obj.collections, links:obj.links };
+      var blob=new Blob([JSON.stringify(payload)],{type:"application/json"});
+      var md={name:SYNC_FILE_NAME, mimeType:"application/json",
+              appProperties:{papereaseSync:"library"}};
+      if(!drv.fileId) md.parents=[drv.folderId];
+      return syncUpload(drv.fileId||null, md, blob).then(function(created){
+        drv.fileId=created.id;
+        return syncCleanupOrphanPdfs(res.files);
+      });
+    })
+    .then(function(){
+      drv.baseHash=hash; drv.lastSyncAt=Date.now(); syncState.lastError="";
+      saveDrvSettings();
+    });
+}
+function syncDownloadMissingPdfs(){
+  var wanted=state.items.filter(function(it){ return it.hasPdf; });
+  if(!wanted.length) return Promise.resolve(0);
+  return syncListFolder().then(function(files){
+    var byName={};
+    files.forEach(function(f){ byName[f.name]=f; });
+    var chain=Promise.resolve(), missing=0;
+    wanted.forEach(function(it){
+      chain=chain.then(function(){
+        if(pdfCache[it.id]) return;
+        return idbGetPdf(it.id).then(function(existing){
+          if(existing){ pdfCache[it.id]=(existing instanceof Uint8Array)? existing : new Uint8Array(existing); return; }
+          var remote=byName["pdf-"+it.id+".pdf"];
+          if(!remote){ missing++; return; }
+          return drvApi("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(remote.id)+"?alt=media")
+            .then(function(r){ return r.arrayBuffer(); })
+            .then(function(buf){
+              var bytes=new Uint8Array(buf);
+              pdfCache[it.id]=bytes;
+              drv.pdfMeta[it.id]={hash:syncBytesHash(bytes), size:bytes.length};
+              return idbPutPdf(it.id, bytes).catch(function(){});
+            });
+        });
+      });
+    });
+    return chain.then(function(){ saveDrvSettings(); return missing; });
+  });
+}
+function syncApplyRemote(remote){
+  syncState.applying=true;
+  state={ items:remote.obj.items, collections:remote.obj.collections, links:remote.obj.links };
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  syncState.applying=false;
+  drv.baseHash=remote.hash; drv.lastSyncAt=Date.now(); syncState.lastError="";
+  saveDrvSettings();
+  if(ui.readerId && !itemById(ui.readerId)) ui.readerId=null;
+  render();
+  return syncDownloadMissingPdfs().then(function(missing){
+    if(missing) syncState.lastError="已同步文獻資料，但有 "+missing+" 篇 PDF 原稿未喺 Drive 搵到，嗰啲篇要喺原裝置再同步一次。";
+    drvRenderConn();
+  });
+}
+function syncShowConflict(remote){
+  syncState.conflict=remote;
+  var el=document.getElementById("syncConflictText");
+  if(el){
+    el.textContent="本機有 "+state.items.length+" 篇文獻，Drive 版有 "+remote.obj.items.length
+      +" 篇（Drive 版更新時間："+(remote.file && remote.file.modifiedTime? remote.file.modifiedTime.slice(0,16).replace("T"," "):"未知")
+      +"）。合併會保留兩邊嘅文獻、筆記同標註；用邊邊覆蓋就會冇咗另一邊嘅改動。";
+  }
+  drvRenderConn();
+}
+function syncNow(reason){
+  if(!drv.syncEnabled) return Promise.resolve();
+  if(syncState.busy){ syncState.queued=true; return Promise.resolve(); }
+  if(!drvConnected()){
+    syncState.lastError="";
+    drvRenderConn();
+    return Promise.resolve();
+  }
+  syncState.busy=true; syncState.lastCheckAt=Date.now(); drvRenderConn();
+  var localObj=syncLibraryObj(state);
+  var localHash=syncHashOf(localObj);
+  return syncFetchRemote().then(function(remote){
+    if(!remote){
+      return syncPush().then(function(){ toast("已開啟自動同步，文獻庫已上載去你 Drive 嘅「"+SYNC_FOLDER_NAME+"」資料夾。"); });
+    }
+    if(remote.hash===localHash){
+      drv.baseHash=localHash; drv.lastSyncAt=Date.now(); syncState.lastError=""; saveDrvSettings();
+      return syncDownloadMissingPdfs();
+    }
+    if(!drv.baseHash){
+      if(syncLocalPristine()){
+        return syncApplyRemote(remote).then(function(){ toast("已從 Google Drive 拉最新版文獻庫落嚟。"); });
+      }
+      syncShowConflict(remote);
+      if(reason==="enable"||reason==="manual") openOverlay("driveOverlay");
+      return;
+    }
+    if(remote.hash===drv.baseHash){
+      return syncPush().then(function(){
+        if(reason==="manual") toast("已同步：本機最新版已上載去 Google Drive。");
+      });
+    }
+    if(localHash===drv.baseHash){
+      return syncApplyRemote(remote).then(function(){ toast("已從 Google Drive 拉最新版文獻庫落嚟。"); });
+    }
+    syncShowConflict(remote);
+    if(reason==="manual") openOverlay("driveOverlay");
+  }).catch(function(err){
+    if(err && err.code==="AUTH"){
+      drv.token=null; drv.expiresAt=0; syncState.lastError="";
+    } else {
+      syncState.lastError="同步失敗："+(err && err.message? err.message:"未知錯誤")+" 本機資料冇受影響，稍後會再試。";
+    }
+    if(reason==="manual"||reason==="enable") drvSetStatus(syncState.lastError||"授權已過期，請重新連結。","err");
+  }).then(function(){
+    syncState.busy=false; drvRenderConn();
+    if(syncState.queued){ syncState.queued=false; return syncNow("queued"); }
+  });
+}
+function syncResolveConflict(mode){
+  var remote=syncState.conflict;
+  if(!remote) return;
+  if(!drvConnected()){ drvSetStatus("授權已過期，請先重新連結 Google Drive。","err"); drvRenderConn(); return; }
+  syncState.busy=true; drvRenderConn();
+  var work;
+  if(mode==="remote"){
+    work=syncApplyRemote(remote).then(function(){ toast("已用 Drive 版覆蓋本機文獻庫。"); });
+  } else if(mode==="local"){
+    work=syncPush().then(function(){ toast("已用本機版覆蓋 Drive 同步檔。"); });
+  } else {
+    var merged=syncMergeLibraries(syncLibraryObj(state), remote.obj);
+    syncState.applying=true;
+    state={ items:merged.items, collections:merged.collections, links:merged.links };
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+    syncState.applying=false;
+    render();
+    work=syncPush()
+      .then(function(){ return syncDownloadMissingPdfs(); })
+      .then(function(){ toast("已合併兩邊文獻庫，並上載去 Google Drive。"); });
+  }
+  work.then(function(){
+    syncState.conflict=null; syncState.lastError="";
+  }).catch(function(err){
+    syncState.lastError="處理衝突失敗："+(err && err.message? err.message:"未知錯誤");
+    drvSetStatus(syncState.lastError,"err");
+  }).then(function(){
+    syncState.busy=false; drvRenderConn();
+  });
+}
+/* 本機每次 save() 之後自動排程上載（debounce，唔會打字打到一半就傳） */
+window.__peOnLocalSave=function(){
+  if(!drv.syncEnabled || syncState.applying) return;
+  clearTimeout(syncState.debounce);
+  syncState.debounce=setTimeout(function(){
+    if(!drv.syncEnabled) return;
+    if(drvConnected()) syncNow("auto");
+    else drvRenderConn();
+  }, 3000);
+};
+function syncTrySilent(){
+  if(!drv.syncEnabled || !drv.clientId || drvConnected()) return;
+  if(Date.now()-syncState.silentTriedAt<5*60*1000) return;
+  syncState.silentTriedAt=Date.now();
+  drvRequestToken("none").then(function(){
+    syncState.lastError=""; drvRenderConn(); syncNow("open");
+  }).catch(function(){
+    /* 靜默授權唔得（未登入／要重新同意）：出提示bar，撳一下即授權 */
+    drvRenderConn();
+  });
+}
+
+/* ---------- 從 Drive 加入文獻（唯讀瀏覽） ---------- */
 function drvQueryStr(){
   var parts=["trashed=false"];
   var t=document.getElementById("drvType").value;
@@ -6716,6 +7265,8 @@ function drvQueryStr(){
   else parts.push("(mimeType='application/pdf' or mimeType='application/vnd.google-apps.document' or mimeType='text/plain')");
   var q=document.getElementById("drvQuery").value.trim().replace(/'/g,"\\'");
   if(q) parts.push("name contains '"+q+"'");
+  /* 同步檔同逐篇 PDF 唔好出現喺加入清單 */
+  parts.push("name != '"+SYNC_FILE_NAME+"'");
   return parts.join(" and ");
 }
 function drvSearch(reset){
@@ -6725,12 +7276,12 @@ function drvSearch(reset){
   var url="https://www.googleapis.com/drive/v3/files?pageSize=30&orderBy=modifiedTime desc&fields="+encodeURIComponent("nextPageToken,files(id,name,mimeType,modifiedTime,size,webViewLink)")+"&q="+encodeURIComponent(drvQueryStr());
   if(drv.nextPage) url+="&pageToken="+encodeURIComponent(drv.nextPage);
   drvApi(url).then(function(r){ return r.json(); }).then(function(j){
-    drv.files=drv.files.concat(j.files||[]);
+    drv.files=drv.files.concat((j.files||[]).filter(function(f){ return !/^pdf-id.+\.pdf$/.test(f.name||""); }));
     drv.nextPage=j.nextPageToken||"";
     drvSetStatus(""); drvRenderList();
   }).catch(function(err){
     drvSetStatus("讀取失敗："+(err && err.message? err.message:"未知錯誤"),"err");
-    if(err && err.code==="AUTH"){ drv.token=null; drvRenderConn(); }
+    if(err && err.code==="AUTH"){ drv.token=null; drv.expiresAt=0; drvRenderConn(); }
   });
 }
 function drvFmtSize(n){
@@ -6779,7 +7330,7 @@ function drvImport(f, btn){
     toast("已從 Google Drive 加入「"+(f.name||"檔案")+"」，請核對表格資料後按「儲存文獻」。");
   }).catch(function(err){
     drvSetStatus("下載失敗："+(err && err.message? err.message:"未知錯誤"),"err");
-    if(err && err.code==="AUTH"){ drv.token=null; drvRenderConn(); }
+    if(err && err.code==="AUTH"){ drv.token=null; drv.expiresAt=0; drvRenderConn(); }
   }).then(function(){ if(btn){ btn.disabled=false; btn.textContent="加入文獻庫"; } });
 }
 document.getElementById("btnDrive").addEventListener("click", function(){
@@ -6793,7 +7344,59 @@ document.getElementById("btnDrvDisconnect").addEventListener("click", drvDisconn
 document.getElementById("btnDrvSearch").addEventListener("click", function(){ drvSearch(true); });
 document.getElementById("btnDrvMore").addEventListener("click", function(){ drvSearch(false); });
 document.getElementById("drvQuery").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); drvSearch(true); } });
-document.getElementById("drvClientId").addEventListener("change", function(){ drv.clientId=this.value.trim(); saveDrvSettings(); });
+document.getElementById("drvClientId").addEventListener("change", function(){
+  var cid=this.value.trim();
+  if(drv.clientId && cid!==drv.clientId){ drv.folderId=""; drv.fileId=""; drv.baseHash=""; drv.pdfMeta={}; drv.lastSyncAt=0; }
+  drv.clientId=cid; saveDrvSettings();
+});
+document.getElementById("btnSyncEnable").addEventListener("click", function(){
+  if(drvConnected()){
+    drv.syncEnabled=true; syncState.bannerDismissed=false; saveDrvSettings(); drvRenderConn();
+    syncNow("enable");
+  } else {
+    syncState.pendingEnable=true;
+    drvConnect();
+  }
+});
+document.getElementById("btnSyncNow").addEventListener("click", function(){
+  syncState.bannerDismissed=false;
+  if(drvConnected()) syncNow("manual");
+  else drvConnect();
+});
+document.getElementById("btnSyncDisable").addEventListener("click", function(){
+  drv.syncEnabled=false; syncState.conflict=null; syncState.lastError="";
+  saveDrvSettings(); drvRenderConn();
+  toast("已停用自動同步。Drive 入面嘅同步檔保留唔郁，本機資料照常使用。");
+});
+document.getElementById("btnSyncMerge").addEventListener("click", function(){ syncResolveConflict("merge"); });
+document.getElementById("btnSyncUseRemote").addEventListener("click", function(){ syncResolveConflict("remote"); });
+document.getElementById("btnSyncUseLocal").addEventListener("click", function(){ syncResolveConflict("local"); });
+document.getElementById("syncBannerBtn").addEventListener("click", function(){
+  if(syncState.conflict){
+    document.getElementById("drvClientId").value=drv.clientId||"";
+    drvRenderConn(); openOverlay("driveOverlay");
+  } else if(drvConnected()){
+    syncNow("manual");
+  } else {
+    document.getElementById("drvClientId").value=drv.clientId||"";
+    drvConnect();
+  }
+});
+document.getElementById("syncBannerClose").addEventListener("click", function(){
+  syncState.bannerDismissed=true; syncRenderBanner();
+});
+/* 返到頁面／重新上線／每 90 秒檢查一次 Drive 有冇新版 */
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState!=="visible" || !drv.syncEnabled) return;
+  if(drvConnected()){ if(Date.now()-syncState.lastCheckAt>30000) syncNow("check"); }
+  else syncTrySilent();
+});
+window.addEventListener("online", function(){ if(drv.syncEnabled && drvConnected()) syncNow("check"); });
+setInterval(function(){
+  if(drv.syncEnabled && drvConnected() && document.visibilityState==="visible") syncNow("check");
+}, 90000);
+drvRenderConn();
+if(drv.syncEnabled) syncTrySilent();
 
 document.getElementById("selNote").addEventListener("click", function(){
   hideSelBar();
@@ -6838,7 +7441,7 @@ document.getElementById("btnSaveTransNote").addEventListener("click", function()
 document.getElementById("btnReadme").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnReadmeTop").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnDlReadme").addEventListener("click", function(){
-  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。所有資料僅儲存於本瀏覽器。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 定期以左欄「匯出備份（JSON）」備份資料。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、JSTOR 穩定連結（先以 10.2307 DOI 向 Crossref／OpenAlex 查詢；擷取唔到時自動填好連結同類型，手動補題名、作者、年份、章節、出處同頁數即可儲存）、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。表單設有「頁數」欄，書籍章節／期刊論文嘅頁數範圍會帶入 Chicago 書目、APA 同 BibTeX 引用。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 直接讀 Google Drive：左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID 授權（drive.readonly 唯讀），可搜尋並下載你 Drive 嘅 PDF、Google 文件同文字檔加入文獻庫；權杖只留喺頁面記憶體，唔入備份。\n- 「全部文獻」頁右邊設有「論文詳情」欄（預設收起），按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法），研究方法由系統按題名、摘要、全文同類型自動判定，唔使手動填寫；按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 關鍵詞自動生成：喺表單「標籤／關鍵詞」欄下方或詳情欄按「✦ 自動生成關鍵詞」。原文有「Keywords／關鍵詞」欄優先照抄；否則有 AI 金鑰用 AI 根據題名、摘要、全文生成（用量計入 AI 使用額度，功能名「關鍵詞」），冇金鑰用本機詞頻抽取。生成嘅詞只加埋入現有標籤，唔覆蓋。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出與備份\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。中文文獻自動改跟香港中文大學指引（中大資訊處《大學刊物編輯指引》及中國文化研究所學報體例）：書目、註腳與 APA 中文版用《》／〈〉、全形標點同「第 X 頁」。如要用英文格式引用中文文獻，題名要用返英文：喺編輯表單填「英文題名」後，引用視窗會另外列出用英文題名產生嘅 Chicago／APA 英文版；未填就唔產生英文版，亦唔會自動翻譯。\n- 匯出只有一個入口（左欄「匯出文獻（引用／NotebookLM）」或列表「匯出已選」）：同一個視窗可複製／下載 Chicago Bibliography 書目、註腳、APA 參考文獻表，亦可複製連結清單或下載合併文字檔匯入 NotebookLM。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料只存於本瀏覽器；清除瀏覽器資料將遺失內容，請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
+  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。資料儲存於本瀏覽器；開啟 Google Drive 自動同步後，文獻庫亦會同步到你自己嘅 Drive，兩部裝置自動互通。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 想兩部裝置互通：左欄「工具與設定 → Google Drive」開啟自動同步（見「匯出、備份與同步」）；未開同步就定期以「匯出備份（JSON）」備份。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、JSTOR 穩定連結（先以 10.2307 DOI 向 Crossref／OpenAlex 查詢；擷取唔到時自動填好連結同類型，手動補題名、作者、年份、章節、出處同頁數即可儲存）、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。表單設有「頁數」欄，書籍章節／期刊論文嘅頁數範圍會帶入 Chicago 書目、APA 同 BibTeX 引用。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 直接讀 Google Drive：左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID 授權，可搜尋並下載你 Drive 嘅 PDF、Google 文件同文字檔加入文獻庫；讀取係唯讀（drive.readonly），寫入只限 PaperEase 自己建立嘅同步資料夾（drive.file）。權杖只留喺頁面記憶體，唔入備份。\n- 「全部文獻」頁右邊設有「論文詳情」欄（預設收起），按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法），研究方法由系統按題名、摘要、全文同類型自動判定，唔使手動填寫；按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 關鍵詞自動生成：喺表單「標籤／關鍵詞」欄下方或詳情欄按「✦ 自動生成關鍵詞」。原文有「Keywords／關鍵詞」欄優先照抄；否則有 AI 金鑰用 AI 根據題名、摘要、全文生成（用量計入 AI 使用額度，功能名「關鍵詞」），冇金鑰用本機詞頻抽取。生成嘅詞只加埋入現有標籤，唔覆蓋。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出、備份與同步\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。中文文獻自動改跟香港中文大學指引（中大資訊處《大學刊物編輯指引》及中國文化研究所學報體例）：書目、註腳與 APA 中文版用《》／〈〉、全形標點同「第 X 頁」。如要用英文格式引用中文文獻，題名要用返英文：喺編輯表單填「英文題名」後，引用視窗會另外列出用英文題名產生嘅 Chicago／APA 英文版；未填就唔產生英文版，亦唔會自動翻譯。\n- 匯出只有一個入口（左欄「匯出文獻（引用／NotebookLM）」或列表「匯出已選」）：同一個視窗可複製／下載 Chicago Bibliography 書目、註腳、APA 參考文獻表，亦可複製連結清單或下載合併文字檔匯入 NotebookLM。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n- Google Drive 自動同步（兩部裝置互通）：左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID，撳「連結並開啟自動同步」登入授權，文獻、資料夾、連結、筆記、標註同 PDF 原稿會同步去你 Drive 嘅「PaperEase 同步」私人資料夾；改完約幾秒自動上載，另一部裝置開 PaperEase 或撳「立即同步」就拉最新版。另一部裝置要用同一個 Client ID、登入同一個 Google 帳戶再開啟同步。AI 金鑰同 AI 對話紀錄唔同步。授權權杖只留頁面記憶體、約一小時到期，到期後頁面頂出提示撳一下重新授權。兩邊都有新改動會停低俾你揀合併或用邊邊覆蓋，唔會靜靜覆蓋。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料存於本瀏覽器；開啟自動同步後同步檔存喺你自己嘅 Drive。清除瀏覽器資料會遺失本機內容（已同步嘅可再拉返），請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
   md += "\n## 介面語言\n\n- 右上角可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。\n\n## AI 對話與用量\n\n- 「AI 對話」可開新對話，舊對話保存於本瀏覽器（唔入備份），喺左邊對話欄隨時開返。\n- 可揀「回答長度」（簡短／標準／詳細）控制 token 用量；翻譯不受影響。\n- 左欄「AI 使用額度」顯示本機統計（本月／總次數與 tokens），並連去服務商官方用量頁對數。\n";
   if(uiLang==="en") md = EN_README_MD;
   download("README.md", md);
