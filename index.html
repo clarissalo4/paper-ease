@@ -290,6 +290,9 @@ a{color:inherit}
 .pdf-findcnt{font-size:12.5px;color:var(--text2);white-space:nowrap;min-width:34px;text-align:center}
 .pdf-find button{min-height:28px;padding:2px 7px}
 .pdf-scroll{overflow:auto;flex:1;min-height:0;background:var(--pdfbg);padding:16px 10px 22px}
+.ocr-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--warn-bg);font-size:13px;line-height:1.6}
+.ocr-bar.done{background:var(--ok-bg)}
+.ocr-bar.ocr-note{color:var(--text2);font-size:12.5px;flex-basis:100%}
 .pdf-scroll.native{padding:0;background:#525659}
 .pdf-scroll.native #pdfPages{height:100%}
 .pdf-native{display:block;width:100%;height:100%;border:none;background:#fff}
@@ -1012,6 +1015,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
           <li>左欄「AI 使用額度」會顯示本機統計（本月／總呼叫次數同 tokens 用量），並連去服務商官方用量頁對數，唔怕無知無覺用曬額度。</li>
           <li>閱讀器可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。</li>
           <li>「AI 摘要」可摘要全文或選取部分，結果顯示於右欄，可複製或存為筆記。</li>
+<li>掃描版 PDF 冇文字層時，閱讀器會出提示，㩒「用 AI 認字」就用你嘅金鑰逐頁認字：頁面圖片會傳去你揀嘅 AI 服務商，費用按你帳戶計，認之前會講明頁數，頁數多會再確認一次。認完之後翻譯、摘要、搜尋同 AI 對話都用到認到嘅文字；結果只存喺呢個瀏覽器，唔入備份、唔同步去 Drive，換裝置要重新認。亦可隨時㩒 PDF 工具列「AI 認字」手動認、補認未完成嘅頁，或者重新認晒。</li>
           <li>左欄「AI 對話」：揀提問範圍（目前列表／全部文獻／自選文獻／單篇），輸入問題後，AI 會根據所選文獻的題名、摘要、筆記與全文節錄回答，並以 [1]、[2] 標示引用來源；亦可用頁面上的快捷問題（總結重點、共通點與分歧、分類整理、研究缺口、文獻回顧大綱）。在「全部文獻」詳情欄按「問 AI（以此篇提問）」或在閱讀器按「問 AI」，會直接以該篇為範圍開啟對話。範圍只有單篇時，回答下方可按「存為呢篇嘅筆記」保存。對話紀錄保存於本瀏覽器（唔會寫入備份），左邊對話欄會列出新／舊對話，好似聊天室咁撳邊段開邊段；頁面可揀「回答長度」（簡短／標準／詳細）控制 token 用量。提問時所選文獻內容會傳送給你自選的 AI 服務商，費用按你的帳戶計算。</li>
           <li>新增／編輯表單的「生成摘要」會先查閱公開摘要，查不到才以 AI 依全文生成，填入欄位供核對。</li>
           <li>「自動生成關鍵詞」如用 AI 生成，用量會計入「AI 使用額度」（功能名「關鍵詞」）；用原文關鍵詞欄或本機詞頻就完全唔使用 AI 額度。</li>
@@ -1031,7 +1035,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
         <ul>
           <li>本工具無伺服器與帳戶系統，每位使用者在本機瀏覽器各自保存資料；開啟 Google Drive 自動同步後，同步檔存喺你自己嘅 Drive。清除瀏覽器資料會遺失本機內容（已同步嘅可再拉返），仍建議定期匯出備份。</li>
           <li>PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內（匯出時自動嵌入，匯入時自動還原）。</li>
-          <li>掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。</li>
+          <li>掃描版 PDF 如無文字層，可閱讀原稿，並可喺閱讀器用「AI 認字」（需自備金鑰）補返文字，認完先搜尋、選取同擷取到；認字結果只存本機瀏覽器，唔入備份、唔同步。</li>
           <li>撤稿與引用數據來自 Crossref，僅供參考。</li>
         </ul>
       </details>
@@ -1404,9 +1408,34 @@ var EN = {
 "定期以左欄「匯出備份（JSON）」備份資料。":"Back up regularly with “Export Backup (JSON)” in the sidebar.",
 "右上角可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。":"Use the switch at the top of the sidebar to change the interface language (Traditional Chinese / English). In English, the All Sources page is set in Times New Roman.",
 "左欄「AI 使用額度」會顯示本機統計（本月／總呼叫次數同 tokens 用量），並連去服務商官方用量頁對數，唔怕無知無覺用曬額度。":"“AI Usage” in the sidebar shows this browser's own statistics (calls this month / in total, and token usage) and links to your provider's official usage page, so your quota never runs out unnoticed.",
-"OpenAI 用量頁 ↗":"OpenAI Usage ↗"
+"OpenAI 用量頁 ↗":"OpenAI Usage ↗",
+"AI 認字":"AI OCR","用 AI 認字":"Run AI OCR","重新認字":"Re-run OCR","取消認字":"Cancel OCR","取消中…":"Cancelling…",
+"用你嘅 AI 金鑰逐頁認掃描 PDF 嘅字，認完可翻譯、摘要、搜尋同問 AI":"Recognise a scanned PDF page by page with your AI key, then translate, summarise, search and ask AI",
+"呢份 PDF 係掃描版，抽唔到文字。㩒呢度用 AI 認字，認完就可以翻譯、摘要、搜尋同問 AI。":"This PDF is a scan with no text layer. Run AI OCR and afterwards you can translate, summarise, search and ask AI.",
+"頁面圖片會傳去你自己嘅 AI 服務商（用你條 key）認字，費用按你帳戶計；結果只存喺呢個瀏覽器，唔入備份、唔同步。":"Page images are sent to your own AI provider (with your key) for recognition; charges follow your account. Results stay in this browser only — never in backups, never synced.",
+"呢份 PDF 已用 AI 認字":"This PDF has been OCR'd with AI",
+"，翻譯、摘要、搜尋同問 AI 都用到認到嘅文字。":", and translation, summaries, search and AI Chat can use the recognised text.",
+"認字進行中，請等完成或先取消。":"OCR is running — wait for it to finish or cancel it first.",
+"PDF 仲載入緊，請等一陣再試。":"The PDF is still loading — try again in a moment.",
+"呢份 PDF 已經認晒字。":"This PDF has already been fully OCR'd.",
+"AI 冇回傳認字結果。":"The AI returned no OCR result.",
+"呢個模型唔支援睇圖認字。請喺 AI 設定改用 Gemini，或者支援圖片嘅模型（例如 gpt-4o-mini），再試。":"This model cannot read page images. Switch to Gemini, or a vision-capable model (e.g. gpt-4o-mini), in AI Settings and try again.",
+"已用 AI 認字，可在閱讀器按「翻譯全文」生成譯文":"OCR text ready — use “Translate Full Text” in the reader",
+"此文獻尚未加入全文或摘要，無法翻譯。請先在「編輯」貼上全文，或上載掃描 PDF 後用 AI 認字。":"This source has no full text or abstract yet, so it cannot be translated. Paste the full text in Edit first, or upload a scanned PDF and run AI OCR.",
+"已保存 PDF 原稿，閱讀器會直接顯示原稿版面。此 PDF 無文字層（掃描檔），㩒上面「用 AI 認字」認完字，就可以搜尋、翻譯、摘要同問 AI。":"Original PDF saved; the reader shows the original layout. This PDF has no text layer (a scan) — run “AI OCR” above and afterwards you can search, translate, summarise and ask AI.",
+"掃描版 PDF 冇文字層時，閱讀器會出提示，㩒「用 AI 認字」就用你嘅金鑰逐頁認字：頁面圖片會傳去你揀嘅 AI 服務商，費用按你帳戶計，認之前會講明頁數，頁數多會再確認一次。認完之後翻譯、摘要、搜尋同 AI 對話都用到認到嘅文字；結果只存喺呢個瀏覽器，唔入備份、唔同步去 Drive，換裝置要重新認。亦可隨時㩒 PDF 工具列「AI 認字」手動認、補認未完成嘅頁，或者重新認晒。":"When a scanned PDF has no text layer, the reader offers “AI OCR”: each page is recognised with your own key (page images go to the provider you chose; charges follow your account; the page count is shown first, and long documents ask you to confirm). Afterwards translation, summaries, search and AI Chat can use the recognised text. Results stay in this browser only — never in backups, never synced to Drive — so another device needs its own OCR run. The “AI OCR” button in the PDF toolbar can also run, resume or redo OCR at any time.",
+"掃描版 PDF 如無文字層，可閱讀原稿，並可喺閱讀器用「AI 認字」（需自備金鑰）補返文字，認完先搜尋、選取同擷取到；認字結果只存本機瀏覽器，唔入備份、唔同步。":"Scanned PDFs without a text layer can be read as-is, and “AI OCR” in the reader (your own key) adds the missing text for search, selection and extraction. OCR results stay in this browser only — never in backups, never synced."
 };
 var ENP = [
+[/^（已認 (\d+)／(\d+) 頁）$/, "(OCR done: $1 / $2 pages)"],
+[/^（共 (\d+) 頁）$/, "($1 pages)"],
+[/^認字中：第 (\d+)／(\d+) 頁（原稿第 (\d+) 頁），會用你嘅 AI 額度逐頁認。$/, "OCR running: page $1 / $2 (original page $3), using your AI quota page by page."],
+[/^再按一次重新認晒 (\d+) 頁$/, "Press again to re-OCR all $1 pages"],
+[/^共 (\d+) 頁未認字，會用你嘅 AI 額度逐頁認。再按一次開始$/, "$1 pages not yet OCR'd; this uses your AI quota page by page. Press again to start"],
+[/^認字完成：共 (\d+) 頁。而家翻譯、摘要、搜尋同問 AI 都用到認到嘅文字。$/, "OCR complete: $1 pages. Translation, summaries, search and AI Chat can now use the recognised text."],
+[/^認字完成：成功 (\d+) 頁，(\d+) 頁失敗。可再按「AI 認字」補認失敗嘅頁。$/, "OCR finished: $1 pages done, $2 failed. Press “AI OCR” again to retry the failed pages."],
+[/^已取消認字，完成咗 (\d+) 頁，之後可再按「AI 認字」續認。$/, "OCR cancelled after $1 pages. Press “AI OCR” later to resume."],
+[/^認字停咗：(.+)（已完成 (\d+) 頁，之後可再按「AI 認字」續認。）$/, function(m,e,n){ return "OCR stopped: "+trStr(e)+" ("+n+" pages done; press “AI OCR” later to resume.)";}],
  [/^(\d+) 篇文獻$/, "$1 sources"],
  [/^已選取 (\d+) 篇文獻$/, "$1 sources selected"],
  [/^(\d+) 篇$/, "$1 sources"],
@@ -1559,7 +1588,7 @@ Object.assign(EN, {
 "關鍵詞":"Keywords"
 });
 Object.assign(EN, {"資料存於此瀏覽器；開啟 Google Drive 自動同步後，兩部裝置會自動互通。": "Stored in this browser; turn on Google Drive auto-sync and two devices stay in sync automatically.", "Google Drive（自動同步／讀取）": "Google Drive (Auto-Sync / Read)", "用你自己嘅 Google 帳戶同 OAuth Client ID 連結。讀取 Drive 檔案係": "Connect with your own Google account and OAuth Client ID. Reading Drive files is", "唯讀": "read-only", "（drive.readonly）；寫入只限 PaperEase 自己建立嘅「PaperEase 同步」資料夾（drive.file），掂唔到你 Drive 其他檔案。存取權杖只留喺頁面記憶體，唔會儲存；Client ID 只存喺呢個瀏覽器，唔入備份。之前只授權過唯讀嘅，開啟同步時 Google 會再問一次授權，俾 PaperEase 寫入自己嘅同步資料夾。": " (drive.readonly); writing is limited to the “PaperEase 同步” folder PaperEase itself creates (drive.file) — nothing else in your Drive is touched. The access token stays in page memory and is never stored; the Client ID is kept only in this browser and never included in backups. If you previously authorised read-only access only, Google will ask once more when you turn on sync, to let PaperEase write to its own sync folder.", "建立方法：去 Google Cloud Console 建立專案 →「API 和服務」啟用 Google Drive API →「OAuth 同意畫面」揀外部並填寫基本資料 →「憑證」建立「OAuth 用戶端 ID」（應用程式類型：網頁應用程式），喺「已授權的 JavaScript 來源」加入本網站嘅來源（即網址嘅協議＋域名，例如 https://clarissalo4.github.io）→ 複製 Client ID 貼上嚟。兩部裝置要用": "How to create one: in Google Cloud Console create a project → under “APIs & Services” enable the Google Drive API → set up the “OAuth consent screen” as External with basic details → under “Credentials” create an “OAuth client ID” (application type: Web application), add this site's origin (protocol + domain, e.g. https://clarissalo4.github.io) to “Authorised JavaScript origins” → copy the Client ID and paste it here. Both devices must use", "同一個 Client ID": "the same Client ID", "，並登入": ", signed in to", "同一個 Google 帳戶": "the same Google account", "。": ".", "自動同步（兩部裝置互通）": "Auto-Sync (Two Devices in Sync)", "未開啟": "Off", "開啟後，文獻、資料夾、連結、筆記、標註同 PDF 原稿會自動同步去你自己 Drive 嘅「PaperEase 同步」私人資料夾。喺電腦加咗文獻，約幾秒自動上載；之後喺 iPad 開 PaperEase 就會拉最新版落嚟，反過嚟都一樣，唔使再手動匯出／匯入。AI 金鑰同 AI 對話紀錄唔會同步，每部裝置自己入。": "Once on, sources, folders, links, notes, marks and PDF originals sync automatically to the private “PaperEase 同步” folder in your own Drive. Add a source on your computer and it uploads within seconds; open PaperEase on your iPad and the latest version is pulled down — and vice versa, with no manual export/import. AI keys and AI chat history are not synced; enter them on each device.", "Google 授權約一小時到期，到期後頁面頂會出提示，撳一下重新授權即同步。兩邊同時改過會停低俾你揀點處理，唔會靜靜覆蓋；改完等左欄顯示「已同步」先閂頁面最穩陣。": "Google authorisation expires after about an hour; a prompt then appears at the top of the page — one tap re-authorises and syncs. If both sides have new changes, sync pauses and asks you how to proceed; nothing is silently overwritten. After editing, wait for “Synced” in the sidebar before closing the page.", "連結並開啟自動同步": "Connect & Turn On Auto-Sync", "立即同步": "Sync Now", "停用自動同步": "Turn Off Auto-Sync", "尚未開啟自動同步。": "Auto-sync is not on yet.", "兩邊都有新改動，要揀點處理": "Both Sides Have New Changes — Choose What to Do", "合併兩邊（建議）": "Merge Both (Recommended)", "用 Drive 版（覆蓋本機）": "Use Drive Version (Overwrite This Device)", "用本機版（覆蓋 Drive）": "Use This Device's Version (Overwrite Drive)", "合併會保留兩邊文獻、筆記同標註，同一篇以較新嗰邊為主；喺一邊刪除咗嘅文獻可能會被合併帶返嚟。覆蓋之前建議先匯出備份。": "Merging keeps sources, notes and marks from both sides, with the newer side winning for the same paper; a source deleted on one side may come back through a merge. Export a backup before overwriting.", "從 Drive 加入文獻": "Add Sources from Drive", "唯讀搜尋你 Drive 入面嘅 PDF、Google 文件同文字檔，一按「加入文獻庫」下載並行自動辨識。": "Search PDFs, Google Docs and text files in your Drive read-only, and click “Add to Library” to download with auto-detection.", "已連結。權杖到期後再撳「連結 Google Drive」即可。": "Connected. When the token expires, click “Connect Google Drive” again.", "同步中…": "Syncing…", "待授權": "Needs Authorisation", "有衝突": "Conflict", "有衝突待處理": "Conflict to Resolve", "已開啟，待授權": "On, Needs Authorisation", "已開啟": "On", "稍後": "Later", "處理衝突": "Resolve Conflict", "授權並同步": "Authorise & Sync", "再試一次": "Try Again", "Google Drive 同步有衝突：兩邊都有新改動，要揀點處理先唔會覆蓋錯。": "Google Drive sync conflict: both sides have new changes. Choose how to proceed so nothing is overwritten by mistake.", "PaperEase 自動同步待授權：撳一下登入同一個 Google 帳戶，就會拉最新版落嚟。": "PaperEase auto-sync needs authorisation: one tap signs in to the same Google account and pulls the latest version down.", "兩邊都有新改動，請喺下面揀點處理，揀之前唔會覆蓋任何一邊。": "Both sides have new changes. Choose below — nothing is overwritten until you do.", "正在同步…請等「已同步」先閂頁面。": "Syncing… wait for “Synced” before closing the page.", "尚未開啟自動同步。開啟後，呢部裝置同另一部裝置（同一個 Google 帳戶、同一個 Client ID）會自動互通。": "Auto-sync is not on yet. Once on, this device and your other device (same Google account, same Client ID) stay in sync automatically.", "自動同步已開啟，但 Google 授權已到期。撳「立即同步」重新授權，之後會自動拉最新版同上載本機改動。": "Auto-sync is on, but Google authorisation has expired. Click “Sync Now” to re-authorise; the latest version will be pulled and local changes uploaded.", "自動同步已開啟，正在準備第一次同步…": "Auto-sync is on; preparing the first sync…", "已開啟自動同步，文獻庫已上載去你 Drive 嘅「PaperEase 同步」資料夾。": "Auto-sync is on; your library has been uploaded to the “PaperEase 同步” folder in your Drive.", "已從 Google Drive 拉最新版文獻庫落嚟。": "Pulled the latest library from Google Drive.", "已同步：本機最新版已上載去 Google Drive。": "Synced: the latest version from this device is now on Google Drive.", "已用 Drive 版覆蓋本機文獻庫。": "This device's library has been overwritten with the Drive version.", "已用本機版覆蓋 Drive 同步檔。": "The Drive sync file has been overwritten with this device's version.", "已合併兩邊文獻庫，並上載去 Google Drive。": "Both libraries have been merged and uploaded to Google Drive.", "已停用自動同步。Drive 入面嘅同步檔保留唔郁，本機資料照常使用。": "Auto-sync is off. The sync file in Drive is left untouched and local data works as before.", "已中斷連結，自動同步亦已停用。Drive 入面嘅同步檔保留唔郁。": "Disconnected; auto-sync is off too. The sync file in Drive is left untouched.", "已連結 Google Drive，可以搜尋同加入你嘅檔案。": "Connected to Google Drive — you can search and add your files.", "授權已過期，請先重新連結 Google Drive。": "Authorisation has expired; reconnect Google Drive first.", "PaperEase 是個人研究文獻管理工具，結合書目管理與閱讀筆記。資料儲存於本瀏覽器；開啟 Google Drive 自動同步後，文獻庫亦會同步到你自己嘅 Drive，兩部裝置自動互通。": "PaperEase is a personal research library tool combining bibliography management with reading notes. Data is stored in this browser; with Google Drive auto-sync on, the library also syncs to your own Drive so two devices stay in sync.", "想兩部裝置互通：左欄「工具與設定 → Google Drive」開啟自動同步（見「匯出、備份與同步」）；未開同步就定期以「匯出備份（JSON）」備份。": "To keep two devices in sync, turn on auto-sync under Tools & Settings → Google Drive in the sidebar (see “Export, Backup & Sync”); otherwise back up regularly with “Export Backup (JSON)”.", "直接讀 Google Drive：左欄「工具與設定 → Google Drive」，貼上你自己嘅 Google OAuth Client ID 授權，就可以搜尋你 Drive 入面嘅 PDF、Google 文件同文字檔，一按「加入文獻庫」下載並行自動辨識；讀取係唯讀（drive.readonly），寫入只限 PaperEase 自己建立嘅同步資料夾（drive.file），掂唔到 Drive 其他檔案。存取權杖只留喺頁面記憶體，唔入備份。": "Read Google Drive directly: under Tools & Settings → Google Drive, authorise with your own Google OAuth Client ID to search and download PDFs, Google Docs and text files from your Drive into the library. Reading is read-only (drive.readonly); writing is limited to the sync folder PaperEase itself creates (drive.file). The token stays in page memory and is never backed up.", "匯出、備份與同步": "Export, Backup & Sync", "Google Drive 自動同步（兩部裝置互通）：喺左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID，撳「連結並開啟自動同步」，登入你嘅 Google 帳戶授權。文獻、資料夾、連結、筆記、標註同 PDF 原稿會同步去你 Drive 入面「PaperEase 同步」私人資料夾；改完約幾秒自動上載，另一部裝置開 PaperEase、返到頁面或撳「立即同步」就會拉最新版。另一部裝置第一次用，要入返同一個 Client ID、登入同一個 Google 帳戶，再開啟自動同步。AI 金鑰同 AI 對話紀錄唔會同步，每部裝置自己入。Google 授權權杖只留喺頁面記憶體、約一小時到期，到期後頁面頂會出提示，撳一下重新授權即同步；開頁時亦會嘗試靜默授權。兩部裝置同時改過（兩邊都有新改動）會停低俾你揀合併、用 Drive 版定用本機版，唔會靜靜覆蓋；合併會保留兩邊文獻、筆記同標註，同一篇以較新嗰邊為主。唔好兩邊同時改完先同步，改完等左欄顯示「已同步」先閂頁面最穩陣。": "Google Drive auto-sync (two devices in sync): under Tools & Settings → Google Drive, paste your own Google OAuth Client ID, click “Connect & Turn On Auto-Sync” and authorise with your Google account. Sources, folders, links, notes, marks and PDF originals sync to the private “PaperEase 同步” folder in your Drive; edits upload within seconds, and the other device pulls the latest version when PaperEase opens, when you return to the page, or when you click “Sync Now”. On the second device, enter the same Client ID, sign in to the same Google account, and turn on auto-sync. AI keys and AI chat history are not synced. The Google token stays in page memory and expires after about an hour; a prompt then appears at the top for one-tap re-authorisation, and silent authorisation is attempted on page open. If both devices have new changes, sync pauses for you to merge or pick a side — nothing is silently overwritten. Merging keeps sources, notes and marks from both sides. Avoid editing on both sides before syncing, and wait for “Synced” in the sidebar before closing the page.", "本工具無伺服器與帳戶系統，每位使用者在本機瀏覽器各自保存資料；開啟 Google Drive 自動同步後，同步檔存喺你自己嘅 Drive。清除瀏覽器資料會遺失本機內容（已同步嘅可再拉返），仍建議定期匯出備份。": "There is no server or account system; each user keeps data in their own browser, and with Google Drive auto-sync on, the sync file lives in your own Drive. Clearing browser data loses local content (synced data can be pulled back), so regular backup exports are still recommended."});
-var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. Data is stored in this browser; with Google Drive auto-sync on, the library also syncs to your own Drive so two devices stay in sync.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. To keep two devices in sync, turn on Google Drive auto-sync (see Export, Backup & Sync); otherwise back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, JSTOR stable links (looked up via Crossref / OpenAlex as a 10.2307 DOI; when JSTOR blocks automatic reading, the link and type are filled in so you can type the title, author, year, chapter, source and pages manually and still save), DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library). The form has a Pages field; a chapter / article page range is carried into Chicago bibliography, APA and BibTeX citations.\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- Read Google Drive directly: under Tools & Settings → Google Drive, authorise with your own Google OAuth Client ID to search and download PDFs, Google Docs and text files from your Drive into the library. Reading is read-only (drive.readonly); writing is limited to the sync folder PaperEase itself creates (drive.file). The token stays in page memory and is never backed up.\n- The All Sources page has a details panel on the right, hidden by default — click a source card or its “Details” button to open it; the Paper List page is a table (No., Note No., First Author, Year Published, Article Title, Article Link, Keywords, Article Type, Research Method) — Note No. and Research Method are filled in on the add/edit form.\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and only content / topic links count — sources sharing tags (keywords), a shared place topic across Chinese and English (matched from titles and tags, e.g. 香港 / Hong Kong), or overlapping topic terms in their titles / abstracts, are linked; sharing a type, year, author, source or folder alone never counts as a link. Thicker lines mean more topical common ground, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are listed in the chat list on the left, chat-room style, and kept in this browser (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export, Backup & Sync\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk. Chinese sources automatically follow the CUHK guide instead (CUHK Information Services Office style guide and the Institute of Chinese Studies journal style): bibliography, footnotes and a Chinese APA format with 《》/〈〉, full-width punctuation and 第 X 頁 page style. To cite a Chinese source in English style, its title must be in English too: fill in the “English Title” field on the edit form and the citation dialog additionally lists Chicago / APA versions generated with that English title; without an English title no English version is produced and titles are never auto-translated.\n- Export has a single entry point (sidebar “Export Sources (Citations / NotebookLM)” or “Export Selected” in the list): one dialog copies/downloads the Chicago bibliography, footnotes and the APA reference list, and also copies a link list or downloads a merged text file for NotebookLM. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n- Google Drive auto-sync (two devices in sync): under Tools & Settings → Google Drive, paste your own Google OAuth Client ID, click “Connect & Turn On Auto-Sync” and authorise with your Google account. Sources, folders, links, notes, marks and PDF originals sync to the private “PaperEase 同步” folder in your Drive; edits upload within seconds, and the other device pulls the latest version when PaperEase opens, when you return to the page, or when you click “Sync Now”. On the second device, enter the same Client ID, sign in to the same Google account, and turn on auto-sync. AI keys and AI chat history are not synced. The Google token stays in page memory and expires after about an hour; a prompt then appears at the top for one-tap re-authorisation, and silent authorisation is attempted on page open. If both devices have new changes, sync pauses for you to merge or pick a side — nothing is silently overwritten.\n\n## Limitations\n\n- No server or accounts: data lives in this browser, and with Google Drive auto-sync on, the sync file lives in your own Drive. Clearing browser data loses local content (synced data can be pulled back) — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read but not searched, selected or extracted.\n";
+var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. Data is stored in this browser; with Google Drive auto-sync on, the library also syncs to your own Drive so two devices stay in sync.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. To keep two devices in sync, turn on Google Drive auto-sync (see Export, Backup & Sync); otherwise back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, JSTOR stable links (looked up via Crossref / OpenAlex as a 10.2307 DOI; when JSTOR blocks automatic reading, the link and type are filled in so you can type the title, author, year, chapter, source and pages manually and still save), DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library). The form has a Pages field; a chapter / article page range is carried into Chicago bibliography, APA and BibTeX citations.\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- Read Google Drive directly: under Tools & Settings → Google Drive, authorise with your own Google OAuth Client ID to search and download PDFs, Google Docs and text files from your Drive into the library. Reading is read-only (drive.readonly); writing is limited to the sync folder PaperEase itself creates (drive.file). The token stays in page memory and is never backed up.\n- The All Sources page has a details panel on the right, hidden by default — click a source card or its “Details” button to open it; the Paper List page is a table (No., Note No., First Author, Year Published, Article Title, Article Link, Keywords, Article Type, Research Method) — Note No. and Research Method are filled in on the add/edit form.\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and only content / topic links count — sources sharing tags (keywords), a shared place topic across Chinese and English (matched from titles and tags, e.g. 香港 / Hong Kong), or overlapping topic terms in their titles / abstracts, are linked; sharing a type, year, author, source or folder alone never counts as a link. Thicker lines mean more topical common ground, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- Scanned PDFs without a text layer: the reader offers “AI OCR”, which recognises each page with your own key (page images go to the provider you chose; charges follow your account). Afterwards translation, summaries, search and AI Chat can use the recognised text. Results stay in this browser only — never in backups, never synced — so another device needs its own OCR run.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are listed in the chat list on the left, chat-room style, and kept in this browser (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export, Backup & Sync\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk. Chinese sources automatically follow the CUHK guide instead (CUHK Information Services Office style guide and the Institute of Chinese Studies journal style): bibliography, footnotes and a Chinese APA format with 《》/〈〉, full-width punctuation and 第 X 頁 page style. To cite a Chinese source in English style, its title must be in English too: fill in the “English Title” field on the edit form and the citation dialog additionally lists Chicago / APA versions generated with that English title; without an English title no English version is produced and titles are never auto-translated.\n- Export has a single entry point (sidebar “Export Sources (Citations / NotebookLM)” or “Export Selected” in the list): one dialog copies/downloads the Chicago bibliography, footnotes and the APA reference list, and also copies a link list or downloads a merged text file for NotebookLM. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n- Google Drive auto-sync (two devices in sync): under Tools & Settings → Google Drive, paste your own Google OAuth Client ID, click “Connect & Turn On Auto-Sync” and authorise with your Google account. Sources, folders, links, notes, marks and PDF originals sync to the private “PaperEase 同步” folder in your Drive; edits upload within seconds, and the other device pulls the latest version when PaperEase opens, when you return to the page, or when you click “Sync Now”. On the second device, enter the same Client ID, sign in to the same Google account, and turn on auto-sync. AI keys and AI chat history are not synced. The Google token stays in page memory and expires after about an hour; a prompt then appears at the top for one-tap re-authorisation, and silent authorisation is attempted on page open. If both devices have new changes, sync pauses for you to merge or pick a side — nothing is silently overwritten.\n\n## Limitations\n\n- No server or accounts: data lives in this browser, and with Google Drive auto-sync on, the sync file lives in your own Drive. Clearing browser data loses local content (synced data can be pulled back) — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read as-is, and “AI OCR” in the reader (your own key) adds the missing text; OCR results stay in this browser only, never in backups or sync.\n";
 function trNorm(s){ return String(s==null?"":s).replace(/\s+/g," ").trim(); }
 function trStr(s){
   if(uiLang!=="en" || s==null) return s;
@@ -1863,7 +1892,7 @@ function bindLibrary(root){
   root.querySelectorAll("[data-check]").forEach(function(b){ b.addEventListener("click", function(){ checkRetraction(b.getAttribute("data-check"), true); }); });
   root.querySelectorAll("[data-del]").forEach(function(b){ b.addEventListener("click", function(){
     var it=itemById(b.getAttribute("data-del")); if(!it) return;
-    if(b.getAttribute("data-confirm")==="1"){ state.items = state.items.filter(function(x){return x.id!==it.id;}); delete pdfCache[it.id]; idbDelPdf(it.id); if(pdfView && pdfView.itemId===it.id) pdfView=null; save(); render(); toast("已刪除文獻。"); }
+    if(b.getAttribute("data-confirm")==="1"){ state.items = state.items.filter(function(x){return x.id!==it.id;}); delete pdfCache[it.id]; idbDelPdf(it.id); idbDelOcr(it.id); if(pdfView && pdfView.itemId===it.id) pdfView=null; save(); render(); toast("已刪除文獻。"); }
     else { b.setAttribute("data-confirm","1"); b.textContent="再按一次確認刪除"; setTimeout(function(){ b.removeAttribute("data-confirm"); b.textContent="刪除"; },2600); }
   }); });
   root.querySelectorAll("[data-sel]").forEach(function(c){ c.addEventListener("change", function(){ if(c.checked) ui.selected[c.getAttribute("data-sel")]=1; else delete ui.selected[c.getAttribute("data-sel")]; renderLibrary(); renderSidebar(); }); });
@@ -2056,7 +2085,8 @@ function translationInfo(it){
   var tnotes=(it.notes||[]).filter(function(n){ return /AI 譯文|AI 翻譯|【譯/.test(n.text||""); });
   if(tnotes.length) return { label:"已有譯文", detail:"譯文筆記 "+tnotes.length+" 則 · 目標語言 "+(typeof ai!=="undefined" && ai.lang? ai.lang : "繁體中文") };
   if(it.fullText) return { label:"未翻譯", detail:"已有全文，可在閱讀器按「翻譯全文」生成譯文" };
-  if(it.abstract) return { label:"未翻譯", detail:"只有摘要，可在閱讀器翻譯摘要" };
+  if(typeof ocrTextOf==="function" && ocrTextOf(it)) return { label:"未翻譯", detail:"已用 AI 認字，可在閱讀器按「翻譯全文」生成譯文"};
+if(it.abstract) return { label:"未翻譯", detail:"只有摘要，可在閱讀器翻譯摘要"};
   return { label:"未翻譯", detail:"尚未加入全文，未能翻譯" };
 }
 function firstAuthorOf(it){
@@ -2237,7 +2267,8 @@ function chatItemBlock(it, idx, budget){
   if(it.abstract) parts.push("摘要："+it.abstract);
   var notes=(it.notes||[]).map(function(n){ return (n.quote? "引文：「"+n.quote+"」 " : "")+(n.text||""); }).filter(function(s){ return s.trim(); }).join("\n");
   if(notes) parts.push("我的筆記：\n"+notes);
-  if(it.fullText) parts.push("全文節錄：\n"+it.fullText);
+  var bodyTxt=itemTextOf(it);
+if(bodyTxt) parts.push("全文節錄：\n"+bodyTxt);
   var block=parts.join("\n");
   if(block.length>budget) block=block.slice(0,budget)+"\n（此篇內容較長，已節錄）";
   return block;
@@ -2249,7 +2280,7 @@ function buildChatContext(items){
     if(remain<=0){ truncated=true; return; }
     var budget = Math.min(CHAT_PER_ITEM, remain);
     var b = chatItemBlock(it, idx, budget);
-    if(b.length>=budget && (it.fullText||"").length + (it.abstract||"").length > budget) truncated=true;
+    if(b.length>=budget && itemTextOf(it).length + (it.abstract||"").length > budget) truncated=true;
     blocks.push(b); used+=b.length;
   });
   return { text: blocks.join("\n\n———\n\n"), chars: used, truncated: truncated, count: blocks.length };
@@ -2464,25 +2495,45 @@ function graphAuthorsOf(it){
 }
 /* 內容／主題詞彙：由題名＋摘要抽取，判定從嚴，普通詞唔當主題共通點。
    英文：先濾走通用學術詞彙同闊領域詞（history、education、social、development 等），
-   題名詞最短 4 字、摘要詞最短 5 字，並作簡單去複數正規化（girls→girl）。
+   題名詞最短 4 字、摘要詞最短 5 字，並作簡單去複數正規化（girls→girl、families→family）。
+   地名組成詞（hong、kong、china…）唔入詞彙，地名由下面地名主題邏輯處理，唔重複計；
+   世紀／序數詞（nineteenth、twentieth，連串錯字 nineteenieth）、月份、數字詞同
+   斷字碎片（tion、sion…）一律唔當主題詞；混數字嘅 token（covid19 類）亦唔計。
    中文：三字詞組唔可以含虛詞（的、了、是、在、與、之…）或通用詞（研究、歷史、教育、
    政府、政策…）；獨立兩字串要過同一過濾先計。 */
 var GRAPH_STOPWORDS = {the:1,and:1,for:1,with:1,from:1,this:1,that:1,these:1,those:1,there:1,their:1,they:1,about:1,between:1,among:1,into:1,over:1,under:1,after:1,before:1,being:1,been:1,have:1,has:1,had:1,will:1,would:1,can:1,could:1,study:1,studies:1,studied:1,research:1,analysis:1,analyses:1,article:1,paper:1,review:1,approach:1,approaches:1,method:1,methods:1,methodology:1,result:1,results:1,using:1,used:1,uses:1,use:1,based:1,also:1,more:1,than:1,then:1,such:1,other:1,others:1,which:1,were:1,was:1,are:1,may:1,its:1,not:1,all:1,any:1,how:1,what:1,when:1,where:1,who:1,why:1,one:1,two:1,three:1,first:1,second:1,new:1,
-history:1,historical:1,education:1,educational:1,social:1,society:1,societies:1,cultural:1,culture:1,cultures:1,political:1,politics:1,policy:1,policies:1,development:1,developed:1,developing:1,change:1,changes:1,changed:1,changing:1,century:1,centuries:1,period:1,periods:1,modern:1,world:1,national:1,nation:1,nations:1,state:1,states:1,government:1,governments:1,governmental:1,public:1,local:1,general:1,generally:1,important:1,importance:1,role:1,roles:1,part:1,parts:1,process:1,processes:1,system:1,systems:1,case:1,cases:1,example:1,examples:1,issue:1,issues:1,question:1,questions:1,work:1,works:1,working:1,life:1,time:1,times:1,way:1,ways:1,form:1,forms:1,formed:1,early:1,late:1,later:1,long:1,various:1,different:1,particular:1,specific:1,following:1,including:1,includes:1,include:1,included:1,provide:1,provides:1,provided:1,present:1,presents:1,presented:1,consider:1,considered:1,considers:1,examine:1,examines:1,examined:1,explore:1,explores:1,explored:1,discuss:1,discusses:1,discussed:1,argue:1,argues:1,argued:1,focus:1,focuses:1,focused:1,main:1,major:1,significant:1,significance:1,level:1,levels:1,area:1,areas:1,aspect:1,aspects:1,factor:1,factors:1,effect:1,effects:1,impact:1,impacts:1,influence:1,influences:1,influenced:1,relationship:1,relationships:1,relation:1,relations:1,context:1,contexts:1,perspective:1,perspectives:1,overview:1,introduction:1,conclusion:1,chapter:1,book:1,journal:1,volume:1,press:1,university:1,published:1,publication:1,publications:1,author:1,authors:1,editor:1,editors:1,edited:1,theory:1,theories:1,theoretical:1,practice:1,practices:1,experience:1,experiences:1,knowledge:1,understanding:1,meaning:1,meanings:1,nature:1,place:1,places:1,space:1,spaces:1,people:1,group:1,groups:1,individual:1,individuals:1,order:1,power:1,powers:1,control:1,war:1,wars:1,day:1,days:1,year:1,years:1,end:1,ends:1,number:1,numbers:1,point:1,points:1,view:1,views:1,hand:1,hands:1,side:1,sides:1,back:1,made:1,make:1,makes:1,taken:1,takes:1,take:1,given:1,gives:1,give:1,found:1,show:1,shows:1,shown:1,seen:1,see:1,however:1,thus:1,hence:1,within:1,without:1,across:1,through:1,during:1,while:1,often:1,even:1,still:1,yet:1,well:1,much:1,many:1,few:1,less:1,least:1,own:1,same:1,every:1,each:1,both:1,either:1,neither:1,another:1};
+history:1,historical:1,education:1,educational:1,social:1,society:1,societies:1,cultural:1,culture:1,cultures:1,political:1,politics:1,policy:1,policies:1,development:1,developed:1,developing:1,change:1,changes:1,changed:1,changing:1,century:1,centuries:1,period:1,periods:1,modern:1,world:1,national:1,nation:1,nations:1,state:1,states:1,government:1,governments:1,governmental:1,public:1,local:1,general:1,generally:1,important:1,importance:1,role:1,roles:1,part:1,parts:1,process:1,processes:1,system:1,systems:1,case:1,cases:1,example:1,examples:1,issue:1,issues:1,question:1,questions:1,work:1,works:1,working:1,life:1,time:1,times:1,way:1,ways:1,form:1,forms:1,formed:1,early:1,late:1,later:1,long:1,various:1,different:1,particular:1,specific:1,following:1,including:1,includes:1,include:1,included:1,provide:1,provides:1,provided:1,present:1,presents:1,presented:1,consider:1,considered:1,considers:1,examine:1,examines:1,examined:1,explore:1,explores:1,explored:1,discuss:1,discusses:1,discussed:1,argue:1,argues:1,argued:1,focus:1,focuses:1,focused:1,main:1,major:1,significant:1,significance:1,level:1,levels:1,area:1,areas:1,aspect:1,aspects:1,factor:1,factors:1,effect:1,effects:1,impact:1,impacts:1,influence:1,influences:1,influenced:1,relationship:1,relationships:1,relation:1,relations:1,context:1,contexts:1,perspective:1,perspectives:1,overview:1,introduction:1,conclusion:1,chapter:1,book:1,journal:1,volume:1,press:1,university:1,published:1,publication:1,publications:1,author:1,authors:1,editor:1,editors:1,edited:1,theory:1,theories:1,theoretical:1,practice:1,practices:1,experience:1,experiences:1,knowledge:1,understanding:1,meaning:1,meanings:1,nature:1,place:1,places:1,space:1,spaces:1,people:1,group:1,groups:1,individual:1,individuals:1,order:1,power:1,powers:1,control:1,war:1,wars:1,day:1,days:1,year:1,years:1,end:1,ends:1,number:1,numbers:1,point:1,points:1,view:1,views:1,hand:1,hands:1,side:1,sides:1,back:1,made:1,make:1,makes:1,taken:1,takes:1,take:1,given:1,gives:1,give:1,found:1,show:1,shows:1,shown:1,seen:1,see:1,however:1,thus:1,hence:1,within:1,without:1,across:1,through:1,during:1,while:1,often:1,even:1,still:1,yet:1,well:1,much:1,many:1,few:1,less:1,least:1,own:1,same:1,every:1,each:1,both:1,either:1,neither:1,another:1,
+third:1,fourth:1,fifth:1,sixth:1,seventh:1,eighth:1,ninth:1,tenth:1,eleventh:1,twelfth:1,decade:1,decades:1,era:1,eras:1,ages:1,annual:1,annually:1,monthly:1,january:1,february:1,march:1,april:1,june:1,july:1,august:1,september:1,october:1,november:1,december:1,hundred:1,hundreds:1,thousand:1,thousands:1,million:1,millions:1,dozen:1,
+economic:1,economics:1,economy:1,economies:1,chinese:1,japanese:1,american:1,english:1,french:1,german:1,korean:1,indian:1,western:1,eastern:1,asian:1,european:1,ancient:1,contemporary:1,traditional:1,recent:1,recently:1,current:1,currently:1,known:1,called:1,
+tion:1,sion:1,ance:1,ence:1,ness:1,ment:1,
+hong:1,kong:1,macau:1,macao:1,taiwan:1,japan:1,china:1,britain:1,british:1,england:1,america:1,united:1,guangdong:1,canton:1,guangzhou:1,shanghai:1,beijing:1,peking:1};
 var GRAPH_ZH_FUNC = "的了是在和與及之為被把從到對於是有也都就等們這那其而或但並由以所能可要會個地得著過嗎呢吧啊";
-var GRAPH_ZH_GENERIC = ["研究","歷史","社會","文化","教育","發展","問題","影響","關係","時期","時代","探討","方面","背景","本文","之間","以及","對於","進行","主要","不同","政府","政策","制度","情況","狀況","方法","方式","過程","內容","資料","文獻","學術","論文","全國","各地","地區","當時","其後","其間","先後","分別","相關","有關","一般","一些","各種","多種","大量","部分","全部","整體","實際","實際上","基本上","進一步","近年","當年","多年","長期","初期","晚期","早期","中期"];
+var GRAPH_ZH_GENERIC = ["研究","歷史","社會","文化","教育","發展","問題","影響","關係","時期","時代","探討","方面","背景","本文","之間","以及","對於","進行","主要","不同","政府","政策","制度","情況","狀況","方法","方式","過程","內容","資料","文獻","學術","論文","全國","各地","地區","當時","其後","其間","先後","分別","相關","有關","一般","一些","各種","多種","大量","部分","全部","整體","實際","實際上","基本上","進一步","近年","當年","多年","長期","初期","晚期","早期","中期","世紀","年代","當代","現代","近代","古代","傳統","經濟","政治","地方","全球","國際","今年","去年","明年","十九","二十","十八"];
 function graphZhOk(s){
   for(var i=0;i<s.length;i++){ if(GRAPH_ZH_FUNC.indexOf(s.charAt(i))>=0) return false; }
   for(var k=0;k<GRAPH_ZH_GENERIC.length;k++){ if(s.indexOf(GRAPH_ZH_GENERIC[k])>=0) return false; }
+  /* 地名（香港、中國…）由地名主題邏輯處理，含地名嘅詞組唔入共同詞彙，避免重複同碎片 */
+  if(typeof GRAPH_PLACES!=="undefined"){
+    for(var p=0;p<GRAPH_PLACES.length;p++){
+      for(var z=0;z<GRAPH_PLACES[p].zh.length;z++){
+        if(s.indexOf(GRAPH_PLACES[p].zh[z])>=0) return false;
+      }
+    }
+  }
   return true;
 }
-function graphNormEn(w){ return (w.length>4 && /s$/.test(w) && !/ss$/.test(w) && !/us$/.test(w)) ? w.slice(0,-1) : w; }
+function graphNormEn(w){
+  if(w.length>4 && /ies$/.test(w) && w!=="series" && w!=="species") return w.slice(0,-3)+"y";
+  return (w.length>4 && /s$/.test(w) && !/ss$/.test(w) && !/us$/.test(w)) ? w.slice(0,-1) : w;
+}
 function graphExtractTerms(text, isTitle){
   var terms={};
-  var low=String(text||"").toLowerCase();
+  var low=String(text||"").toLowerCase().replace(/([a-z])-\s+([a-z])/g, "$1$2");
   var en=low.match(/[a-z][a-z0-9]{3,}/g)||[];
   en.forEach(function(w){
     if(GRAPH_STOPWORDS[w]) return;
+    if(/\d/.test(w)) return;
+    if(/(teenth|teenieth|teenith|tieth)$/.test(w)) return;
     if(!isTitle && w.length<5) return;
     terms[graphNormEn(w)]=1;
   });
@@ -2646,6 +2697,15 @@ function graphAskAi(ids, question){
   closeSidebarMobile(); render();
   sendChat(question);
 }
+/* 共同詞彙顯示：出現喺七成以上選取文獻嘅詞太普遍，唔幫到分辨關係，
+   唔列入總覽／匯出嘅共同詞彙清單。只影響顯示，連線同權重照計。
+   選取少過 5 篇時唔套用，避免細範圍乜都冇得顯示。 */
+function graphCommonTerms(termCount, total){
+  var cap = total>=5 ? Math.floor(total*0.7) : total;
+  return Object.keys(termCount)
+    .filter(function(t){ return termCount[t]>=2 && termCount[t]<=cap; })
+    .sort(function(a,b){ return termCount[b]-termCount[a]; }).slice(0,12);
+}
 function graphOverviewHtml(items, edges, degree){
   var tagCount={}, termCount={}, typeCount={}, years=[];
   items.forEach(function(it){
@@ -2657,7 +2717,7 @@ function graphOverviewHtml(items, edges, degree){
   });
   var commonTags = Object.keys(tagCount).filter(function(t){ return tagCount[t]>=2; }).sort(function(a,b){ return tagCount[b]-tagCount[a]; });
   var uniqueTagTotal = Object.keys(tagCount).filter(function(t){ return tagCount[t]===1; }).length;
-  var commonTerms = Object.keys(termCount).filter(function(t){ return termCount[t]>=2; }).sort(function(a,b){ return termCount[b]-termCount[a]; }).slice(0,12);
+  var commonTerms = graphCommonTerms(termCount, items.length);
   var linked = items.filter(function(it){ return degree[it.id]>0; }).length;
   var isolated = items.filter(function(it){ return degree[it.id]===0; });
   var topEdges = edges.slice().sort(function(a,b){ return b.score-a.score; }).slice(0,6);
@@ -2923,7 +2983,7 @@ function graphExportData(){
     dateStr: now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate()),
     stamp: ""+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate()),
     commonTags: Object.keys(tagCount).filter(function(t){ return tagCount[t]>=2; }).sort(function(a,b){ return tagCount[b]-tagCount[a]; }).map(function(t){ return {t:t, n:tagCount[t]}; }),
-    commonTerms: Object.keys(termCount).filter(function(t){ return termCount[t]>=2; }).sort(function(a,b){ return termCount[b]-termCount[a]; }).slice(0,12).map(function(t){ return {t:t, n:termCount[t]}; }),
+    commonTerms: graphCommonTerms(termCount, items.length).map(function(t){ return {t:t, n:termCount[t]}; }),
     uniqueTagTotal: Object.keys(tagCount).filter(function(t){ return tagCount[t]===1; }).length,
     typeCount:typeCount, years:years,
     linked: items.filter(function(it){ return degree[it.id]>0; }).length,
@@ -3659,7 +3719,7 @@ function renderReader(){
   var root=document.getElementById("viewRoot");
   root.classList.add("reader-mode"); root.classList.remove("papers-mode"); root.classList.remove("lib-mode"); root.classList.remove("chat-mode"); root.classList.remove("graph-mode");
   document.getElementById("mainScroll").classList.add("reader-scroll"); document.getElementById("mainScroll").classList.remove("papers-scroll"); document.getElementById("mainScroll").classList.remove("chat-scroll"); document.getElementById("mainScroll").classList.remove("graph-scroll");
-  var bodyText = it.fullText || it.abstract || "";
+  var bodyText = itemTextOf(it) || it.abstract || "";
   var pdfMode = hasPdfSource(it) && ui.pdfFailedFor!==it.id;
   var html='<div class="reader-shell'+(ui.readerTopHidden?' top-collapsed':'')+'"><button class="btn small btn-topshow" id="btnTopShow" title="顯示頂部搜尋欄、標題工具列同 PDF 工具列">⌄ 工具列</button><div id="readerTop"><div class="reader-toprow"><span style="display:inline-flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="btnBack">← 返回列表</button><button class="btn small" id="btnReaderDetails">論文詳情</button></span><button class="btn small" id="btnTopHide" title="收起頂部搜尋欄、標題工具列同 PDF 工具列，騰出更多閱讀空間">收起工具列 ⌃</button></div>'
    + '<h1 class="reader-title">'+esc(it.title||"（無題名）")+'</h1>'
@@ -3703,8 +3763,10 @@ function renderReader(){
           + '<button class="btn small" id="annoUnder" title="底線工具：開啟後選取文字即自動加底線">底線</button>'
           + '<span class="anno-colors" title="標註顏色">'+ANNO_COLORS.map(function(c){ return '<button class="anno-dot" data-color="'+c.v+'" style="background:'+c.v+'" title="'+c.n+'色"></button>'; }).join("")+'</span>'
           + '<button class="btn small" id="btnUndoPdf" title="復原上一步新增嘅標註或筆記（Ctrl/⌘+Z）">↩ 復原</button>'
-          + '<span class="pdf-status" id="pdfStatus2">正在載入 PDF 原稿…</span>'
-          + '</div><div class="pdf-scroll" id="pdfScroll"><div id="pdfPages"></div></div></div>'
+          + '<span class="pdf-sep"></span>'
++ '<button class="btn small" id="btnOcr" title="用你嘅 AI 金鑰逐頁認掃描 PDF 嘅字，認完可翻譯、摘要、搜尋同問 AI">AI 認字</button>'
++ '<span class="pdf-status" id="pdfStatus2">正在載入 PDF 原稿…</span>'
++ '</div><div class="ocr-bar" id="ocrBar" hidden></div><div class="pdf-scroll" id="pdfScroll"><div id="pdfPages"></div></div></div>'
         : '<div class="reader-body" id="readerBody">'
           + (bodyText ? esc(bodyText) : '<span style="color:var(--text3);font-family:inherit;font-size:14px">此文獻尚未加入全文或摘要。按上方「⭱ 上載 PDF」加入 PDF 原稿（閱讀器會直接顯示原稿版面，並擷取文字供搜尋與標記），或在「編輯」貼上全文後，即可在此搜尋、標記與寫筆記。</span>')
           + '</div>')
@@ -3732,16 +3794,23 @@ function renderReader(){
   document.getElementById("btnApa").addEventListener("click", function(){ copyText(apaReference(it), "APA 7th 參考文獻已複製。"); });
   document.getElementById("btnCheck2").addEventListener("click", function(){ checkRetraction(it.id, true); });
   document.getElementById("btnTransFull").addEventListener("click", function(){
-    var t = it.fullText || it.abstract || "";
-    if(!t.trim()){ toast("此文獻尚未加入全文或摘要，無法翻譯。請先在「編輯」貼上全文。"); return; }
+    var t = itemTextOf(it) || it.abstract || "";
+if(!t.trim()){ toast("此文獻尚未加入全文或摘要，無法翻譯。請先在「編輯」貼上全文，或上載掃描 PDF 後用 AI 認字。"); return; }
     startTranslate(t, "翻譯全文");
   });
   document.getElementById("btnTransSettings").addEventListener("click", openAiSettings);
-  document.getElementById("btnSummary").addEventListener("click", function(){ startSummary(it.fullText || it.abstract || ""); });
+  document.getElementById("btnSummary").addEventListener("click", function(){ startSummary(itemTextOf(it) || it.abstract || ""); });
   document.getElementById("btnReaderChat").addEventListener("click", function(){ if(syncPdfProgress._t){ clearTimeout(syncPdfProgress._t); syncPdfProgress._t=null; save(); } openChatWithItem(it.id); });
   bindNotesPanel(it);
   bindColDivider();
-  document.getElementById("btnPdfReader").addEventListener("click", function(){ document.getElementById("pdfFileReader").click(); });
+  document.getElementById("btnPdfReader").addEventListener("click", function(){ document.getElementById("pdfFileReader").click();});
+var btnOcr=document.getElementById("btnOcr");
+if(btnOcr) btnOcr.addEventListener("click", function(){
+var view=(pdfView && pdfView.itemId===it.id)? pdfView: null;
+if(!view ||!view.doc){ toast("PDF 仲載入緊，請等一陣再試。"); return;}
+var done=ocrDonePages(it).length;
+requestOcr(it, view, done>0 && done>=view.numPages, btnOcr);
+});
   var btnFetchR=document.getElementById("btnFetchPdfReader");
   if(btnFetchR) btnFetchR.addEventListener("click", function(){ fetchPdfForItem(it, btnFetchR); });
   document.getElementById("pdfFileReader").addEventListener("change", function(e){
@@ -3761,7 +3830,7 @@ function renderReader(){
         }
         it.updatedAt=Date.now(); save(); renderReader(); renderSidebar();
         if(!text.trim()){
-          toast("已保存 PDF 原稿，閱讀器會直接顯示原稿版面。此 PDF 無文字層（掃描檔），可照常閱讀原稿，但全文搜尋、選取翻譯與標記筆記不可用。"+(kept?"":"（注意：原稿太大，超出瀏覽器儲存上限，只保留在今個工作階段。）"));
+          toast("已保存 PDF 原稿，閱讀器會直接顯示原稿版面。此 PDF 無文字層（掃描檔），㩒上面「用 AI 認字」認完字，就可以搜尋、翻譯、摘要同問 AI。"+(kept?"":"（注意：原稿太大，超出瀏覽器儲存上限，只保留在今個工作階段。）"));
         } else {
           toast((kept? "已保存 PDF 原稿並擷取文字（"+text.length.toLocaleString()+" 字）：閱讀器會直接顯示原稿版面，文字層供搜尋、標記與翻譯。"
                     : "PDF 原稿太大，超出瀏覽器儲存上限：今個工作階段可照常閱讀原稿，重新整理後需重新上載；擷取文字（"+text.length.toLocaleString()+" 字）已保存。")+extra);
@@ -3858,8 +3927,12 @@ var pdfIdbKnown = {};
 function pdfDbOpen(){
   return new Promise(function(res, rej){
     if(!window.indexedDB) return rej(new Error("no idb"));
-    var rq=indexedDB.open("paperease-pdf-v1", 1);
-    rq.onupgradeneeded=function(){ try{ rq.result.createObjectStore("pdfs"); }catch(e){} };
+    var rq=indexedDB.open("paperease-pdf-v1", 2);
+rq.onupgradeneeded=function(){
+var db=rq.result;
+try{ if(!db.objectStoreNames.contains("pdfs")) db.createObjectStore("pdfs");}catch(e){}
+try{ if(!db.objectStoreNames.contains("ocr")) db.createObjectStore("ocr");}catch(e){}
+};
     rq.onsuccess=function(){ res(rq.result); };
     rq.onerror=function(){ rej(rq.error||new Error("idb open failed")); };
   });
@@ -4121,7 +4194,9 @@ function initPdfViewer(it){
     if(target && sc) sc.scrollTop=Math.max(0, target.offsetTop-8);
     updatePdfToolbar(view);
     var st=document.getElementById("pdfStatus2"); if(st) st.textContent="";
-    if(view.query) runPdfFind(view, false);
+updateOcrBar(view);
+detectScannedPdf(view);
+if(view.query) runPdfFind(view, false);
   }).catch(function(err){
     if(!pdfView || pdfView.token!==view.token) return;
     if(err && err.message==="pdf missing"){
@@ -4442,11 +4517,15 @@ function computePdfMatches(view){
   var chain=Promise.resolve();
   for(var n=1;n<=view.numPages;n++){
     (function(n){
-      chain=chain.then(function(){ return ensurePdfPageItems(view, n); }).then(function(items){
-        var text=items.join("").toLowerCase();
-        var idx=0, pos;
-        while((pos=text.indexOf(q, idx))>=0){ view.matches.push({page:n, start:pos, end:pos+q.length}); idx=pos+q.length; }
-      });
+      chain=chain.then(function(){ return ensurePdfPageItems(view, n);}).then(function(items){
+var text=items.join("");
+var ocrPage=ocrPageText(view.itemId, n);
+var useOcr =!!(ocrPage && text.replace(/\s/g,"").length<20);
+if(useOcr) text=ocrPage;
+text=text.toLowerCase();
+var idx=0, pos;
+while((pos=text.indexOf(q, idx))>=0){ view.matches.push({page:n, start:pos, end:pos+q.length, ocr:useOcr}); idx=pos+q.length;}
+});
     })(n);
   }
   return chain;
@@ -4457,7 +4536,8 @@ function clearPdfMarks(view, n){
   divs.forEach(function(d, i){ if(d && items[i]!=null) d.textContent=items[i]; });
 }
 function wrapPdfMatch(view, n, match, globalIdx){
-  var divs=view.textDivs[n], items=view.pageItems[n];
+if(match.ocr) return; /* 認字結果冇座標，搜尋只跳去嗰頁，唔畫 highlight */
+var divs=view.textDivs[n], items=view.pageItems[n];
   if(!divs || !items) return;
   var offset=0;
   for(var i=0;i<items.length;i++){
@@ -5019,6 +5099,284 @@ function openAiSettings(){
   openOverlay("aiOverlay");
 }
 
+
+/* ================= AI 認字（OCR，掃描 PDF） =================
+   掃描版 PDF 冇文字層，翻譯／摘要／對話／搜尋都抽唔到字。呢度用
+   用戶自己嘅 AI 金鑰（同翻譯共用設定）逐頁將頁面圖片傳去佢揀嘅
+   服務商認字，結果逐頁存入 IndexedDB（paperease-pdf-v1 嘅 ocr
+   store），只留喺呢個瀏覽器：唔入 JSON 備份、唔同步去 Drive。
+   認到嘅文字喺全文缺失／太少時自動補上（itemTextOf），俾翻譯、
+   摘要、AI 對話、關鍵詞同閱讀器搜尋用。逐頁即時儲存，取消或
+   中斷都唔會唔見已完成嘅頁，再按「AI 認字」會續認未完成嘅頁。 */
+var ocrCache={}; /* itemId -> {pages:{頁碼:文字}, totalPages, updatedAt} */
+var ocrJob=null; /* 進行中嘅認字工作 {itemId, cancelled} */
+var OCR_CONFIRM_PAGES=20; /* 未認頁數超過呢個數，先要再按一次確認 */
+var OCR_PROMPT="Transcribe ALL text visible on this page image exactly as written, in the original language. "
+  + "Follow the correct reading order, including vertical Chinese text (columns read right to left, characters top to bottom). "
+  + "Preserve paragraph breaks. Keep headings, page numbers, headers, footers and footnotes if present. "
+  + "Do NOT translate, summarise, correct, rephrase or add any commentary or explanation. "
+  + "If a spot is truly illegible, write [無法辨認] in its place. Output ONLY the transcription.";
+function idbPutOcr(id, rec){
+  return pdfDbOpen().then(function(db){
+    return new Promise(function(res, rej){
+      var tx=db.transaction("ocr","readwrite");
+      tx.objectStore("ocr").put(rec, id);
+      tx.oncomplete=function(){ res(true);};
+      tx.onerror=function(){ rej(tx.error||new Error("idb ocr put failed"));};
+    });
+  });
+}
+function idbDelOcr(id){
+  delete ocrCache[id];
+  return pdfDbOpen().then(function(db){
+    return new Promise(function(res){
+      var tx=db.transaction("ocr","readwrite");
+      tx.objectStore("ocr").delete(id);
+      tx.oncomplete=function(){ res(true);};
+      tx.onerror=function(){ res(false);};
+    });
+  }).catch(function(){ return false;});
+}
+function initOcrStorage(){
+  pdfDbOpen().then(function(db){
+    return new Promise(function(res){
+      var store=db.transaction("ocr","readonly").objectStore("ocr");
+      var keysRq=store.getAllKeys(), valsRq=store.getAll(), keys=null, vals=null;
+      function done(){ if(keys && vals){ keys.forEach(function(k,i){ if(vals[i]) ocrCache[k]=vals[i];}); res(true);}}
+      keysRq.onsuccess=function(){ keys=keysRq.result||[]; done();};
+      valsRq.onsuccess=function(){ vals=valsRq.result||[]; done();};
+      keysRq.onerror=valsRq.onerror=function(){ res(false);};
+    });
+  }).catch(function(){ return false;}).then(function(){
+    if(pdfView && pdfView.doc) updateOcrBar(pdfView);
+    else if(ui.readerId && ocrCache[ui.readerId] &&!ocrJob) renderReader();
+  });
+}
+function ocrRecOf(it){ return (it && it.id && ocrCache[it.id]) || null;}
+function ocrDonePages(it){
+  var rec=ocrRecOf(it); if(!rec ||!rec.pages) return [];
+  return Object.keys(rec.pages).map(function(k){ return parseInt(k,10);}).filter(function(n){ return n>=1;});
+}
+function ocrPageText(itemId, pageNo){
+  var rec=itemId && ocrCache[itemId];
+  if(!rec ||!rec.pages) return "";
+  return rec.pages[pageNo] || "";
+}
+function ocrTextOf(it){
+  var rec=ocrRecOf(it); if(!rec ||!rec.pages) return "";
+  return ocrDonePages(it).sort(function(a,b){ return a-b;})
+  .filter(function(n){ return String(rec.pages[n]||"").trim();})
+  .map(function(n){ return "【第 "+n+" 頁】\n"+rec.pages[n];}).join("\n\n");
+}
+/* 全文來源：有文字層就用文字層；全文缺失／太少，或者認字結果明顯
+   長過文字層（即文字層殘缺）時，改用認字結果。 */
+function itemTextOf(it){
+  var full=String((it && it.fullText) || "");
+  var ocr=ocrTextOf(it);
+  if(ocr && (full.trim().length<100 || ocr.length>full.length*1.5)) return ocr;
+  return full;
+}
+/* 偵測掃描版：抽頭 5 頁文字層，平均每頁少過 20 個非空白字元，
+   就當冇文字層（掃描檔）。有文字層嘅頁通常有幾百字，唔會誤判。 */
+function detectScannedPdf(view){
+  if(!view ||!view.doc) return;
+  var sample=Math.min(5, view.numPages), chain=Promise.resolve(), chars=0, pages=0;
+  for(var n=1;n<=sample;n++){
+    (function(n){
+      chain=chain.then(function(){ return ensurePdfPageItems(view, n);}).then(function(items){
+        chars+=items.join("").replace(/\s/g,"").length; pages++;
+      }).catch(function(){});
+    })(n);
+  }
+  chain.then(function(){
+    if(!pdfView || pdfView.token!==view.token) return;
+    view.scanned = pages>0 && (chars/pages)<20;
+    updateOcrBar(view);
+  });
+}
+function updateOcrBar(view){
+  var bar=document.getElementById("ocrBar");
+  if(!bar ||!view) return;
+  var it=itemById(view.itemId);
+  if(!it){ bar.hidden=true; return;}
+  if(ocrJob && ocrJob.itemId===it.id) return; /* 進度由認字工作自己更新 */
+  var done=ocrDonePages(it).length, total=view.numPages||0;
+  if(total && done>=total && done>0){
+    bar.hidden=false; bar.className="ocr-bar done";
+    bar.innerHTML='<span>呢份 PDF 已用 AI 認字</span><span>（共 '+total+' 頁）</span><span>，翻譯、摘要、搜尋同問 AI 都用到認到嘅文字。</span>'
+      + '<button class="btn small" id="btnOcrRedo">重新認字</button>';
+    document.getElementById("btnOcrRedo").addEventListener("click", function(e){ requestOcr(it, view, true, e.currentTarget);});
+  } else if(view.scanned && total){
+    bar.hidden=false; bar.className="ocr-bar";
+    bar.innerHTML='<span>呢份 PDF 係掃描版，抽唔到文字。㩒呢度用 AI 認字，認完就可以翻譯、摘要、搜尋同問 AI。</span>'
+      + (done? '<span>（已認 '+done+'／'+total+' 頁）</span>': "")
+      + '<button class="btn small primary" id="btnOcrStart">用 AI 認字</button>'
+      + '<span class="ocr-note">頁面圖片會傳去你自己嘅 AI 服務商（用你條 key）認字，費用按你帳戶計；結果只存喺呢個瀏覽器，唔入備份、唔同步。</span>';
+    document.getElementById("btnOcrStart").addEventListener("click", function(e){ requestOcr(it, view, false, e.currentTarget);});
+  } else {
+    bar.hidden=true; bar.innerHTML="";
+  }
+}
+function requestOcr(it, view, force, btn){
+  if(ocrJob){ toast("認字進行中，請等完成或先取消。"); return;}
+  if(!view ||!view.doc){ toast("PDF 仲載入緊，請等一陣再試。"); return;}
+  if(!aiReady()) return; /* 未有金鑰：toast 講明並打開 AI 設定 */
+  var donePages=force? []: ocrDonePages(it);
+  var todo=[];
+  for(var n=1;n<=view.numPages;n++) if(donePages.indexOf(n)<0) todo.push(n);
+  if(!todo.length){ toast("呢份 PDF 已經認晒字。"); return;}
+  var needConfirm=force || todo.length>OCR_CONFIRM_PAGES;
+  if(needConfirm &&!(btn && btn.getAttribute("data-confirm")==="1")){
+    if(btn){
+      var orig=btn.textContent;
+      btn.setAttribute("data-confirm","1");
+      btn.textContent=force? ("再按一次重新認晒 "+todo.length+" 頁")
+      : ("共 "+todo.length+" 頁未認字，會用你嘅 AI 額度逐頁認。再按一次開始");
+      setTimeout(function(){ btn.removeAttribute("data-confirm"); btn.textContent=orig;}, 6000);
+    }
+    return;
+  }
+  if(btn) btn.removeAttribute("data-confirm");
+  runOcr(it, view, todo);
+}
+function ocrFatalError(err){
+  var m=String(err && err.message || "");
+  return /金鑰無效|金鑰被拒絕|超出用量|唔支援睇圖|連接唔到 AI 服務/.test(m);
+}
+function runOcr(it, view, todo){
+  var job=ocrJob={ itemId:it.id, cancelled:false};
+  var ok=0, fail=0, fatal=null;
+  function progress(i, pageNo){
+    var bar=document.getElementById("ocrBar");
+    if(!bar || ui.readerId!==it.id) return;
+    bar.hidden=false; bar.className="ocr-bar";
+    bar.innerHTML='<span>認字中：第 '+i+'／'+todo.length+' 頁（原稿第 '+pageNo+' 頁），會用你嘅 AI 額度逐頁認。</span>'
+      + '<button class="btn small" id="btnOcrCancel">取消認字</button>';
+    var c=document.getElementById("btnOcrCancel");
+    if(c) c.addEventListener("click", function(){ job.cancelled=true; c.disabled=true; c.textContent="取消中…";});
+  }
+  var chain=Promise.resolve();
+  todo.forEach(function(pageNo, idx){
+    chain=chain.then(function(){
+      if(job.cancelled || fatal) return;
+      progress(idx+1, pageNo);
+      return ocrOnePage(it, view, pageNo).then(function(){ ok++;}, function(){
+        /* 失敗自動重試一次，之後先計失敗，繼續下一頁 */
+        return new Promise(function(res){ setTimeout(res, 1500);}).then(function(){
+          if(job.cancelled) throw new Error("cancelled");
+          return ocrOnePage(it, view, pageNo);
+        }).then(function(){ ok++;}, function(err2){
+          if(job.cancelled) return;
+          if(ocrFatalError(err2)) fatal=err2; else fail++;
+        });
+      });
+    });
+  });
+  chain.then(function(){
+    ocrJob=null;
+    if(fatal) toast("認字停咗："+fatal.message+"（已完成 "+ok+" 頁，之後可再按「AI 認字」續認。）");
+    else if(job.cancelled) toast("已取消認字，完成咗 "+ok+" 頁，之後可再按「AI 認字」續認。");
+    else if(fail) toast("認字完成：成功 "+ok+" 頁，"+fail+" 頁失敗。可再按「AI 認字」補認失敗嘅頁。");
+    else toast("認字完成：共 "+ok+" 頁。而家翻譯、摘要、搜尋同問 AI 都用到認到嘅文字。");
+    if(pdfView && pdfView.itemId===it.id) updateOcrBar(pdfView);
+  });
+}
+function ocrOnePage(it, view, pageNo){
+  return ocrRenderPage(view, pageNo).then(function(dataUrl){
+    return aiOcrImage(dataUrl);
+  }).then(function(text){
+    var rec=ocrCache[it.id] || { pages:{}, totalPages:0, updatedAt:0};
+    rec.pages[pageNo]=String(text||"").trim();
+    rec.totalPages=view.numPages;
+    rec.updatedAt=Date.now();
+    ocrCache[it.id]=rec;
+    return idbPutOcr(it.id, rec).catch(function(){});
+  });
+}
+/* 頁面 render 成圖俾 AI 認：長邊約 1700px（A4 約 200dpi），JPEG 0.85；
+   檔案太大就縮細再壓，唔好超出服務商圖片上限。 */
+function ocrRenderPage(view, pageNo){
+  return view.doc.getPage(pageNo).then(function(page){
+    var vp1=page.getViewport({scale:1});
+    var scale=Math.max(1, Math.min(3, 1700/Math.max(vp1.width, vp1.height)));
+    var vp=page.getViewport({scale:scale});
+    var canvas=document.createElement("canvas");
+    canvas.width=Math.floor(vp.width); canvas.height=Math.floor(vp.height);
+    var ctx=canvas.getContext("2d");
+    ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,canvas.width,canvas.height);
+    return page.render({canvasContext:ctx, viewport:vp}).promise.then(function(){
+      var url=canvas.toDataURL("image/jpeg", 0.85);
+      if(url.length>3500000){
+        var c2=document.createElement("canvas");
+        c2.width=Math.floor(canvas.width*0.7); c2.height=Math.floor(canvas.height*0.7);
+        var x2=c2.getContext("2d");
+        x2.fillStyle="#ffffff"; x2.fillRect(0,0,c2.width,c2.height);
+        x2.drawImage(canvas,0,0,c2.width,c2.height);
+        url=c2.toDataURL("image/jpeg", 0.8);
+      }
+      return url;
+    });
+  });
+}
+function aiOcrImage(dataUrl){
+  return aiIsChatApi()? callChatImage(OCR_PROMPT, dataUrl): callGeminiImage(OCR_PROMPT, dataUrl);
+}
+function callGeminiImage(prompt, dataUrl){
+  var model=ai.model || AI_DEFAULT_MODEL.gemini;
+  var b64=String(dataUrl).split(",")[1] || "";
+  var url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(ai.key);
+  return fetch(url, {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({
+      contents:[{ parts:[{ text:prompt}, { inline_data:{ mime_type:"image/jpeg", data:b64}}]}],
+      generationConfig:{ temperature:0, maxOutputTokens:4096}
+    })
+  }).then(function(r){
+    return r.json().catch(function(){ return {};}).then(function(j){
+      if(!r.ok) throw aiApiError(r.status, j.error && j.error.message);
+      var cand=j.candidates && j.candidates[0];
+      if(!cand ||!cand.content) throw new Error("AI 冇回傳認字結果。");
+      var out=(cand.content.parts||[]).map(function(p){ return p.text||"";}).join("").trim();
+      var um=j.usageMetadata || {};
+      recordAiUse("gemini", model, "AI 認字", um.promptTokenCount, um.candidatesTokenCount);
+      return out; /* 空字串 = 空白頁，照存，唔好重複認 */
+    });
+  }).catch(function(e){
+    if(e instanceof TypeError) throw aiNetError();
+    throw e;
+  });
+}
+function callChatImage(prompt, dataUrl){
+  var model=ai.model || AI_DEFAULT_MODEL[ai.provider] || AI_DEFAULT_MODEL.openai;
+  return fetch(aiChatBase()+"/chat/completions", {
+    method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+ai.key},
+    body: JSON.stringify({
+      model:model, temperature:0, max_tokens:4096,
+      messages:[{ role:"user", content:[
+        { type:"text", text:prompt},
+        { type:"image_url", image_url:{ url:dataUrl}}
+      ]}]
+    })
+  }).then(function(r){
+    return r.json().catch(function(){ return {};}).then(function(j){
+      if(!r.ok){
+        var msg=(j.error && j.error.message) || "";
+        if(/image|vision|multimodal|does not support|not support/i.test(msg))
+        throw new Error("呢個模型唔支援睇圖認字。請喺 AI 設定改用 Gemini，或者支援圖片嘅模型（例如 gpt-4o-mini），再試。");
+        throw aiApiError(r.status, msg);
+      }
+      var out=j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      if(out==null) throw new Error("AI 冇回傳認字結果。");
+      var u=j.usage || {};
+      recordAiUse(ai.provider, model, "AI 認字", u.prompt_tokens, u.completion_tokens);
+      return String(out).trim();
+    });
+  }).catch(function(e){
+    if(e instanceof TypeError) throw aiNetError();
+    throw e;
+  });
+}
+
 /* ================= Crossref ================= */
 /* 用戶常貼上完整連結（https://doi.org/…）或連 doi: 前綴，一律先正規化成裸 DOI */
 function normalizeDoi(raw){
@@ -5567,7 +5925,7 @@ function parseKeywordField(text){
 function explicitKeywordsForSource(src){
   var fromAbs=parseKeywordField(src.abstract||"");
   if(fromAbs.length) return fromAbs;
-  return parseKeywordField(String(src.fullText||"").slice(0,20000));
+  return parseKeywordField(itemTextOf(src).slice(0,20000));
 }
 var KW_STOP_EN={the:1,a:1,an:1,and:1,or:1,of:1,to:1,in:1,on:1,for:1,with:1,by:1,from:1,at:1,as:1,is:1,are:1,was:1,were:1,be:1,been:1,being:1,this:1,that:1,these:1,those:1,it:1,its:1,their:1,they:1,he:1,she:1,his:1,her:1,we:1,our:1,you:1,your:1,not:1,but:1,if:1,than:1,then:1,so:1,such:1,into:1,over:1,under:1,between:1,through:1,during:1,after:1,before:1,about:1,also:1,more:1,most:1,other:1,others:1,which:1,who:1,whom:1,what:1,when:1,where:1,how:1,can:1,could:1,may:1,might:1,will:1,would:1,shall:1,should:1,has:1,have:1,had:1,do:1,does:1,did:1,study:1,studies:1,research:1,paper:1,article:1,analysis:1,approach:1,based:1,using:1,use:1,used:1,one:1,two:1,first:1,second:1,new:1,well:1,many:1,much:1,however:1,therefore:1,thus:1,hence:1,among:1,within:1,across:1,per:1,via:1,etc:1,ie:1,eg:1,fig:1,figure:1,table:1,pp:1,vol:1,no:1,al:1};
 var KW_STOP_CJK="的了和與及或是在有為對從以被把將等中上下內外之其這那他她它個種樣次就都也還又再並而但若如所能會可要去來到過著者們每各某此該本已不無非更最很太只地得嗎呢吧啊呀麼什怎誰幾多多少於向由自至讓使因爲爲裡裏面後前間時年年月日人者性化";
@@ -5653,7 +6011,7 @@ function localKeywordsForSource(src){
 }
 function aiKeywordsForSource(src){
   var existing=(src.tags||[]).join(", ");
-  var body=String(src.abstract||"").trim() || String(src.fullText||"").slice(0,9000);
+  var body=String(src.abstract||"").trim() || itemTextOf(src).slice(0,9000);
   var prompt="You are an academic librarian assigning keywords to a research source. "
     +"Generate 5 to 8 specific keywords for the source below: its topics, methods, places, periods, people or concepts. "
     +"Avoid generic words such as 'history', 'research', 'study', 'analysis' on their own, and do not repeat the title verbatim. "
@@ -6797,13 +7155,13 @@ function processPdfUploadForForm(file){
   extractPdfData(file).then(function(data){
     var text=data.fullText||"";
     if(!text.trim() && isGenericPdfTitle(data.metaTitle)){
-      st.textContent="此 PDF 無文字層（可能是掃描檔），無法自動擷取文字或辨識；PDF 原稿會於按「儲存文獻」後一併保存，閱讀器可直接顯示原稿版面。";
-      setRecog("未能自動辨識：此 PDF 冇文字層（可能係掃描檔），讀唔到 metadata 以外嘅內容。原稿會照樣保存供直接閱讀，請手動填寫下方資料。","err");
+      st.textContent="此 PDF 無文字層（可能是掃描檔），無法自動擷取文字或辨識；PDF 原稿會於按「儲存文獻」後一併保存，閱讀器可直接顯示原稿版面，之後可用「AI 認字」補返文字。";
+      setRecog("未能自動辨識：此 PDF 冇文字層（可能係掃描檔），讀唔到 metadata 以外嘅內容。原稿會照樣保存供直接閱讀，儲存後可喺閱讀器用「AI 認字」補返文字；請先手動填寫下方資料。","err");
       return;
     }
     var ta=document.getElementById("fText");
     if(text.trim()){ ta.value=(ta.value?ta.value+"\n\n":"")+text; ta.classList.add("smart-filled"); }
-    st.textContent=text.trim() ? "已擷取全文（"+text.length.toLocaleString()+" 字）；PDF 原稿會於按「儲存文獻」後一併保存，閱讀器將直接顯示原稿版面。" : "此 PDF 無文字層，未能擷取全文；PDF 原稿會於儲存後保存，閱讀器可直接顯示原稿（惟搜尋／選取不可用）；以下只用 PDF metadata 辨識。";
+    st.textContent=text.trim()? "已擷取全文（"+text.length.toLocaleString()+" 字）；PDF 原稿會於按「儲存文獻」後一併保存，閱讀器將直接顯示原稿版面。": "此 PDF 無文字層，未能擷取全文；PDF 原稿會於儲存後保存，閱讀器可直接顯示原稿，之後可用「AI 認字」補返文字；以下只用 PDF metadata 辨識。";
     var doi=findDoiInText(data.firstText) || findDoiInText(text);
     var isbn=findIsbnInText(data.firstText) || findIsbnInText(text.slice(0,20000));
     var guess=guessTitleAuthor(data);
@@ -7784,7 +8142,7 @@ document.getElementById("btnSaveTransNote").addEventListener("click", function()
 document.getElementById("btnReadme").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnReadmeTop").addEventListener("click", function(){ openOverlay("readmeOverlay"); });
 document.getElementById("btnDlReadme").addEventListener("click", function(){
-  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。資料儲存於本瀏覽器；開啟 Google Drive 自動同步後，文獻庫亦會同步到你自己嘅 Drive，兩部裝置自動互通。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 想兩部裝置互通：左欄「工具與設定 → Google Drive」開啟自動同步（見「匯出、備份與同步」）；未開同步就定期以「匯出備份（JSON）」備份。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、JSTOR 穩定連結（先以 10.2307 DOI 向 Crossref／OpenAlex 查詢；擷取唔到時自動填好連結同類型，手動補題名、作者、年份、章節、出處同頁數即可儲存）、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。表單設有「頁數」欄，書籍章節／期刊論文嘅頁數範圍會帶入 Chicago 書目、APA 同 BibTeX 引用。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 直接讀 Google Drive：左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID 授權，可搜尋並下載你 Drive 嘅 PDF、Google 文件同文字檔加入文獻庫；讀取係唯讀（drive.readonly），寫入只限 PaperEase 自己建立嘅同步資料夾（drive.file）。權杖只留喺頁面記憶體，唔入備份。\n- 「全部文獻」頁右邊設有「論文詳情」欄（預設收起），按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法），研究方法由系統按題名、摘要、全文同類型自動判定，唔使手動填寫；按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 關鍵詞自動生成：喺表單「標籤／關鍵詞」欄下方或詳情欄按「✦ 自動生成關鍵詞」。原文有「Keywords／關鍵詞」欄優先照抄；否則有 AI 金鑰用 AI 根據題名、摘要、全文生成（用量計入 AI 使用額度，功能名「關鍵詞」），冇金鑰用本機詞頻抽取。生成嘅詞只加埋入現有標籤，唔覆蓋。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n\n## 匯出、備份與同步\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。中文文獻自動改跟香港中文大學指引（中大資訊處《大學刊物編輯指引》及中國文化研究所學報體例）：書目、註腳與 APA 中文版用《》／〈〉、全形標點同「第 X 頁」。如要用英文格式引用中文文獻，題名要用返英文：喺編輯表單填「英文題名」後，引用視窗會另外列出用英文題名產生嘅 Chicago／APA 英文版；未填就唔產生英文版，亦唔會自動翻譯。\n- 匯出只有一個入口（左欄「匯出文獻（引用／NotebookLM）」或列表「匯出已選」）：同一個視窗可複製／下載 Chicago Bibliography 書目、註腳、APA 參考文獻表，亦可複製連結清單或下載合併文字檔匯入 NotebookLM。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n- Google Drive 自動同步（兩部裝置互通）：左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID，撳「連結並開啟自動同步」登入授權，文獻、資料夾、連結、筆記、標註同 PDF 原稿會同步去你 Drive 嘅「PaperEase 同步」私人資料夾；改完約幾秒自動上載，另一部裝置開 PaperEase 或撳「立即同步」就拉最新版。另一部裝置要用同一個 Client ID、登入同一個 Google 帳戶再開啟同步。AI 金鑰同 AI 對話紀錄唔同步。授權權杖只留頁面記憶體、約一小時到期，到期後頁面頂出提示撳一下重新授權。兩邊都有新改動會停低俾你揀合併或用邊邊覆蓋，唔會靜靜覆蓋。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料存於本瀏覽器；開啟自動同步後同步檔存喺你自己嘅 Drive。清除瀏覽器資料會遺失本機內容（已同步嘅可再拉返），請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，但無法搜尋、選取或擷取文字。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
+  var md="# PaperEase（研究文獻庫）— 靜態版\n\n個人研究文獻管理工具，結合書目管理與閱讀筆記，純前端運行。資料儲存於本瀏覽器；開啟 Google Drive 自動同步後，文獻庫亦會同步到你自己嘅 Drive，兩部裝置自動互通。\n\n## 快速開始\n\n1. 按「＋ 新增文獻」，貼上連結、DOI 或 ISBN，再按「智能識別」自動填入書目資料；或上載 PDF 自動辨識。\n2. 核對欄位後按「儲存」。\n3. 在文獻卡按「閱讀」開啟閱讀器；選取文字即可撰寫筆記、加底線。\n4. 想兩部裝置互通：左欄「工具與設定 → Google Drive」開啟自動同步（見「匯出、備份與同步」）；未開同步就定期以「匯出備份（JSON）」備份。\n\n## 新增與整理\n\n- 智能識別支援一般網頁、JSTOR 穩定連結（先以 10.2307 DOI 向 Crossref／OpenAlex 查詢；擷取唔到時自動填好連結同類型，手動補題名、作者、年份、章節、出處同頁數即可儲存）、DOI（經 Crossref，連接失敗時自動改用 OpenAlex／Semantic Scholar）及 ISBN（Google Books／Open Library）。表單設有「頁數」欄，書籍章節／期刊論文嘅頁數範圍會帶入 Chicago 書目、APA 同 BibTeX 引用。\n- 以 DOI 自動抓取 PDF：識別到 DOI 後會向 Unpaywall、OpenAlex、Semantic Scholar、Europe PMC 查詢開放取用 PDF 並直接下載存入文獻；只有合法公開的開放取用版本才可自動抓取，付費牆版本請經圖書館取得後上載。\n- 直接讀 Google Drive：左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID 授權，可搜尋並下載你 Drive 嘅 PDF、Google 文件同文字檔加入文獻庫；讀取係唯讀（drive.readonly），寫入只限 PaperEase 自己建立嘅同步資料夾（drive.file）。權杖只留喺頁面記憶體，唔入備份。\n- 「全部文獻」頁右邊設有「論文詳情」欄（預設收起），按文獻卡片或「詳情」掣即顯示該篇詳情；按欄頂「✕」可收起詳情欄令列表佔滿全闊，收起後按「顯示論文詳情」或再按任何一篇文獻即可重新顯示；左欄「論文列表」是表格頁（編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法），研究方法由系統按題名、摘要、全文同類型自動判定，唔使手動填寫；按任何一行亦會去文獻庫顯示該篇詳情。\n- 無 DOI 的書籍、檔案、報紙與網頁，可直接貼上網址，手動填寫題名、作者、出版社、年份與存取日期。\n- 上載 PDF 時，系統會讀取其資料及首數頁文字，嘗試辨識 DOI、題名與作者；結果請核對後再儲存。\n- 以「資料夾」按主題分類；另可使用標籤、置頂、星標與閱讀進度整理文獻。\n- 關鍵詞自動生成：喺表單「標籤／關鍵詞」欄下方或詳情欄按「✦ 自動生成關鍵詞」。原文有「Keywords／關鍵詞」欄優先照抄；否則有 AI 金鑰用 AI 根據題名、摘要、全文生成（用量計入 AI 使用額度，功能名「關鍵詞」），冇金鑰用本機詞頻抽取。生成嘅詞只加埋入現有標籤，唔覆蓋。\n- 文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。\n\n## 閱讀與標記\n\n- 有 PDF 原稿的文獻以原稿版面顯示，支援頁碼跳轉、縮放及原稿內關鍵字搜尋；無原稿者以文字版顯示。\n- 選取文字後，於右側筆記欄輸入筆記並儲存；按筆記上的「跳至原文」可跳回原文位置。\n- 工具列的「筆」可在原稿上繪畫；「底線」可為選取文字加底線，顏色可自選；按「復原」或 Ctrl／⌘+Z 可逐步撤銷。\n- 標記與筆記合併顯示於右欄同一清單，同一段引文只佔一張卡。\n- 有 DOI 的文獻可向 Crossref 核查撤稿狀態與被引用次數。\n\n## AI 功能（需自備金鑰）\n\n- 於「AI 翻譯設定」貼上自己的 API 金鑰（Gemini、OpenAI，或免費的 OpenRouter、Groq），僅儲存於本瀏覽器，不納入備份。\n- 可翻譯選取文字或全文，原文與譯文並排顯示；選取翻譯完成後，譯文自動存入筆記欄。\n- 「AI 摘要」與表單的「生成摘要」可產生摘要，填入欄位供核對後儲存。\n- 掃描版 PDF 冇文字層時，閱讀器會提示用「AI 認字」：用你嘅金鑰逐頁認字（頁面圖片傳去你揀嘅服務商，費用按你帳戶計），認完翻譯、摘要、搜尋同 AI 對話都用到；結果只存本機瀏覽器，唔入備份、唔同步，換裝置要重新認。\n\n## 匯出、備份與同步\n\n- 引用格式包括 Chicago 書目、BibTeX、Chicago 註腳及 APA 第 7 版參考文獻表，可單篇複製，或多篇／全庫匯出。中文文獻自動改跟香港中文大學指引（中大資訊處《大學刊物編輯指引》及中國文化研究所學報體例）：書目、註腳與 APA 中文版用《》／〈〉、全形標點同「第 X 頁」。如要用英文格式引用中文文獻，題名要用返英文：喺編輯表單填「英文題名」後，引用視窗會另外列出用英文題名產生嘅 Chicago／APA 英文版；未填就唔產生英文版，亦唔會自動翻譯。\n- 匯出只有一個入口（左欄「匯出文獻（引用／NotebookLM）」或列表「匯出已選」）：同一個視窗可複製／下載 Chicago Bibliography 書目、註腳、APA 參考文獻表，亦可複製連結清單或下載合併文字檔匯入 NotebookLM。\n- 「匯出備份（JSON）」備份全部資料（不含 API 金鑰），可於其他裝置匯入還原。\n- Google Drive 自動同步（兩部裝置互通）：左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID，撳「連結並開啟自動同步」登入授權，文獻、資料夾、連結、筆記、標註同 PDF 原稿會同步去你 Drive 嘅「PaperEase 同步」私人資料夾；改完約幾秒自動上載，另一部裝置開 PaperEase 或撳「立即同步」就拉最新版。另一部裝置要用同一個 Client ID、登入同一個 Google 帳戶再開啟同步。AI 金鑰同 AI 對話紀錄唔同步。授權權杖只留頁面記憶體、約一小時到期，到期後頁面頂出提示撳一下重新授權。兩邊都有新改動會停低俾你揀合併或用邊邊覆蓋，唔會靜靜覆蓋。\n\n## 限制\n\n- 無伺服器與帳戶系統，資料存於本瀏覽器；開啟自動同步後同步檔存喺你自己嘅 Drive。清除瀏覽器資料會遺失本機內容（已同步嘅可再拉返），請定期備份。\n- PDF 原稿儲存於瀏覽器 IndexedDB，並包含在 JSON 備份之內。\n- 掃描版 PDF 如無文字層，可閱讀原稿，並可喺閱讀器用「AI 認字」（需自備金鑰）補返文字；認字結果只存本機瀏覽器，唔入備份、唔同步。\n- 撤稿與引用數據來自 Crossref，僅供參考。\n";
   md += "\n## 介面語言\n\n- 右上角可切換介面語言（繁體中文／English）；英文介面下「全部文獻」頁會用 Times New Roman 字體。\n\n## AI 對話與用量\n\n- 「AI 對話」可開新對話，舊對話保存於本瀏覽器（唔入備份），喺左邊對話欄隨時開返。\n- 可揀「回答長度」（簡短／標準／詳細）控制 token 用量；翻譯不受影響。\n- 左欄「AI 使用額度」顯示本機統計（本月／總次數與 tokens），並連去服務商官方用量頁對數。\n";
   if(uiLang==="en") md = EN_README_MD;
   download("README.md", md);
@@ -7813,6 +8171,7 @@ if(uiLang==="en"){
 
 render();
 initPdfStorage();
+initOcrStorage();
 if(uiLang==="en"){ applyI18n(document.body); startI18nObserver(); }
 </script>
 </body>
