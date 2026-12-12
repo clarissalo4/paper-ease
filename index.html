@@ -991,7 +991,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
           <li>文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。</li>
           <li>「全部文獻」頁右邊設有「論文詳情」欄（預設收起，唔會一入頁就顯示）：按任何一篇文獻的卡片或「詳情」掣，詳情欄即顯示該篇的詳情與操作（開始閱讀（有原稿會直接在閱讀器顯示原 PDF）、未有原稿時自動抓取 PDF、複製引用、星標、作者／年份／出處／連結／加入日期／翻譯／筆記與劃線數量／摘要），並可直接喺詳情欄寫同改筆記。按詳情欄右上角「✕」可收起詳情欄，文獻列表即佔滿全闊；收起後按列表上方「顯示論文詳情」，或再按任何一篇文獻，即可重新顯示。</li>
           <li>左欄「論文列表」是表格頁：每行一篇論文，欄位依次係編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法；第一作者自動取作者欄第一位，文章連結自動取連結 URL（冇 URL 就用 DOI 連結），關鍵字即標籤；研究方法唔使手動填，系統會按題名、摘要、全文同類型自動判定（例如系統性回顧、問卷調查、深入訪談、檔案／文獻研究），判定唔到會顯示「—」；按任何一行會去「全部文獻」頁顯示該篇詳情，按「連結」會直接開原文。</li>
-          <li>左欄「關係圖」以圖形顯示選取文獻之間的關聯：揀「目前列表／全部文獻／自選文獻」，只有內容／主題相關的文獻會連成線，即有共同標籤（關鍵詞）、共同地名主題（中英對照，只睇題名同標籤，例如「香港」同「Hong Kong」當同一主題），或題名／摘要有重疊的主題詞彙（判定從嚴：通用學術詞彙同闊領域詞，例如 history、education、social、研究、歷史、教育，會先濾走，普通詞唔當主題共通點；詞彙要加權夠分先算，例如同時出現喺兩篇題名，或有幾個較專門嘅詞重疊）；同一類型、同一年份、同一作者、同一出處或同一資料夾，一律唔當作關聯。線愈粗代表主題共通點愈多，圓點顏色代表資料夾。按圓點睇單篇的關聯與獨有標籤，按連線睇一對文獻的共通點與差異對比，右欄另有關係總覽（共通點、差異、關聯最強的配對）；圓點可以拖動。按標題右邊「收起選取範圍」可以收埋選取範圍同圖例（包括「共同點愈多，線愈粗」嗰行），令圖佔更大空間；再按「顯示選取範圍」即可攞返出嚟。關係全部在本機計算，唔使 AI 金鑰；亦可按「問 AI 分析呢批文獻嘅關係」將選取文獻交 AI 對話深入分析。</li>
+          <li>左欄「關係圖」以圖形顯示選取文獻之間的關聯：揀「目前列表／全部文獻／自選文獻」，只有內容／主題相關的文獻會連成線，即有共同標籤（關鍵詞）、共同地名主題（中英對照，只睇題名同標籤，例如「香港」同「Hong Kong」當同一主題），或題名／摘要有重疊的主題詞彙（判定從嚴：通用學術詞彙同闊領域詞，例如 history、education、social、研究、歷史、教育，會先濾走，普通詞唔當主題共通點；詞彙要加權夠分先算，例如同時出現喺兩篇題名，或有幾個較專門嘅詞重疊）；同一類型、同一年份、同一作者、同一出處或同一資料夾，一律唔當作關聯。線愈粗代表主題共通點愈多，圓點顏色代表資料夾。按圓點睇單篇的關聯與獨有標籤，按連線睇一對文獻的共通點與差異對比，右欄另有關係總覽（共通點、差異、關聯最強的配對）；圓點可以拖動。按標題右邊「收起選取範圍」可以收埋選取範圍同圖例（包括「共同點愈多，線愈粗」嗰行），令圖佔更大空間；再按「顯示選取範圍」即可攞返出嚟。關係全部在本機計算，唔使 AI 金鑰；亦可按「問 AI 分析呢批文獻嘅關係」將選取文獻交 AI 對話深入分析。圖右上角可匯出 PDF（閱讀版，連關係總覽同逐對關聯清單，方便儲存、分享或列印）或 Markdown（AI 分析版，貼入 AI 對話再深入分析）。</li>
         </ul>
       </details>
       <details>
@@ -1359,7 +1359,7 @@ var EN = {
 "共同標籤":"Shared Tags","共同地名主題":"Shared Place Topic","收起標籤":"Hide Tags","顯示標籤":"Show Tags","題名／摘要共同詞彙":"Shared Title / Abstract Terms","共同作者":"Shared Authors","同一資料夾":"Same Folder","同一出處":"Same Source","同一類型":"Same Type","同一年份":"Same Year",
 "有關聯的文獻":"Related Sources","獨有標籤":"Unique Tags","兩篇對比":"Comparing Two Sources","返回總覽":"Back to Overview","關聯最強的配對":"Strongest Pairs",
 "未有關聯":"No Links","年份跨度":"Year Span","年份":"Year","類型分佈":"Type Mix","閱讀狀態":"Reading Status","資料夾":"Folder","已選文獻":"Selected Sources","組關聯":"Links","篇有連線":"Linked",
-"問 AI 分析呢批文獻嘅關係":"Ask AI to Analyse These Relations","問 AI 比較呢兩篇":"Ask AI to Compare These Two","至少要選取兩篇文獻。":"Select at least two sources.",
+"問 AI 分析呢批文獻嘅關係":"Ask AI to Analyse These Relations","問 AI 比較呢兩篇":"Ask AI to Compare These Two","匯出 PDF（閱讀版）":"Export PDF (Reading)","匯出 Markdown（AI 分析版）":"Export Markdown (AI Analysis)","正在產生 PDF…":"Generating PDF…","已匯出 PDF。":"PDF exported.","已匯出 Markdown。":"Markdown exported.","匯出失敗，請再試一次。":"Export failed. Please try again.","至少要選取兩篇文獻。":"Select at least two sources.",
 "未見明顯共通點：選取的文獻之間未有共同標籤，題名／摘要亦未見重疊的主題詞彙。":"No obvious common ground: the selected sources share no tags, and their titles / abstracts show no overlapping topic terms.",
 "冇獨有標籤：呢篇的標籤都至少同另一篇選取文獻重疊。":"No unique tags: every tag on this source overlaps with at least one other selected source.",
 "以上標籤只有呢篇有，其他選取文獻冇，係呢篇較獨特之處。":"Only this source has these tags among the selection — part of what makes it distinctive.",
@@ -2758,7 +2758,7 @@ function renderGraph(){
     else { ui.graphPair=null; pairA=pairB=null; }
   }
   var scopes=[["filtered","目前列表"],["all","全部文獻"],["pick","自選文獻"]];
-  var html='<div class="graph-top"><div class="graph-top-row"><h1>文獻關係圖</h1><span class="sub">只計內容／主題關聯：共同標籤、共同地名主題（中英對照，如「香港」＝ Hong Kong），或題名／摘要重疊嘅主題詞彙；同類型、年份、作者、出處、資料夾唔算關聯。線愈粗，共通點愈多。</span><button class="btn small" id="btnGraphPanelToggle" style="margin-left:auto" aria-expanded="'+(ui.graphPanelHidden?"false":"true")+'">'+(ui.graphPanelHidden?"顯示選取範圍 ⌄":"收起選取範圍 ⌃")+'</button></div>';
+  var html='<div class="graph-top"><div class="graph-top-row"><h1>文獻關係圖</h1><span class="sub">只計內容／主題關聯：共同標籤、共同地名主題（中英對照，如「香港」＝ Hong Kong），或題名／摘要重疊嘅主題詞彙；同類型、年份、作者、出處、資料夾唔算關聯。線愈粗，共通點愈多。</span><button class="btn small" id="btnGraphExportPdf" style="margin-left:auto">匯出 PDF（閱讀版）</button><button class="btn small" id="btnGraphExportMd">匯出 Markdown（AI 分析版）</button><button class="btn small" id="btnGraphPanelToggle" aria-expanded="'+(ui.graphPanelHidden?"false":"true")+'">'+(ui.graphPanelHidden?"顯示選取範圍 ⌄":"收起選取範圍 ⌃")+'</button></div>';
   var panel='<div class="scope-row"><span class="scope-label">選取範圍</span><span class="scope-seg" role="group" aria-label="選取範圍">'
     + scopes.map(function(s){ return '<button data-gscope="'+s[0]+'"'+(ui.graphScope===s[0]?' class="on"':"")+'>'+s[1]+'</button>'; }).join("")
     + '</span><span class="chat-ctx-info">已選取 '+items.length+' 篇文獻</span>'
@@ -2839,6 +2839,8 @@ function bindGraph(root, items, edges, degree){
     ui.graphFocus=null; ui.graphPair=null; render();
   }); });
   var rl=document.getElementById("btnGraphRelayout"); if(rl) rl.addEventListener("click", function(){ graphCache.sig=""; render(); });
+  var expPdf=document.getElementById("btnGraphExportPdf"); if(expPdf) expPdf.addEventListener("click", graphExportPdf);
+  var expMd=document.getElementById("btnGraphExportMd"); if(expMd) expMd.addEventListener("click", graphExportMarkdown);
   var pt2=document.getElementById("btnGraphPanelToggle"); if(pt2) pt2.addEventListener("click", function(){ ui.graphPanelHidden=!ui.graphPanelHidden; render(); });
   var ai=document.getElementById("btnGraphAi"); if(ai) ai.addEventListener("click", function(){
     graphAskAi(items.map(function(i){ return i.id; }), "呢批文獻之間有咩內容／主題上嘅關聯、共通點同差異？請只按共同主題、題材與論點分析；同一類型、同一年份、同一作者、同一出處或同一資料夾本身唔算關聯，唔好當作有關聯嘅理由。並指出邊幾篇最值得一齊讀。");
@@ -2890,6 +2892,347 @@ function bindGraph(root, items, edges, degree){
   svg.addEventListener("click", function(e){
     if(e.target===svg && (ui.graphFocus || ui.graphPair)){ ui.graphFocus=null; ui.graphPair=null; render(); }
   });
+}
+
+/* ================= 關係圖匯出（PDF 閱讀版／Markdown AI 分析版） =================
+   PDF：唔加外來程式庫，將每頁畫成高解像 canvas 再組裝成 PDF（頁面圖片內嵌），
+   中文照常顯示，一按直接下載，唔經列印對話框。圖按目前排版（包括拖動後嘅位置）
+   同目前選取範圍匯出，永遠用淺色版面，方便閱讀同列印；聚焦時嘅淡化唔會帶入匯出。
+   Markdown：結構化文字，俾 AI 讀完再深入分析。兩者都用返圖本身嘅計算結果，
+   唔會用另一套方法重計關聯。 */
+function graphExportData(){
+  var all = graphScopeItems();
+  var items = all.length>GRAPH_MAX ? all.slice(0,GRAPH_MAX) : all;
+  var data = graphCompute(items);
+  var edges = data.edges.slice().sort(function(a,b){ return b.score-a.score || b.points-a.points; });
+  var degree = data.degree;
+  var tagCount={}, termCount={}, typeCount={}, years=[];
+  items.forEach(function(it){
+    (it.tags||[]).forEach(function(t){ tagCount[t]=(tagCount[t]||0)+1; });
+    var tc=graphContentTerms(it);
+    Object.keys(tc).forEach(function(t){ termCount[t]=(termCount[t]||0)+1; });
+    if(it.type) typeCount[it.type]=(typeCount[it.type]||0)+1;
+    var y=parseInt(it.year,10); if(y) years.push(y);
+  });
+  var now=new Date();
+  function pad(n){ return (n<10?"0":"")+n; }
+  return {
+    items:items, edges:edges, degree:degree,
+    scopeLabel: ui.graphScope==="all" ? "全部文獻" : (ui.graphScope==="pick" ? "自選文獻" : "目前列表"),
+    capped: all.length>GRAPH_MAX, totalInScope: all.length,
+    dateStr: now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate()),
+    stamp: ""+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate()),
+    commonTags: Object.keys(tagCount).filter(function(t){ return tagCount[t]>=2; }).sort(function(a,b){ return tagCount[b]-tagCount[a]; }).map(function(t){ return {t:t, n:tagCount[t]}; }),
+    commonTerms: Object.keys(termCount).filter(function(t){ return termCount[t]>=2; }).sort(function(a,b){ return termCount[b]-termCount[a]; }).slice(0,12).map(function(t){ return {t:t, n:termCount[t]}; }),
+    uniqueTagTotal: Object.keys(tagCount).filter(function(t){ return tagCount[t]===1; }).length,
+    typeCount:typeCount, years:years,
+    linked: items.filter(function(it){ return degree[it.id]>0; }).length,
+    isolated: items.filter(function(it){ return degree[it.id]===0; }),
+    topEdges: edges.slice(0,6)
+  };
+}
+function graphExportName(it, items){
+  var t=String(it.title||"（無題名）");
+  var dup=items.some(function(o){ return o.id!==it.id && String(o.title||"（無題名）")===t; });
+  if(dup){
+    var extra=[it.authors, it.year].filter(Boolean).join("，");
+    if(extra) t+="（"+extra+"）";
+  }
+  return t;
+}
+function graphRelText(rel){
+  return graphRelRows(rel).map(function(r){ return r[0]+"："+r[1]; }).join("；");
+}
+function graphExportMarkdown(){
+  var d=graphExportData();
+  if(d.items.length<2){ toast("至少要選取兩篇文獻。"); return; }
+  function mdEsc(s){ return String(s==null?"":s).replace(/\|/g,"\\|").replace(/\r?\n/g," "); }
+  var L=[];
+  L.push("# 文獻關係圖（AI 分析版）");
+  L.push("");
+  L.push("- 匯出日期："+d.dateStr);
+  L.push("- 選取範圍："+d.scopeLabel+"（共 "+d.items.length+" 篇文獻"+(d.capped?"，範圍內共 "+d.totalInScope+" 篇，圖中只顯示首 "+GRAPH_MAX+" 篇":"")+"）");
+  L.push("- 關聯："+d.edges.length+" 組（"+d.linked+" 篇有連線，"+d.isolated.length+" 篇未有關聯）");
+  L.push("- 關聯定義：只計內容／主題關聯，即共同標籤（關鍵詞）、共同地名主題（中英對照，例如「香港」＝ Hong Kong），或題名／摘要重疊嘅主題詞彙；同一類型、年份、作者、出處或資料夾本身唔算關聯。");
+  L.push("");
+  L.push("## 俾 AI 嘅指示");
+  L.push("");
+  L.push("請根據以下文獻清單同關係資料，分析呢批文獻嘅主題群組、共通點同分歧，指出未被覆蓋嘅研究缺口，同埋值得進一步追問嘅方向。只按下面提供嘅資料分析，唔好虛構文獻內容；資料不足嘅地方請講明。");
+  L.push("");
+  L.push("## 文獻清單");
+  d.items.forEach(function(it, idx){
+    L.push("");
+    L.push("### "+(idx+1)+". "+mdEsc(graphExportName(it,d.items)));
+    if(it.authors) L.push("- 作者："+mdEsc(it.authors));
+    var meta=[];
+    if(it.year) meta.push("年份："+it.year);
+    if(it.type) meta.push("類型："+it.type);
+    if(it.collection) meta.push("資料夾："+it.collection);
+    if(it.container) meta.push("出處："+it.container);
+    if(meta.length) L.push("- "+meta.map(mdEsc).join("｜"));
+    if(it.tags && it.tags.length) L.push("- 標籤："+it.tags.map(function(t){ return "#"+mdEsc(t); }).join(" "));
+    L.push("- 關聯數目："+d.degree[it.id]+" 組");
+    var abs=String(it.abstract||"").trim();
+    if(abs){
+      if(abs.length>1200) abs=abs.slice(0,1200)+"…";
+      L.push("");
+      abs.split(/\r?\n/).forEach(function(line){ L.push("> "+line); });
+    }
+  });
+  L.push("");
+  L.push("## 關係清單（按強度由高至低）");
+  L.push("");
+  if(d.edges.length){
+    L.push("| 文獻 A | 文獻 B | 共同點（項） | 共通點 |");
+    L.push("| --- | --- | ---: | --- |");
+    d.edges.forEach(function(e){
+      var a=itemById(e.a), b=itemById(e.b); if(!a||!b) return;
+      L.push("| "+mdEsc(graphExportName(a,d.items))+" | "+mdEsc(graphExportName(b,d.items))+" | "+e.points+" | "+mdEsc(graphRelText(e))+" |");
+    });
+  } else {
+    L.push("選取嘅文獻之間未見內容／主題關聯（共同標籤、共同地名主題，或題名／摘要重疊嘅主題詞彙），所以冇任何一對連線。");
+  }
+  L.push("");
+  L.push("## 關係總覽");
+  L.push("");
+  L.push("### 共通點");
+  if(d.commonTags.length) L.push("- 共同標籤："+d.commonTags.map(function(x){ return "#"+mdEsc(x.t)+"（"+x.n+" 篇）"; }).join("、"));
+  if(d.commonTerms.length) L.push("- 題名／摘要共同詞彙："+d.commonTerms.map(function(x){ return mdEsc(x.t)+"（"+x.n+" 篇）"; }).join("、"));
+  if(!d.commonTags.length && !d.commonTerms.length) L.push("- 未見明顯共通點：選取嘅文獻之間未有共同標籤，題名／摘要亦未見重疊嘅主題詞彙。");
+  L.push("");
+  L.push("### 差異");
+  if(d.years.length>=2){ var mn=Math.min.apply(null,d.years), mx=Math.max.apply(null,d.years); L.push("- 年份跨度："+mn+" – "+mx+"（相差 "+(mx-mn)+" 年）"); }
+  var typeKeys=Object.keys(d.typeCount);
+  if(typeKeys.length) L.push("- 類型分佈："+typeKeys.map(function(t){ return mdEsc(t)+" "+d.typeCount[t]+" 篇"; }).join(" · "));
+  if(d.uniqueTagTotal) L.push("- 獨有標籤：共有 "+d.uniqueTagTotal+" 個標籤只出現喺一篇文獻");
+  L.push("");
+  L.push("### 關聯最強的配對");
+  if(d.topEdges.length){
+    d.topEdges.forEach(function(e, i){
+      var a=itemById(e.a), b=itemById(e.b); if(!a||!b) return;
+      L.push((i+1)+". "+mdEsc(graphExportName(a,d.items))+" ↔ "+mdEsc(graphExportName(b,d.items))+"（共同點 "+e.points+" 項）");
+    });
+  } else L.push("- 未有關聯配對。");
+  if(d.isolated.length){
+    L.push("");
+    L.push("## 孤立文獻（未有關聯）");
+    L.push("");
+    d.isolated.forEach(function(it){ L.push("- "+mdEsc(graphExportName(it,d.items))+(it.year?"（"+it.year+"）":"")); });
+  }
+  L.push("");
+  download("文獻關係圖_"+d.stamp+".md", L.join("\n"), "text/markdown;charset=utf-8");
+  toast("已匯出 Markdown。");
+}
+var GRAPH_PDF_FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+var GRAPH_SVG_FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
+function graphSvgString(d, pos){
+  /* viewBox 向外擴，令貼邊圓點嘅題名標籤唔會被裁走；圓點位置同畫面一致 */
+  var s='<svg xmlns="http://www.w3.org/2000/svg" width="1070" height="645" viewBox="-75 -15 1070 645">';
+  s+='<rect x="-75" y="-15" width="1070" height="645" fill="#f9f9f9"></rect>';
+  d.edges.forEach(function(e){
+    var A=pos[e.a], B=pos[e.b]; if(!A||!B) return;
+    s+='<line x1="'+A.x.toFixed(1)+'" y1="'+A.y.toFixed(1)+'" x2="'+B.x.toFixed(1)+'" y2="'+B.y.toFixed(1)+'" stroke="#8a8a8a" stroke-linecap="round" stroke-width="'+(1.2+Math.min(e.score,9)*0.55).toFixed(2)+'" opacity="'+(0.35+Math.min(e.score,9)*0.06).toFixed(2)+'"></line>';
+  });
+  d.items.forEach(function(it){
+    var p=pos[it.id]; if(!p) return;
+    var r=13+Math.min(d.degree[it.id],8)*1.7;
+    s+='<g transform="translate('+p.x.toFixed(1)+','+p.y.toFixed(1)+')">'
+      +'<circle r="'+r.toFixed(1)+'" fill="'+graphColor(it)+'" stroke="#ffffff" stroke-width="2"></circle>'
+      +'<text y="'+(r+17)+'" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0d0d0d" font-family="'+GRAPH_SVG_FONT+'">'+esc(graphShortTitle(it))+'</text>'
+      +(it.year?'<text y="'+(r+32)+'" text-anchor="middle" font-size="11" fill="#5d5d5d" font-family="'+GRAPH_SVG_FONT+'">'+esc(it.year)+'</text>':"")
+      +'</g>';
+  });
+  return s+'</svg>';
+}
+function graphPdfWrap(ctx, text, maxW){
+  var tokens=String(text).match(/[A-Za-z0-9][A-Za-z0-9\-'’._/]*|\s+|./g)||[];
+  var lines=[], line="";
+  function flush(){ var t=line.replace(/\s+$/,""); if(t) lines.push(t); line=""; }
+  tokens.forEach(function(tok){
+    if(ctx.measureText(tok).width>maxW && tok.length>1){
+      Array.from(tok).forEach(function(ch){
+        if(line && ctx.measureText(line+ch).width>maxW) flush();
+        line+=ch;
+      });
+      return;
+    }
+    if(line && ctx.measureText(line+tok).width>maxW){ flush(); if(/^\s+$/.test(tok)) return; }
+    line+=tok;
+  });
+  flush();
+  return lines.length?lines:[""];
+}
+function graphPdfPages(d, graphImg){
+  var PW=1240, PH=1754, M=72, CW=PW-M*2;
+  var pages=[], ctx=null, y=0;
+  function newPage(){
+    var c=document.createElement("canvas"); c.width=PW; c.height=PH;
+    ctx=c.getContext("2d");
+    ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,PW,PH);
+    ctx.textBaseline="top";
+    pages.push(c); y=M;
+  }
+  function ensure(h){ if(y+h>PH-M-64) newPage(); }
+  function text(str, size, color, weight, indent){
+    ctx.font=(weight||"400")+" "+size+"px "+GRAPH_PDF_FONT;
+    var lines=graphPdfWrap(ctx, str, CW-(indent||0));
+    lines.forEach(function(line){
+      ensure(size*1.5);
+      ctx.font=(weight||"400")+" "+size+"px "+GRAPH_PDF_FONT;
+      ctx.fillStyle=color||"#0d0d0d";
+      ctx.fillText(line, M+(indent||0), y);
+      y+=size*1.5;
+    });
+  }
+  function heading(str){ ensure(96); y+=20; text(str, 34, "#0d0d0d", "700"); y+=8; }
+  function pairBlock(e, marker){
+    var a=itemById(e.a), b=itemById(e.b); if(!a||!b) return;
+    ensure(84);
+    text(marker+graphExportName(a,d.items)+" × "+graphExportName(b,d.items)+"（共同點 "+e.points+" 項）", 26, "#0d0d0d", "600");
+    var rel=graphRelText(e);
+    if(rel) text(rel, 24, "#5d5d5d", "400", 30);
+    y+=8;
+  }
+  /* 第一頁：標題、圖、圖例 */
+  newPage();
+  text("文獻關係圖", 54, "#0d0d0d", "700");
+  y+=6;
+  text("匯出日期："+d.dateStr+"　｜　選取範圍："+d.scopeLabel+"（共 "+d.items.length+" 篇文獻"+(d.capped?"，範圍內共 "+d.totalInScope+" 篇，圖中只顯示首 "+GRAPH_MAX+" 篇":"")+"）", 26, "#5d5d5d");
+  text("關聯 "+d.edges.length+" 組　·　"+d.linked+" 篇有連線　·　"+d.isolated.length+" 篇未有關聯", 26, "#5d5d5d");
+  y+=18;
+  var gw=CW, gh=Math.round(CW*645/1070);
+  ctx.drawImage(graphImg, M, y, gw, gh);
+  ctx.strokeStyle="#e3e3e3"; ctx.lineWidth=2; ctx.strokeRect(M, y, gw, gh);
+  y+=gh+22;
+  var colsPresent=[];
+  d.items.forEach(function(it){ if(it.collection && colsPresent.indexOf(it.collection)<0) colsPresent.push(it.collection); });
+  var anyNoCol=d.items.some(function(it){ return !it.collection; });
+  var legend=colsPresent.map(function(c){ return {color:graphColor({collection:c}), label:c}; });
+  if(anyNoCol) legend.push({color:"#9a9a9a", label:"（無資料夾）"});
+  if(legend.length){
+    ctx.font="400 24px "+GRAPH_PDF_FONT;
+    var lx=M;
+    legend.forEach(function(item){
+      var w=22+10+ctx.measureText(item.label).width+34;
+      if(lx+w>M+CW){ lx=M; y+=40; }
+      ctx.fillStyle=item.color;
+      ctx.beginPath(); ctx.arc(lx+11, y+14, 11, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle="#0d0d0d";
+      ctx.fillText(item.label, lx+32, y);
+      lx+=w;
+    });
+    y+=44;
+  }
+  ctx.strokeStyle="#8a8a8a"; ctx.lineWidth=5; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(M+2, y+15); ctx.lineTo(M+44, y+15); ctx.stroke();
+  ctx.font="400 24px "+GRAPH_PDF_FONT; ctx.fillStyle="#0d0d0d";
+  ctx.fillText("共同點愈多，線愈粗", M+58, y);
+  y+=48;
+  heading("點睇呢張圖");
+  text("圓點代表一篇文獻，顏色代表資料夾，圓點愈大代表關聯愈多；圓點下面係題名簡稱同年份。連線只計內容／主題關聯：共同標籤、共同地名主題（中英對照，例如「香港」＝ Hong Kong），或題名／摘要重疊嘅主題詞彙；同一類型、年份、作者、出處或資料夾本身唔算關聯。", 25, "#333333");
+  if(!d.edges.length) text("選取嘅文獻之間未見內容／主題關聯，所以圖中未有連線。", 25, "#333333");
+  /* 之後頁：關係總覽、逐對清單、孤立文獻 */
+  newPage();
+  text("關係總覽", 40, "#0d0d0d", "700");
+  heading("共通點");
+  if(d.commonTags.length) text("共同標籤："+d.commonTags.map(function(x){ return "#"+x.t+"（"+x.n+" 篇）"; }).join("、"), 26);
+  if(d.commonTerms.length) text("題名／摘要共同詞彙："+d.commonTerms.map(function(x){ return x.t+"（"+x.n+" 篇）"; }).join("、"), 26);
+  if(!d.commonTags.length && !d.commonTerms.length) text("未見明顯共通點：選取嘅文獻之間未有共同標籤，題名／摘要亦未見重疊嘅主題詞彙。", 26);
+  heading("差異");
+  var anyDiff=false;
+  if(d.years.length>=2){ var mn=Math.min.apply(null,d.years), mx=Math.max.apply(null,d.years); text("年份跨度："+mn+" – "+mx+"（相差 "+(mx-mn)+" 年）", 26); anyDiff=true; }
+  var typeKeys=Object.keys(d.typeCount);
+  if(typeKeys.length){ text("類型分佈："+typeKeys.map(function(t){ return t+" "+d.typeCount[t]+" 篇"; }).join(" · "), 26); anyDiff=true; }
+  if(d.uniqueTagTotal){ text("獨有標籤：共有 "+d.uniqueTagTotal+" 個標籤只出現喺一篇文獻", 26); anyDiff=true; }
+  if(!anyDiff) text("未有可比較嘅年份、類型或標籤資料。", 26);
+  heading("關聯最強的配對");
+  if(d.topEdges.length) d.topEdges.forEach(function(e, i){ pairBlock(e, (i+1)+". "); });
+  else text("未有關聯配對。", 26);
+  heading("逐對關聯清單（按強度由高至低）");
+  if(d.edges.length) d.edges.forEach(function(e){ pairBlock(e, ""); });
+  else text("選取嘅文獻之間未見內容／主題關聯，所以冇任何一對連線。", 26);
+  if(d.isolated.length){
+    heading("孤立文獻（未有關聯）");
+    d.isolated.forEach(function(it){
+      var extra=[it.authors, it.year].filter(Boolean).join("，");
+      text("· "+graphExportName(it,d.items)+(extra?"（"+extra+"）":""), 26);
+    });
+  }
+  pages.forEach(function(c, i){
+    var g=c.getContext("2d");
+    g.textBaseline="top";
+    g.font="400 22px "+GRAPH_PDF_FONT;
+    g.fillStyle="#8a8a8a";
+    g.fillText("PaperEase 文獻關係圖 · "+d.dateStr, M, PH-58);
+    var pg="第 "+(i+1)+" / "+pages.length+" 頁";
+    g.fillText(pg, PW-M-g.measureText(pg).width, PH-58);
+  });
+  return pages;
+}
+function graphPdfBlob(canvases){
+  return Promise.all(canvases.map(function(c){
+    return new Promise(function(res, rej){
+      c.toBlob(function(b){
+        if(!b){ rej(new Error("canvas")); return; }
+        b.arrayBuffer().then(function(ab){ res(new Uint8Array(ab)); }, rej);
+      }, "image/jpeg", 0.87);
+    });
+  })).then(function(jpegs){
+    var enc=new TextEncoder();
+    var parts=[], offsets={}, len=0;
+    function push(u8){ parts.push(u8); len+=u8.length; }
+    function pushStr(s){ push(enc.encode(s)); }
+    function obj(num, body){
+      offsets[num]=len;
+      pushStr(num+" 0 obj\n"+body+"\nendobj\n");
+    }
+    var n=jpegs.length, kids=[];
+    for(var i=0;i<n;i++) kids.push((3+i*3)+" 0 R");
+    pushStr("%PDF-1.4\n");
+    push(new Uint8Array([0x25,0xE2,0xE3,0xCF,0xD3,0x0A]));
+    obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+    obj(2, "<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+n+" >>");
+    jpegs.forEach(function(jpeg, i){
+      var pageObj=3+i*3, contentObj=4+i*3, imageObj=5+i*3;
+      var content="q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
+      obj(pageObj, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 "+imageObj+" 0 R >> >> /Contents "+contentObj+" 0 R >>");
+      obj(contentObj, "<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream");
+      offsets[imageObj]=len;
+      pushStr(imageObj+" 0 obj\n<< /Type /XObject /Subtype /Image /Width 1240 /Height 1754 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpeg.length+" >>\nstream\n");
+      push(jpeg);
+      pushStr("\nendstream\nendobj\n");
+    });
+    var xrefAt=len, total=3+n*3;
+    var xref="xref\n0 "+total+"\n0000000000 65535 f \n";
+    for(var k=1;k<total;k++){
+      var off=String(offsets[k]||0);
+      while(off.length<10) off="0"+off;
+      xref+=off+" 00000 n \n";
+    }
+    pushStr(xref+"trailer\n<< /Size "+total+" /Root 1 0 R >>\nstartxref\n"+xrefAt+"\n%%EOF\n");
+    var out=new Uint8Array(len), at=0;
+    parts.forEach(function(p){ out.set(p, at); at+=p.length; });
+    return out;
+  });
+}
+function graphExportPdf(){
+  var d=graphExportData();
+  if(d.items.length<2){ toast("至少要選取兩篇文獻。"); return; }
+  toast("正在產生 PDF…");
+  var pos=graphPositions(d.items, d.edges);
+  var url=URL.createObjectURL(new Blob([graphSvgString(d, pos)], {type:"image/svg+xml;charset=utf-8"}));
+  var img=new Image();
+  img.onload=function(){
+    URL.revokeObjectURL(url);
+    try{
+      graphPdfBlob(graphPdfPages(d, img)).then(function(bytes){
+        download("文獻關係圖_"+d.stamp+".pdf", bytes, "application/pdf");
+        toast("已匯出 PDF。");
+      }).catch(function(){ toast("匯出失敗，請再試一次。"); });
+    }catch(e){ toast("匯出失敗，請再試一次。"); }
+  };
+  img.onerror=function(){ URL.revokeObjectURL(url); toast("匯出失敗，請再試一次。"); };
+  img.src=url;
 }
 
 /* ================= Links view ================= */
