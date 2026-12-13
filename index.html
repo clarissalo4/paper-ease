@@ -680,25 +680,46 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
 .graph-top h1{font-size:21px;margin:0}
 .graph-top .sub{color:var(--text2);font-size:13px}
 .graph-layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 348px}
-.graph-stage{position:relative;overflow:hidden;background:var(--sidebar);min-height:0;min-width:0}
+/* 關係圖舞台永遠深色（Obsidian 風）：深炭藍底，圓點係平面純色圓，
+   同 app 本身淺／深主題無關；匯出 PDF 仍然係淺色閱讀版。 */
+.graph-stage{position:relative;overflow:hidden;min-height:0;min-width:0;background:
+  radial-gradient(1px 1px at 18% 26%,rgba(190,210,245,.28) 50%,transparent 51%),
+  radial-gradient(1px 1px at 74% 18%,rgba(190,210,245,.22) 50%,transparent 51%),
+  radial-gradient(1.5px 1.5px at 86% 68%,rgba(190,210,245,.20) 50%,transparent 51%),
+  radial-gradient(1px 1px at 32% 82%,rgba(190,210,245,.18) 50%,transparent 51%),
+  radial-gradient(1px 1px at 58% 44%,rgba(190,210,245,.14) 50%,transparent 51%),
+  radial-gradient(120% 95% at 50% 40%,#1d2537 0%,#131a29 52%,#0a0e17 100%)}
 .graph-svg{width:100%;height:100%;display:block;touch-action:none}
-.graph-svg .gedge{stroke:var(--text3);stroke-linecap:round;cursor:pointer}
+.graph-svg .gedge{stroke:#93a7cc;stroke-linecap:round;cursor:pointer;transition:opacity .25s ease}
+.graph-svg .gedge.hot,.graph-svg .gedge.hhot{stroke:#d7e5ff}
 .graph-svg .gedge-hit{stroke:transparent;stroke-width:14px;cursor:pointer}
-.graph-svg .gnode{cursor:grab}
+.graph-svg .gnode{cursor:grab;transition:opacity .25s ease}
 .graph-svg .gnode:active{cursor:grabbing}
-.graph-svg .gnode circle{stroke:var(--bg);stroke-width:2}
-.graph-svg .gnode.sel circle{stroke:var(--text);stroke-width:3}
-.graph-svg .gedge.sel{stroke:var(--text)}
-.graph-svg .gnode text{fill:var(--text);text-anchor:middle;pointer-events:none}
+.graph-svg .gnode .gn-halo{pointer-events:none;opacity:0;transition:opacity .25s ease}
+.graph-svg .gnode.hhot .gn-halo,.graph-svg .gnode.sel .gn-halo{opacity:1}
+.graph-svg .gnode .gn-hit{fill:transparent;pointer-events:all}
+.graph-svg .gnode .gn-core{stroke:rgba(255,255,255,.35);stroke-width:.75}
+.graph-svg .gnode.hhot .gn-core{stroke:rgba(255,255,255,.9);stroke-width:1.5}
+.graph-svg .gnode.sel .gn-core{stroke:#ffffff;stroke-width:2}
+.graph-svg .gedge.sel{stroke:#ffffff}
+.graph-svg .gnode text{fill:#e9eef9;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:rgba(5,8,15,.88);stroke-width:3.5px;stroke-linejoin:round;transition:opacity .25s ease}
 .graph-svg .gn-label{font-size:12.5px;font-weight:600}
-.graph-svg .gn-year{font-size:11px;fill:var(--text2)}
-.graph-svg.has-focus .gnode:not(.hot),.graph-svg.has-focus .gedge:not(.hot){opacity:.18}
+.graph-svg .gn-year{font-size:11px;fill:#9fb0cc}
+.graph-svg .gnode text.gn-faint{opacity:.48}
+.graph-svg .gnode.hot text,.graph-svg .gnode.hhot text,.graph-svg .gnode.sel text{opacity:1}
+.graph-svg.has-focus .gnode:not(.hot),.graph-svg.has-focus .gedge:not(.hot){opacity:.13}
 .graph-svg.has-focus .gedge-hit:not(.hot){opacity:0}
+.graph-svg.hover-focus .gnode:not(.hhot){opacity:.14}
+.graph-svg.hover-focus .gedge:not(.hhot){opacity:.05}
+.graph-svg.hover-focus .gedge-hit:not(.hhot){opacity:0}
+@media (prefers-reduced-motion:reduce){
+  .graph-svg .gnode,.graph-svg .gedge,.graph-svg .gnode text,.graph-svg .gnode .gn-halo{transition:none}
+}
 .graph-legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:12.5px;color:var(--text2)}
 .graph-legend .lg-item{display:inline-flex;align-items:center;gap:6px}
 .graph-legend .lg-dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:0 0 11px}
 .graph-legend .lg-line{width:26px;height:0;border-top:3px solid var(--text3);display:inline-block}
-.graph-hintbar{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--text3);background:var(--bg);border:1px solid var(--border);padding:4px 10px;pointer-events:none;max-width:calc(100% - 24px)}
+.graph-hintbar{position:absolute;left:12px;bottom:10px;font-size:12px;color:#c7d2e8;background:rgba(12,17,27,.84);border:1px solid rgba(140,165,215,.28);padding:5px 11px;pointer-events:none;max-width:calc(100% - 24px)}
 .graph-side{border-left:1px solid var(--border);overflow-y:auto;padding:16px 18px 34px;min-height:0;min-width:0;background:var(--bg)}
 .graph-side h2{font-size:15px;margin:0 0 4px}
 .graph-side h3{font-size:13px;margin:20px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--border);letter-spacing:.04em}
@@ -998,7 +1019,7 @@ html[lang="en"] .wrap.lib-mode input,html[lang="en"] .wrap.lib-mode select,html[
           <li>文獻庫頁面頂部及左欄上方設有「常用資料庫」捷徑，可自訂連結，一按開啟；於「管理連結」頁可用每張卡的 ↑ ↓ 掣或拖放調整順序，三處顯示會同步跟隨。</li>
           <li>「全部文獻」頁右邊設有「論文詳情」欄（預設收起，唔會一入頁就顯示）：按任何一篇文獻的卡片或「詳情」掣，詳情欄即顯示該篇的詳情與操作（開始閱讀（有原稿會直接在閱讀器顯示原 PDF）、未有原稿時自動抓取 PDF、複製引用、星標、作者／年份／出處／連結／加入日期／翻譯／筆記與劃線數量／摘要），並可直接喺詳情欄寫同改筆記。按詳情欄右上角「✕」可收起詳情欄，文獻列表即佔滿全闊；收起後按列表上方「顯示論文詳情」，或再按任何一篇文獻，即可重新顯示。</li>
           <li>左欄「論文列表」是表格頁：每行一篇論文，欄位依次係編號、第一作者、出版年份、文章題目、文章連結、關鍵字、文章類型、研究方法；第一作者自動取作者欄第一位，文章連結自動取連結 URL（冇 URL 就用 DOI 連結），關鍵字即標籤；研究方法唔使手動填，系統會按題名、摘要、全文同類型自動判定（例如系統性回顧、問卷調查、深入訪談、檔案／文獻研究），判定唔到會顯示「—」；按任何一行會去「全部文獻」頁顯示該篇詳情，按「連結」會直接開原文。</li>
-          <li>左欄「關係圖」以圖形顯示選取文獻之間的關聯：揀「目前列表／全部文獻／自選文獻」，只有內容／主題相關的文獻會連成線，即有共同標籤（關鍵詞）、共同地名主題（中英對照，只睇題名同標籤，例如「香港」同「Hong Kong」當同一主題），或題名／摘要有重疊的主題詞彙（判定從嚴：通用學術詞彙同闊領域詞，例如 history、education、social、研究、歷史、教育，會先濾走，普通詞唔當主題共通點；詞彙要加權夠分先算，例如同時出現喺兩篇題名，或有幾個較專門嘅詞重疊）；同一類型、同一年份、同一作者、同一出處或同一資料夾，一律唔當作關聯。線愈粗代表主題共通點愈多，圓點顏色代表資料夾。按圓點睇單篇的關聯與獨有標籤，按連線睇一對文獻的共通點與差異對比，右欄另有關係總覽（共通點、差異、關聯最強的配對）；圓點可以拖動。按標題右邊「收起選取範圍」可以收埋選取範圍同圖例（包括「共同點愈多，線愈粗」嗰行），令圖佔更大空間；再按「顯示選取範圍」即可攞返出嚟。關係全部在本機計算，唔使 AI 金鑰；亦可按「問 AI 分析呢批文獻嘅關係」將選取文獻交 AI 對話深入分析。圖右上角可匯出 PDF（閱讀版，連關係總覽同逐對關聯清單，方便儲存、分享或列印）或 Markdown（AI 分析版，貼入 AI 對話再深入分析）。</li>
+          <li>左欄「關係圖」以圖形顯示選取文獻之間的關聯：揀「目前列表／全部文獻／自選文獻」，只有內容／主題相關的文獻會連成線，即有共同標籤（關鍵詞）、共同地名主題（中英對照，只睇題名同標籤，例如「香港」同「Hong Kong」當同一主題），或題名／摘要有重疊的主題詞彙（判定從嚴：通用學術詞彙同闊領域詞，例如 history、education、social、研究、歷史、教育，會先濾走，普通詞唔當主題共通點；詞彙要加權夠分先算，例如同時出現喺兩篇題名，或有幾個較專門嘅詞重疊）；同一類型、同一年份、同一作者、同一出處或同一資料夾，一律唔當作關聯。線愈粗代表主題共通點愈多，圓點顏色代表資料夾。按圓點睇單篇的關聯與獨有標籤，按連線睇一對文獻的共通點與差異對比，右欄另有關係總覽（共通點、差異、關聯最強的配對）；圓點可以拖動。按標題右邊「收起選取範圍」可以收埋選取範圍同圖例（包括「共同點愈多，線愈粗」嗰行），令圖佔更大空間；再按「顯示選取範圍」即可攞返出嚟。關係全部在本機計算，唔使 AI 金鑰；亦可按「問 AI 分析呢批文獻嘅關係」將選取文獻交 AI 對話深入分析。圖右上角可匯出 PDF（閱讀版，連關係總覽同逐對關聯清單，方便儲存、分享或列印）或 Markdown（AI 分析版，貼入 AI 對話再深入分析）。圖係深色底，圓點愈大代表關聯愈多，滑鼠停喺圓點上面會亮起佢同有關聯嘅文獻。</li>
         </ul>
       </details>
       <details>
@@ -1611,7 +1632,7 @@ Object.assign(EN, {
 });
 Object.assign(EN, {"資料存於此瀏覽器；開啟 Google Drive 自動同步後，兩部裝置會自動互通。": "Stored in this browser; turn on Google Drive auto-sync and two devices stay in sync automatically.", "Google Drive（自動同步／讀取）": "Google Drive (Auto-Sync / Read)", "用你自己嘅 Google 帳戶同 OAuth Client ID 連結。讀取 Drive 檔案係": "Connect with your own Google account and OAuth Client ID. Reading Drive files is", "唯讀": "read-only", "（drive.readonly）；寫入只限 PaperEase 自己建立嘅「PaperEase 同步」資料夾（drive.file），掂唔到你 Drive 其他檔案。存取權杖只留喺頁面記憶體，唔會儲存；Client ID 只存喺呢個瀏覽器，唔入備份。之前只授權過唯讀嘅，開啟同步時 Google 會再問一次授權，俾 PaperEase 寫入自己嘅同步資料夾。": " (drive.readonly); writing is limited to the “PaperEase 同步” folder PaperEase itself creates (drive.file) — nothing else in your Drive is touched. The access token stays in page memory and is never stored; the Client ID is kept only in this browser and never included in backups. If you previously authorised read-only access only, Google will ask once more when you turn on sync, to let PaperEase write to its own sync folder.", "建立方法：去 Google Cloud Console 建立專案 →「API 和服務」啟用 Google Drive API →「OAuth 同意畫面」揀外部並填寫基本資料 →「憑證」建立「OAuth 用戶端 ID」（應用程式類型：網頁應用程式），喺「已授權的 JavaScript 來源」加入本網站嘅來源（即網址嘅協議＋域名，例如 https://clarissalo4.github.io）→ 複製 Client ID 貼上嚟。兩部裝置要用": "How to create one: in Google Cloud Console create a project → under “APIs & Services” enable the Google Drive API → set up the “OAuth consent screen” as External with basic details → under “Credentials” create an “OAuth client ID” (application type: Web application), add this site's origin (protocol + domain, e.g. https://clarissalo4.github.io) to “Authorised JavaScript origins” → copy the Client ID and paste it here. Both devices must use", "同一個 Client ID": "the same Client ID", "，並登入": ", signed in to", "同一個 Google 帳戶": "the same Google account", "。": ".", "自動同步（兩部裝置互通）": "Auto-Sync (Two Devices in Sync)", "未開啟": "Off", "開啟後，文獻、資料夾、連結、筆記、標註同 PDF 原稿會自動同步去你自己 Drive 嘅「PaperEase 同步」私人資料夾。喺電腦加咗文獻，約幾秒自動上載；之後喺 iPad 開 PaperEase 就會拉最新版落嚟，反過嚟都一樣，唔使再手動匯出／匯入。AI 金鑰同 AI 對話紀錄唔會同步，每部裝置自己入。": "Once on, sources, folders, links, notes, marks and PDF originals sync automatically to the private “PaperEase 同步” folder in your own Drive. Add a source on your computer and it uploads within seconds; open PaperEase on your iPad and the latest version is pulled down — and vice versa, with no manual export/import. AI keys and AI chat history are not synced; enter them on each device.", "Google 授權約一小時到期，到期後頁面頂會出提示，撳一下重新授權即同步。兩邊同時改過會停低俾你揀點處理，唔會靜靜覆蓋；改完等左欄顯示「已同步」先閂頁面最穩陣。": "Google authorisation expires after about an hour; a prompt then appears at the top of the page — one tap re-authorises and syncs. If both sides have new changes, sync pauses and asks you how to proceed; nothing is silently overwritten. After editing, wait for “Synced” in the sidebar before closing the page.", "連結並開啟自動同步": "Connect & Turn On Auto-Sync", "立即同步": "Sync Now", "停用自動同步": "Turn Off Auto-Sync", "尚未開啟自動同步。": "Auto-sync is not on yet.", "兩邊都有新改動，要揀點處理": "Both Sides Have New Changes — Choose What to Do", "合併兩邊（建議）": "Merge Both (Recommended)", "用 Drive 版（覆蓋本機）": "Use Drive Version (Overwrite This Device)", "用本機版（覆蓋 Drive）": "Use This Device's Version (Overwrite Drive)", "合併會保留兩邊文獻、筆記同標註，同一篇以較新嗰邊為主；喺一邊刪除咗嘅文獻可能會被合併帶返嚟。覆蓋之前建議先匯出備份。": "Merging keeps sources, notes and marks from both sides, with the newer side winning for the same paper; a source deleted on one side may come back through a merge. Export a backup before overwriting.", "從 Drive 加入文獻": "Add Sources from Drive", "唯讀搜尋你 Drive 入面嘅 PDF、Google 文件同文字檔，一按「加入文獻庫」下載並行自動辨識。": "Search PDFs, Google Docs and text files in your Drive read-only, and click “Add to Library” to download with auto-detection.", "已連結。權杖到期後再撳「連結 Google Drive」即可。": "Connected. When the token expires, click “Connect Google Drive” again.", "同步中…": "Syncing…", "待授權": "Needs Authorisation", "有衝突": "Conflict", "有衝突待處理": "Conflict to Resolve", "已開啟，待授權": "On, Needs Authorisation", "已開啟": "On", "稍後": "Later", "處理衝突": "Resolve Conflict", "授權並同步": "Authorise & Sync", "再試一次": "Try Again", "Google Drive 同步有衝突：兩邊都有新改動，要揀點處理先唔會覆蓋錯。": "Google Drive sync conflict: both sides have new changes. Choose how to proceed so nothing is overwritten by mistake.", "PaperEase 自動同步待授權：撳一下登入同一個 Google 帳戶，就會拉最新版落嚟。": "PaperEase auto-sync needs authorisation: one tap signs in to the same Google account and pulls the latest version down.", "兩邊都有新改動，請喺下面揀點處理，揀之前唔會覆蓋任何一邊。": "Both sides have new changes. Choose below — nothing is overwritten until you do.", "正在同步…請等「已同步」先閂頁面。": "Syncing… wait for “Synced” before closing the page.", "尚未開啟自動同步。開啟後，呢部裝置同另一部裝置（同一個 Google 帳戶、同一個 Client ID）會自動互通。": "Auto-sync is not on yet. Once on, this device and your other device (same Google account, same Client ID) stay in sync automatically.", "自動同步已開啟，但 Google 授權已到期。撳「立即同步」重新授權，之後會自動拉最新版同上載本機改動。": "Auto-sync is on, but Google authorisation has expired. Click “Sync Now” to re-authorise; the latest version will be pulled and local changes uploaded.", "自動同步已開啟，正在準備第一次同步…": "Auto-sync is on; preparing the first sync…", "已開啟自動同步，文獻庫已上載去你 Drive 嘅「PaperEase 同步」資料夾。": "Auto-sync is on; your library has been uploaded to the “PaperEase 同步” folder in your Drive.", "已從 Google Drive 拉最新版文獻庫落嚟。": "Pulled the latest library from Google Drive.", "已同步：本機最新版已上載去 Google Drive。": "Synced: the latest version from this device is now on Google Drive.", "已用 Drive 版覆蓋本機文獻庫。": "This device's library has been overwritten with the Drive version.", "已用本機版覆蓋 Drive 同步檔。": "The Drive sync file has been overwritten with this device's version.", "已合併兩邊文獻庫，並上載去 Google Drive。": "Both libraries have been merged and uploaded to Google Drive.", "已停用自動同步。Drive 入面嘅同步檔保留唔郁，本機資料照常使用。": "Auto-sync is off. The sync file in Drive is left untouched and local data works as before.", "已中斷連結，自動同步亦已停用。Drive 入面嘅同步檔保留唔郁。": "Disconnected; auto-sync is off too. The sync file in Drive is left untouched.", "已連結 Google Drive，可以搜尋同加入你嘅檔案。": "Connected to Google Drive — you can search and add your files.", "授權已過期，請先重新連結 Google Drive。": "Authorisation has expired; reconnect Google Drive first.", "PaperEase 是個人研究文獻管理工具，結合書目管理與閱讀筆記。資料儲存於本瀏覽器；開啟 Google Drive 自動同步後，文獻庫亦會同步到你自己嘅 Drive，兩部裝置自動互通。": "PaperEase is a personal research library tool combining bibliography management with reading notes. Data is stored in this browser; with Google Drive auto-sync on, the library also syncs to your own Drive so two devices stay in sync.", "想兩部裝置互通：左欄「工具與設定 → Google Drive」開啟自動同步（見「匯出、備份與同步」）；未開同步就定期以「匯出備份（JSON）」備份。": "To keep two devices in sync, turn on auto-sync under Tools & Settings → Google Drive in the sidebar (see “Export, Backup & Sync”); otherwise back up regularly with “Export Backup (JSON)”.", "直接讀 Google Drive：左欄「工具與設定 → Google Drive」，貼上你自己嘅 Google OAuth Client ID 授權，就可以搜尋你 Drive 入面嘅 PDF、Google 文件同文字檔，一按「加入文獻庫」下載並行自動辨識；讀取係唯讀（drive.readonly），寫入只限 PaperEase 自己建立嘅同步資料夾（drive.file），掂唔到 Drive 其他檔案。存取權杖只留喺頁面記憶體，唔入備份。": "Read Google Drive directly: under Tools & Settings → Google Drive, authorise with your own Google OAuth Client ID to search and download PDFs, Google Docs and text files from your Drive into the library. Reading is read-only (drive.readonly); writing is limited to the sync folder PaperEase itself creates (drive.file). The token stays in page memory and is never backed up.", "匯出、備份與同步": "Export, Backup & Sync", "Google Drive 自動同步（兩部裝置互通）：喺左欄「工具與設定 → Google Drive」貼上你自己嘅 Google OAuth Client ID，撳「連結並開啟自動同步」，登入你嘅 Google 帳戶授權。文獻、資料夾、連結、筆記、標註同 PDF 原稿會同步去你 Drive 入面「PaperEase 同步」私人資料夾；改完約幾秒自動上載，另一部裝置開 PaperEase、返到頁面或撳「立即同步」就會拉最新版。另一部裝置第一次用，要入返同一個 Client ID、登入同一個 Google 帳戶，再開啟自動同步。AI 金鑰同 AI 對話紀錄唔會同步，每部裝置自己入。Google 授權權杖只留喺頁面記憶體、約一小時到期，到期後頁面頂會出提示，撳一下重新授權即同步；開頁時亦會嘗試靜默授權。兩部裝置同時改過（兩邊都有新改動）會停低俾你揀合併、用 Drive 版定用本機版，唔會靜靜覆蓋；合併會保留兩邊文獻、筆記同標註，同一篇以較新嗰邊為主。唔好兩邊同時改完先同步，改完等左欄顯示「已同步」先閂頁面最穩陣。": "Google Drive auto-sync (two devices in sync): under Tools & Settings → Google Drive, paste your own Google OAuth Client ID, click “Connect & Turn On Auto-Sync” and authorise with your Google account. Sources, folders, links, notes, marks and PDF originals sync to the private “PaperEase 同步” folder in your Drive; edits upload within seconds, and the other device pulls the latest version when PaperEase opens, when you return to the page, or when you click “Sync Now”. On the second device, enter the same Client ID, sign in to the same Google account, and turn on auto-sync. AI keys and AI chat history are not synced. The Google token stays in page memory and expires after about an hour; a prompt then appears at the top for one-tap re-authorisation, and silent authorisation is attempted on page open. If both devices have new changes, sync pauses for you to merge or pick a side — nothing is silently overwritten. Merging keeps sources, notes and marks from both sides. Avoid editing on both sides before syncing, and wait for “Synced” in the sidebar before closing the page.", "本工具無伺服器與帳戶系統，每位使用者在本機瀏覽器各自保存資料；開啟 Google Drive 自動同步後，同步檔存喺你自己嘅 Drive。清除瀏覽器資料會遺失本機內容（已同步嘅可再拉返），仍建議定期匯出備份。": "There is no server or account system; each user keeps data in their own browser, and with Google Drive auto-sync on, the sync file lives in your own Drive. Clearing browser data loses local content (synced data can be pulled back), so regular backup exports are still recommended."});
 Object.assign(EN, {"偵測到重複同步檔":"Duplicate Sync Files Detected","清理重複同步檔":"Clean Up Duplicate Sync Files","再按一次確認清理（只改名，唔刪除）":"Press Again to Confirm Cleanup (Rename Only, No Deletion)","清理緊…":"Cleaning up…","清理只會將多餘嘅同步檔改名做「舊同步檔（唔好用）」，唔會刪除任何檔案，最新嗰個唔會郁。清理之前建議先匯出備份（JSON）。":"Cleanup only renames extra sync files to “舊同步檔（唔好用）” (old sync file — do not use); nothing is deleted and the newest file is untouched. Export a backup (JSON) first.","而家得一個同步檔，唔使清理。":"There is only one sync file now; no cleanup needed.","已清理重複同步檔，而家得返一個。":"Duplicate sync files cleaned up; only one remains.","本機文獻好少，已合併 Drive 版文獻庫落嚟，冇覆蓋任何一邊。":"This device had very few sources, so the Drive library was merged in; neither side was overwritten."});
-var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. Data is stored in this browser; with Google Drive auto-sync on, the library also syncs to your own Drive so two devices stay in sync.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. To keep two devices in sync, turn on Google Drive auto-sync (see Export, Backup & Sync); otherwise back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, JSTOR stable links (looked up via Crossref / OpenAlex as a 10.2307 DOI; when JSTOR blocks automatic reading, the link and type are filled in so you can type the title, author, year, chapter, source and pages manually and still save), DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library). The form has a Pages field; a chapter / article page range is carried into Chicago bibliography, APA and BibTeX citations.\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- Read Google Drive directly: under Tools & Settings → Google Drive, authorise with your own Google OAuth Client ID to search and download PDFs, Google Docs and text files from your Drive into the library. Reading is read-only (drive.readonly); writing is limited to the sync folder PaperEase itself creates (drive.file). The token stays in page memory and is never backed up.\n- The All Sources page has a details panel on the right, hidden by default — click a source card or its “Details” button to open it; the Paper List page is a table (No., Note No., First Author, Year Published, Article Title, Article Link, Keywords, Article Type, Research Method) — Note No. and Research Method are filled in on the add/edit form.\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and only content / topic links count — sources sharing tags (keywords), a shared place topic across Chinese and English (matched from titles and tags, e.g. 香港 / Hong Kong), or overlapping topic terms in their titles / abstracts, are linked; sharing a type, year, author, source or folder alone never counts as a link. Thicker lines mean more topical common ground, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- Scanned PDFs without a text layer: the reader offers “AI OCR”, which recognises each page with your own key (page images go to the provider you chose; charges follow your account). Afterwards translation, summaries, search and AI Chat can use the recognised text. Results stay in this browser only — never in backups, never synced — so another device needs its own OCR run.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are listed in the chat list on the left, chat-room style, and kept in this browser (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export, Backup & Sync\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk. Chinese sources automatically follow the CUHK guide instead (CUHK Information Services Office style guide and the Institute of Chinese Studies journal style): bibliography, footnotes and a Chinese APA format with 《》/〈〉, full-width punctuation and 第 X 頁 page style. To cite a Chinese source in English style, its title must be in English too: fill in the “English Title” field on the edit form and the citation dialog additionally lists Chicago / APA versions generated with that English title; without an English title no English version is produced and titles are never auto-translated.\n- Export has a single entry point (sidebar “Export Sources (Citations / NotebookLM)” or “Export Selected” in the list): one dialog copies/downloads the Chicago bibliography, footnotes and the APA reference list, and also copies a link list or downloads a merged text file for NotebookLM. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n- Google Drive auto-sync (two devices in sync): under Tools & Settings → Google Drive, paste your own Google OAuth Client ID, click “Connect & Turn On Auto-Sync” and authorise with your Google account. Sources, folders, links, notes, marks and PDF originals sync to the private “PaperEase 同步” folder in your Drive; edits upload within seconds, and the other device pulls the latest version when PaperEase opens, when you return to the page, or when you click “Sync Now”. On the second device, enter the same Client ID, sign in to the same Google account, and turn on auto-sync. AI keys and AI chat history are not synced. The Google token stays in page memory and expires after about an hour; a prompt then appears at the top for one-tap re-authorisation, and silent authorisation is attempted on page open. If both devices have new changes, sync pauses for you to merge or pick a side — nothing is silently overwritten. If Drive contains more than one sync file, PaperEase always uses the newest one so devices cannot sync to different files; the settings page shows the sync file details, and when duplicates are detected you can rename the extras in-app (nothing is deleted; export a backup first) or rename them manually in Drive, keeping the newest. Sync files created under a different Client ID are invisible to each other, so both devices must use the same Client ID.\n\n## Limitations\n\n- No server or accounts: data lives in this browser, and with Google Drive auto-sync on, the sync file lives in your own Drive. Clearing browser data loses local content (synced data can be pulled back) — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read as-is, and “AI OCR” in the reader (your own key) adds the missing text; OCR results stay in this browser only, never in backups or sync.\n";
+var EN_README_MD = "# PaperEase — Research Library (Static Edition)\n\nA personal research library tool combining bibliography management with reading notes, running entirely in the browser. Data is stored in this browser; with Google Drive auto-sync on, the library also syncs to your own Drive so two devices stay in sync.\n\n## Quick Start\n\n1. Click “＋ Add Source”, paste a link, DOI or ISBN, then click “Smart Detect” to auto-fill the bibliographic details; or upload a PDF for auto-detection.\n2. Check the fields, then click “Save”.\n3. Click “Read” on a source card to open the reader; select text to write notes and add underlines.\n4. To keep two devices in sync, turn on Google Drive auto-sync (see Export, Backup & Sync); otherwise back up regularly with “Export Backup (JSON)” in the sidebar.\n5. Switch the interface language (Traditional Chinese / English) at the top right; in English, the All Sources page is set in Times New Roman.\n\n## Adding & Organising\n\n- Smart Detect supports regular web pages, JSTOR stable links (looked up via Crossref / OpenAlex as a 10.2307 DOI; when JSTOR blocks automatic reading, the link and type are filled in so you can type the title, author, year, chapter, source and pages manually and still save), DOIs (via Crossref, falling back to OpenAlex / Semantic Scholar) and ISBNs (Google Books / Open Library). The form has a Pages field; a chapter / article page range is carried into Chicago bibliography, APA and BibTeX citations.\n- Fetch PDF by DOI: open-access PDFs are looked up on Unpaywall, OpenAlex, Semantic Scholar and Europe PMC and downloaded into the source. Only legally public open-access versions can be fetched; get paywalled versions via your library and upload them.\n- Read Google Drive directly: under Tools & Settings → Google Drive, authorise with your own Google OAuth Client ID to search and download PDFs, Google Docs and text files from your Drive into the library. Reading is read-only (drive.readonly); writing is limited to the sync folder PaperEase itself creates (drive.file). The token stays in page memory and is never backed up.\n- The All Sources page has a details panel on the right, hidden by default — click a source card or its “Details” button to open it; the Paper List page is a table (No., Note No., First Author, Year Published, Article Title, Article Link, Keywords, Article Type, Research Method) — Note No. and Research Method are filled in on the add/edit form.\n- The Relations Graph page shows selected sources as a network: pick Current List / All Sources / Choose Sources, and only content / topic links count — sources sharing tags (keywords), a shared place topic across Chinese and English (matched from titles and tags, e.g. 香港 / Hong Kong), or overlapping topic terms in their titles / abstracts, are linked; sharing a type, year, author, source or folder alone never counts as a link. Thicker lines mean more topical common ground, and dot colours mark folders. Click a dot for one source's links and unique tags, or a line for a pair's common ground and differences; the side panel summarises common ground, differences and the strongest pairs. Everything is computed locally (no AI key needed); an “Ask AI” button hands the selection to AI Chat for a deeper analysis. The graph sits on a dark stage, larger dots mean more connections, and hovering a dot lights up it and its neighbours.\n- Organise with folders, tags, pins, stars and reading progress.\n- Auto-generate keywords: click “✦ Auto-Generate Keywords” in the add/edit form or in the details panel. If the source itself lists Keywords, those are used first; otherwise your AI key generates them from the title, abstract and full text, and with no key a local word-frequency extraction runs in the browser. Generated keywords are added to existing tags for you to check — in the form before saving, in the panel they are saved straight away.\n\n## Reading & Marking\n\n- Sources with a PDF are shown in the original layout, with page jumps, zoom and in-PDF keyword search; others are shown as text.\n- Select text to add notes; “Jump to Source” returns to the passage. Draw with the Pen, underline selections, and undo step by step with Undo or Ctrl/⌘+Z.\n- Retraction status and citation counts come from Crossref.\n\n## AI Features (Bring Your Own Key)\n\n- Paste your own API key (Gemini, OpenAI, or free OpenRouter / Groq) in AI Settings; it is stored only in this browser and never included in backups.\n- Translate selections or full text side by side; AI Summary and Generate Abstract produce summaries for checking before saving.\n- Scanned PDFs without a text layer: the reader offers “AI OCR”, which recognises each page with your own key (page images go to the provider you chose; charges follow your account). Afterwards translation, summaries, search and AI Chat can use the recognised text. Results stay in this browser only — never in backups, never synced — so another device needs its own OCR run.\n- AI Chat answers from a scope you choose (current list / all / your pick / single paper) with [1], [2] citations. Start a new chat any time; past chats are listed in the chat list on the left, chat-room style, and kept in this browser (not in backups). Pick an Answer Length (Brief / Standard / Detailed) to control token use; translation is never truncated.\n- “AI Usage” in the sidebar shows this browser's own statistics and links to your provider's official usage page.\n\n## Export, Backup & Sync\n\n- Citation formats: Chicago bibliography, BibTeX, Chicago footnotes and APA 7th reference lists — copy single items or export in bulk. Chinese sources automatically follow the CUHK guide instead (CUHK Information Services Office style guide and the Institute of Chinese Studies journal style): bibliography, footnotes and a Chinese APA format with 《》/〈〉, full-width punctuation and 第 X 頁 page style. To cite a Chinese source in English style, its title must be in English too: fill in the “English Title” field on the edit form and the citation dialog additionally lists Chicago / APA versions generated with that English title; without an English title no English version is produced and titles are never auto-translated.\n- Export has a single entry point (sidebar “Export Sources (Citations / NotebookLM)” or “Export Selected” in the list): one dialog copies/downloads the Chicago bibliography, footnotes and the APA reference list, and also copies a link list or downloads a merged text file for NotebookLM. “Export Backup (JSON)” backs up everything (except the API key) for restoring on another device.\n- Google Drive auto-sync (two devices in sync): under Tools & Settings → Google Drive, paste your own Google OAuth Client ID, click “Connect & Turn On Auto-Sync” and authorise with your Google account. Sources, folders, links, notes, marks and PDF originals sync to the private “PaperEase 同步” folder in your Drive; edits upload within seconds, and the other device pulls the latest version when PaperEase opens, when you return to the page, or when you click “Sync Now”. On the second device, enter the same Client ID, sign in to the same Google account, and turn on auto-sync. AI keys and AI chat history are not synced. The Google token stays in page memory and expires after about an hour; a prompt then appears at the top for one-tap re-authorisation, and silent authorisation is attempted on page open. If both devices have new changes, sync pauses for you to merge or pick a side — nothing is silently overwritten. If Drive contains more than one sync file, PaperEase always uses the newest one so devices cannot sync to different files; the settings page shows the sync file details, and when duplicates are detected you can rename the extras in-app (nothing is deleted; export a backup first) or rename them manually in Drive, keeping the newest. Sync files created under a different Client ID are invisible to each other, so both devices must use the same Client ID.\n\n## Limitations\n\n- No server or accounts: data lives in this browser, and with Google Drive auto-sync on, the sync file lives in your own Drive. Clearing browser data loses local content (synced data can be pulled back) — back up regularly.\n- PDFs are stored in the browser's IndexedDB and included in JSON backups.\n- Scanned PDFs without a text layer can be read as-is, and “AI OCR” in the reader (your own key) adds the missing text; OCR results stay in this browser only, never in backups or sync.\n";
 function trNorm(s){ return String(s==null?"":s).replace(/\s+/g," ").trim(); }
 function trStr(s){
   if(uiLang!=="en" || s==null) return s;
@@ -2504,6 +2525,9 @@ function bindChat(root){
 var GRAPH_MAX = 40;
 var GRAPH_W = 920, GRAPH_H = 600;
 var GRAPH_COLORS = ["#4e79a7","#e08a2e","#59a14f","#c0504d","#7b6ba6","#3d9db0","#b8a13c","#8a6d4f"];
+/* 深色舞台用嘅發光版色票：同上面同一色系、同一順序，資料夾身份唔變；
+   匯出 PDF 用返上面淺色版色票。最後一隻係「無資料夾」灰。 */
+var GRAPH_COLORS_GLOW = ["#6db3f2","#ffb454","#7ee08a","#ff7a72","#b79cff","#4fe3d0","#ffe066","#d9a066","#aeb8c8"];
 var graphCache = { sig:"", pos:{} };
 
 function graphScopeItems(){
@@ -2655,6 +2679,18 @@ function graphColor(it){
   var idx = state.collections.indexOf(it.collection);
   return GRAPH_COLORS[(idx<0?0:idx)%GRAPH_COLORS.length];
 }
+function graphColorIndex(it){
+  if(!it.collection) return GRAPH_COLORS_GLOW.length-1;
+  var idx = state.collections.indexOf(it.collection);
+  return (idx<0?0:idx)%GRAPH_COLORS.length;
+}
+function graphGlowColor(it){ return GRAPH_COLORS_GLOW[graphColorIndex(it)]; }
+function graphHexMix(hex, target, amt){
+  function rgb(h){ return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]; }
+  var a=rgb(hex), b=rgb(target);
+  return "rgb("+a.map(function(v,i){ return Math.round(v+(b[i]-v)*amt); }).join(",")+")";
+}
+function graphNodeR(deg){ return Math.min(14, 4.5 + Math.sqrt(Math.max(0,deg))*2.6); }
 function graphPositions(items, edges){
   var sig = items.map(function(i){ return i.id; }).join(",");
   if(graphCache.sig===sig){
@@ -2665,35 +2701,37 @@ function graphPositions(items, edges){
   var W=GRAPH_W, H=GRAPH_H, pos={}, n=items.length;
   items.forEach(function(it, idx){
     var ang = (idx/Math.max(n,1))*Math.PI*2 - Math.PI/2;
-    var rad = Math.min(W,H)*0.30;
+    var rad = Math.min(W,H)*0.24;
     pos[it.id] = { x: W/2 + Math.cos(ang)*rad, y: H/2 + Math.sin(ang)*rad*0.8 };
   });
-  for(var iter=0; iter<320; iter++){
+  for(var iter=0; iter<380; iter++){
     var mv={};
     items.forEach(function(it){ mv[it.id]={x:0,y:0}; });
     for(var i=0;i<n;i++) for(var j=i+1;j<n;j++){
       var A=pos[items[i].id], B=pos[items[j].id];
       var dx=A.x-B.x, dy=A.y-B.y, d2=dx*dx+dy*dy;
       if(d2<9){ dx=(i-j)||1; dy=((j*7)%5)-2||1; d2=dx*dx+dy*dy+9; }
-      var fr = 6000/d2;
+      var fr = 700/d2;
+      var dd = Math.sqrt(d2);
+      if(dd<105) fr += (105-dd)*0.045/Math.max(dd,1);
       mv[items[i].id].x += dx*fr; mv[items[i].id].y += dy*fr;
       mv[items[j].id].x -= dx*fr; mv[items[j].id].y -= dy*fr;
     }
     edges.forEach(function(e){
       var A=pos[e.a], B=pos[e.b]; if(!A||!B) return;
       var dx=B.x-A.x, dy=B.y-A.y, d=Math.sqrt(dx*dx+dy*dy)||1;
-      var f=(d-175)*0.045*(1+e.score*0.06);
+      var f=(d-110)*0.045*(1+e.score*0.06);
       var ux=dx/d, uy=dy/d;
       mv[e.a].x += ux*f; mv[e.a].y += uy*f;
       mv[e.b].x -= ux*f; mv[e.b].y -= uy*f;
     });
     items.forEach(function(it){
       var p=pos[it.id], m=mv[it.id];
-      m.x += (W/2-p.x)*0.008; m.y += (H/2-p.y)*0.008;
+      m.x += (W/2-p.x)*0.05; m.y += (H/2-p.y)*0.05;
       var step=Math.sqrt(m.x*m.x+m.y*m.y), cap=14;
       if(step>cap){ m.x=m.x/step*cap; m.y=m.y/step*cap; }
-      p.x=Math.max(56, Math.min(W-56, p.x+m.x));
-      p.y=Math.max(46, Math.min(H-60, p.y+m.y));
+      p.x=Math.max(76, Math.min(W-76, p.x+m.x));
+      p.y=Math.max(54, Math.min(H-68, p.y+m.y));
     });
   }
   graphCache = { sig:sig, pos:pos };
@@ -2859,8 +2897,8 @@ function renderGraph(){
   var anyNoCol = items.some(function(it){ return !it.collection; });
   if(items.length>=2 && (colsPresent.length || anyNoCol)){
     panel+='<div class="graph-legend">'
-      + colsPresent.map(function(c){ return '<span class="lg-item"><span class="lg-dot" style="background:'+graphColor({collection:c})+'"></span><span class="g-title">'+esc(c)+'</span></span>'; }).join("")
-      + (anyNoCol? '<span class="lg-item"><span class="lg-dot" style="background:#9a9a9a"></span>（無資料夾）</span>' : "")
+      + colsPresent.map(function(c){ var gc=graphGlowColor({collection:c}); return '<span class="lg-item"><span class="lg-dot" style="background:'+gc+'"></span><span class="g-title">'+esc(c)+'</span></span>'; }).join("")
+      + (anyNoCol? '<span class="lg-item"><span class="lg-dot" style="background:#aeb8c8"></span>（無資料夾）</span>' : "")
       + '<span class="lg-item"><span class="lg-line"></span>共同點愈多，線愈粗</span></div>';
   }
   html+=(ui.graphPanelHidden?"":panel)+'</div>';
@@ -2885,20 +2923,33 @@ function renderGraph(){
   }
   var hasFocus = !!(ui.graphFocus || pairRel);
   var svg='<svg class="graph-svg'+(hasFocus?" has-focus":"")+'" id="graphSvg" viewBox="0 0 '+GRAPH_W+' '+GRAPH_H+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="文獻關係圖">';
+  /* 平面純色圓點（Obsidian 式）；halo 光暈只喺 hover／選中先顯示，唔用 SVG filter，iPad 都順 */
+  var usedCols={};
+  items.forEach(function(it){ usedCols[graphColorIndex(it)]=1; });
+  svg+='<defs>'+Object.keys(usedCols).map(function(ci){
+    var col=GRAPH_COLORS_GLOW[ci];
+    return '<radialGradient id="gg'+ci+'"><stop offset="0%" stop-color="'+col+'" stop-opacity="0.38"/><stop offset="45%" stop-color="'+col+'" stop-opacity="0.14"/><stop offset="100%" stop-color="'+col+'" stop-opacity="0"/></radialGradient>';
+  }).join("")+'</defs>';
   edges.forEach(function(e){
     var A=pos[e.a], B=pos[e.b]; if(!A||!B) return;
     var key=e.a+"|"+e.b;
-    svg+='<line class="gedge'+(hotEdges[key]?" hot":"")+((pairRel && (key===ui.graphPair))?" sel":"")+'" data-ea="'+e.a+'" data-eb="'+e.b+'" x1="'+A.x.toFixed(1)+'" y1="'+A.y.toFixed(1)+'" x2="'+B.x.toFixed(1)+'" y2="'+B.y.toFixed(1)+'" stroke-width="'+(1.2+Math.min(e.score,9)*0.55).toFixed(2)+'" opacity="'+(0.35+Math.min(e.score,9)*0.06).toFixed(2)+'"></line>'
+    svg+='<line class="gedge'+(hotEdges[key]?" hot":"")+((pairRel && (key===ui.graphPair))?" sel":"")+'" data-ea="'+e.a+'" data-eb="'+e.b+'" x1="'+A.x.toFixed(1)+'" y1="'+A.y.toFixed(1)+'" x2="'+B.x.toFixed(1)+'" y2="'+B.y.toFixed(1)+'" stroke-width="'+(1.1+Math.min(e.score,9)*0.5).toFixed(2)+'" opacity="'+(0.26+Math.min(e.score,9)*0.055).toFixed(2)+'"></line>'
       + '<line class="gedge-hit'+(hotEdges[key]?" hot":"")+'" data-edge="'+key+'" data-ea="'+e.a+'" data-eb="'+e.b+'" x1="'+A.x.toFixed(1)+'" y1="'+A.y.toFixed(1)+'" x2="'+B.x.toFixed(1)+'" y2="'+B.y.toFixed(1)+'"></line>';
   });
+  var crowded = items.length>26;
   items.forEach(function(it){
     var p=pos[it.id]; if(!p) return;
-    var r=13+Math.min(degree[it.id],8)*1.7;
+    var deg=degree[it.id]||0;
+    var r=graphNodeR(deg);
+    var ci=graphColorIndex(it);
     var isSel = ui.graphFocus===it.id || (pairRel && (it.id===pairA.id || it.id===pairB.id));
+    var faint = (deg===0 || (crowded && deg<=1)) && !isSel;
     svg+='<g class="gnode'+(hotNodes[it.id]?" hot":"")+(isSel?" sel":"")+'" data-node="'+it.id+'" transform="translate('+p.x.toFixed(1)+','+p.y.toFixed(1)+')">'
-      + '<circle r="'+r.toFixed(1)+'" fill="'+graphColor(it)+'"></circle>'
-      + '<text class="gn-label" y="'+(r+17)+'">'+esc(graphShortTitle(it))+'</text>'
-      + (it.year? '<text class="gn-year" y="'+(r+32)+'">'+esc(it.year)+'</text>' : "")
+      + '<circle class="gn-halo" r="'+(r*2.4).toFixed(1)+'" fill="url(#gg'+ci+')"></circle>'
+      + '<circle class="gn-hit" r="'+Math.max(r+5,18).toFixed(1)+'"></circle>'
+      + '<circle class="gn-core" r="'+r.toFixed(1)+'" fill="'+GRAPH_COLORS_GLOW[ci]+'"></circle>'
+      + '<text class="gn-label'+(faint?" gn-faint":"")+'" y="'+(r+14)+'">'+esc(graphShortTitle(it))+'</text>'
+      + (it.year? '<text class="gn-year'+(faint?" gn-faint":"")+'" y="'+(r+27)+'">'+esc(it.year)+'</text>' : "")
       + '<title>'+esc(it.title||"（無題名）")+'</title></g>';
   });
   svg+='</svg>';
@@ -2912,6 +2963,93 @@ function renderGraph(){
   root.innerHTML=html;
   bindGraph(root, items, edges, degree);
 }
+/* 關係圖輕量物理：入場／重新排版／拖動後輕輕浮動沉降，之後靜止。
+   位置即時寫返 graphCache.pos，匯出用嘅位置同畫面一致。
+   守則：prefers-reduced-motion 唔郁；svg 離開畫面即停；rAF 本身喺
+   分頁隱藏時會暫停；alpha 衰減到近乎靜止就停，唔長期耗電。 */
+var graphAnim = { raf:0, alpha:0, vel:{}, sig:"", svg:null, items:[], edges:[], els:null, dragId:null };
+function graphAnimReduced(){
+  return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+function graphAnimStop(){
+  if(graphAnim.raf) cancelAnimationFrame(graphAnim.raf);
+  graphAnim.raf=0; graphAnim.alpha=0;
+}
+function graphAnimBump(a){
+  if(graphAnimReduced() || !graphAnim.svg || !graphAnim.svg.isConnected) return;
+  graphAnim.alpha=Math.max(graphAnim.alpha, a);
+  if(!graphAnim.raf) graphAnimLoop();
+}
+function graphAnimLoop(){
+  graphAnim.raf=requestAnimationFrame(function(){
+    graphAnim.raf=0;
+    var svg=graphAnim.svg, items=graphAnim.items, edges=graphAnim.edges, els=graphAnim.els;
+    if(!svg || !svg.isConnected || !els){ graphAnim.alpha=0; return; }
+    var alpha=graphAnim.alpha, pos=graphCache.pos, vel=graphAnim.vel, n=items.length;
+    var force={};
+    items.forEach(function(it){ force[it.id]={x:0,y:0}; if(!vel[it.id]) vel[it.id]={x:0,y:0}; });
+    for(var i=0;i<n;i++) for(var j=i+1;j<n;j++){
+      var A=pos[items[i].id], B=pos[items[j].id]; if(!A||!B) continue;
+      var dx=A.x-B.x, dy=A.y-B.y, d2=dx*dx+dy*dy;
+      if(d2<16){ dx=(i-j)||1; dy=((j*7)%5)-2||1; d2=dx*dx+dy*dy+16; }
+      var fr=Math.min(500/d2, 1.2);
+      var dd=Math.sqrt(d2);
+      if(dd<105) fr+=(105-dd)*0.025/Math.max(dd,1);
+      force[items[i].id].x+=dx*fr; force[items[i].id].y+=dy*fr;
+      force[items[j].id].x-=dx*fr; force[items[j].id].y-=dy*fr;
+    }
+    edges.forEach(function(e){
+      var A=pos[e.a], B=pos[e.b]; if(!A||!B) return;
+      var dx=B.x-A.x, dy=B.y-A.y, d=Math.sqrt(dx*dx+dy*dy)||1;
+      var f=(d-110)*0.016*(1+e.score*0.05), ux=dx/d, uy=dy/d;
+      force[e.a].x+=ux*f; force[e.a].y+=uy*f;
+      force[e.b].x-=ux*f; force[e.b].y-=uy*f;
+    });
+    items.forEach(function(it){
+      var p=pos[it.id]; if(!p) return;
+      if(graphAnim.dragId===it.id){ vel[it.id].x=0; vel[it.id].y=0; return; }
+      var f=force[it.id], v=vel[it.id];
+      f.x+=(GRAPH_W/2-p.x)*0.02; f.y+=(GRAPH_H/2-p.y)*0.02;
+      v.x=(v.x+f.x*alpha)*0.80; v.y=(v.y+f.y*alpha)*0.80;
+      var sp=Math.sqrt(v.x*v.x+v.y*v.y);
+      if(sp>5){ v.x=v.x/sp*5; v.y=v.y/sp*5; }
+      p.x=Math.max(56, Math.min(GRAPH_W-56, p.x+v.x));
+      p.y=Math.max(40, Math.min(GRAPH_H-56, p.y+v.y));
+    });
+    items.forEach(function(it){
+      var p=pos[it.id], g=els.nodes[it.id];
+      if(p && g) g.setAttribute("transform","translate("+p.x.toFixed(1)+","+p.y.toFixed(1)+")");
+    });
+    els.edges.forEach(function(ed){
+      var A=pos[ed.a], B=pos[ed.b]; if(!A||!B) return;
+      ed.l.setAttribute("x1",A.x.toFixed(1)); ed.l.setAttribute("y1",A.y.toFixed(1));
+      ed.l.setAttribute("x2",B.x.toFixed(1)); ed.l.setAttribute("y2",B.y.toFixed(1));
+      if(ed.hit){
+        ed.hit.setAttribute("x1",A.x.toFixed(1)); ed.hit.setAttribute("y1",A.y.toFixed(1));
+        ed.hit.setAttribute("x2",B.x.toFixed(1)); ed.hit.setAttribute("y2",B.y.toFixed(1));
+      }
+    });
+    graphAnim.alpha*=0.982;
+    if(graphAnim.alpha>0.02) graphAnimLoop(); else graphAnim.alpha=0;
+  });
+}
+function graphAnimStart(svg, items, edges){
+  graphAnimStop();
+  graphAnim.svg=svg; graphAnim.items=items; graphAnim.edges=edges; graphAnim.dragId=null;
+  graphAnim.vel={};
+  if(!svg || items.length<2){ graphAnim.els=null; return; }
+  var els={ nodes:{}, edges:[] };
+  svg.querySelectorAll(".gnode").forEach(function(g){ els.nodes[g.getAttribute("data-node")]=g; });
+  svg.querySelectorAll(".gedge").forEach(function(l){
+    var a=l.getAttribute("data-ea"), b=l.getAttribute("data-eb");
+    els.edges.push({ l:l, a:a, b:b, hit:svg.querySelector('.gedge-hit[data-ea="'+a+'"][data-eb="'+b+'"]') });
+  });
+  graphAnim.els=els;
+  var sig=items.map(function(i){ return i.id; }).join(",");
+  var fresh = sig!==graphAnim.sig;
+  graphAnim.sig=sig;
+  if(fresh && !graphAnimReduced()) graphAnimBump(1);
+}
 function bindGraph(root, items, edges, degree){
   root.querySelectorAll("[data-gscope]").forEach(function(b){ b.addEventListener("click", function(){
     ui.graphScope=b.getAttribute("data-gscope"); ui.graphFocus=null; ui.graphPair=null; render();
@@ -2921,7 +3059,7 @@ function bindGraph(root, items, edges, degree){
     if(c.checked) ui.graphPick[id]=1; else delete ui.graphPick[id];
     ui.graphFocus=null; ui.graphPair=null; render();
   }); });
-  var rl=document.getElementById("btnGraphRelayout"); if(rl) rl.addEventListener("click", function(){ graphCache.sig=""; render(); });
+  var rl=document.getElementById("btnGraphRelayout"); if(rl) rl.addEventListener("click", function(){ graphCache.sig=""; graphAnim.sig=""; render(); });
   var expPdf=document.getElementById("btnGraphExportPdf"); if(expPdf) expPdf.addEventListener("click", graphExportPdf);
   var expMd=document.getElementById("btnGraphExportMd"); if(expMd) expMd.addEventListener("click", graphExportMarkdown);
   var pt2=document.getElementById("btnGraphPanelToggle"); if(pt2) pt2.addEventListener("click", function(){ ui.graphPanelHidden=!ui.graphPanelHidden; render(); });
@@ -2937,7 +3075,38 @@ function bindGraph(root, items, edges, degree){
   root.querySelectorAll("[data-gread]").forEach(function(b){ b.addEventListener("click", function(){ openReader(b.getAttribute("data-gread")); }); });
   root.querySelectorAll("[data-gchat1]").forEach(function(b){ b.addEventListener("click", function(){ openChatWithItem(b.getAttribute("data-gchat1")); }); });
   var svg=document.getElementById("graphSvg");
-  if(!svg) return;
+  if(!svg){ graphAnimStop(); graphAnim.svg=null; return; }
+  graphAnimStart(svg, items, edges);
+  /* Hover 高亮（桌面滑鼠）：亮起嗰篇同鄰居，其餘淡出；觸控就用返按圓點嘅 focus */
+  var neighbours={};
+  edges.forEach(function(e){
+    (neighbours[e.a]=neighbours[e.a]||{})[e.b]=1;
+    (neighbours[e.b]=neighbours[e.b]||{})[e.a]=1;
+  });
+  function clearHover(){
+    svg.classList.remove("hover-focus");
+    svg.querySelectorAll(".hhot").forEach(function(el){ el.classList.remove("hhot"); });
+  }
+  svg.querySelectorAll(".gnode").forEach(function(g){
+    g.addEventListener("pointerover", function(e){
+      if(e.pointerType && e.pointerType!=="mouse") return;
+      var id=g.getAttribute("data-node");
+      clearHover();
+      svg.classList.add("hover-focus");
+      g.classList.add("hhot");
+      svg.querySelectorAll(".gnode").forEach(function(o){
+        if(neighbours[id] && neighbours[id][o.getAttribute("data-node")]) o.classList.add("hhot");
+      });
+      svg.querySelectorAll(".gedge,.gedge-hit").forEach(function(l){
+        if(l.getAttribute("data-ea")===id || l.getAttribute("data-eb")===id) l.classList.add("hhot");
+      });
+    });
+    g.addEventListener("pointerout", function(e){
+      if(e.pointerType && e.pointerType!=="mouse") return;
+      if(e.relatedTarget && g.contains(e.relatedTarget)) return;
+      clearHover();
+    });
+  });
   var pt=svg.createSVGPoint();
   function toSvg(e){ pt.x=e.clientX; pt.y=e.clientY; var m=svg.getScreenCTM(); if(!m) return {x:0,y:0}; var p=pt.matrixTransform(m.inverse()); return {x:p.x, y:p.y}; }
   var drag=null;
@@ -2951,6 +3120,8 @@ function bindGraph(root, items, edges, degree){
   });
   svg.addEventListener("pointermove", function(e){
     if(!drag) return;
+    graphAnim.dragId=drag.id;
+    graphAnimBump(0.55);
     var p=graphCache.pos[drag.id]; if(!p) return;
     var s=toSvg(e);
     var nx=Math.max(30, Math.min(GRAPH_W-30, s.x+drag.dx));
@@ -2963,10 +3134,12 @@ function bindGraph(root, items, edges, degree){
     svg.querySelectorAll('[data-eb="'+drag.id+'"]').forEach(function(l){ l.setAttribute("x2",nx); l.setAttribute("y2",ny); });
   });
   svg.addEventListener("pointerup", function(){
+    graphAnim.dragId=null;
     if(drag && !drag.moved){
       var id=drag.id; drag=null;
       ui.graphFocus = (ui.graphFocus===id? null:id); ui.graphPair=null; render(); return;
     }
+    if(drag && drag.moved) graphAnimBump(0.35);
     drag=null;
   });
   svg.querySelectorAll(".gedge-hit").forEach(function(l){
